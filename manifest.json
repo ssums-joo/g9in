@@ -1,0 +1,24 @@
+{
+  "name": "GLOWNINE - AI 얼굴 & 피부 분석 미러",
+  "short_name": "GLOWNINE",
+  "description": "AI 얼굴 비율·피부 컨디션·퍼스널컬러 정밀 분석 스마트 미러",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "https://www.g9in.com/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://www.g9in.com/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
