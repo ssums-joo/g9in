@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GLOWNINE | AI 페이스 & 스킨 미러 (WWW.G9IN.COM)</title>
+    <title>GLOWNINE | AI FACE & SKIN MIRROR (WWW.G9IN.COM)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans KR -->
@@ -22,7 +22,7 @@
 
         /* 클리니컬 화이트 카드 스타일 */
         .clean-panel {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid #E5E7EB;
@@ -53,7 +53,7 @@
             z-index: 20;
         }
 
-        /* 하이엔드 블랙 프라이머리 버튼 (Skin360 레퍼런스 스타일) */
+        /* 하이엔드 블랙 프라이머리 버튼 */
         .primary-btn {
             background-color: #111827;
             color: #FFFFFF;
@@ -98,17 +98,17 @@
         <!-- [좌측 영역] 브랜드 & 3단 스와이프 광고 칸 (데스크톱 lg 이상에서만 노출) -->
         <aside class="hidden lg:flex flex-col justify-between w-[480px] shrink-0 sticky top-0 h-screen py-7">
             <div class="space-y-4">
-                <!-- 브랜드 아이덴티티 헤더 & 한/영 전환 스위치 -->
+                <!-- 브랜드 아이덴티티 헤더 & 한/영 전환 스위치 (클릭 시 현재 창 새로고침) -->
                 <div class="flex items-center justify-between px-0.5">
-                    <div class="flex items-center gap-3">
-                        <a href="https://www.g9in.com" target="_blank" rel="noopener noreferrer" class="h-9 px-3.5 rounded-lg bg-gray-900 text-white font-extrabold tracking-wider text-xs inline-flex items-center justify-center shadow-xs shrink-0">
+                    <button type="button" onclick="window.location.reload()" class="flex items-center gap-3 text-left group cursor-pointer focus:outline-none" title="홈으로 새로고침">
+                        <span class="h-9 px-3.5 rounded-lg bg-gray-900 group-hover:bg-black text-white font-extrabold tracking-wider text-xs inline-flex items-center justify-center shadow-xs shrink-0 transition">
                             GLOWNINE
-                        </a>
+                        </span>
                         <div class="flex flex-col justify-center leading-none">
                             <p class="text-[12px] font-extrabold tracking-tight text-gray-900 whitespace-nowrap">AI FACE & SKIN MIRROR</p>
-                            <a href="https://www.g9in.com" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium tracking-wider text-gray-400 hover:text-gray-900 transition mt-1 whitespace-nowrap">WWW.G9IN.COM</a>
+                            <span class="text-[11px] font-medium tracking-wider text-gray-400 group-hover:text-gray-900 transition mt-1 whitespace-nowrap">WWW.G9IN.COM</span>
                         </div>
-                    </div>
+                    </button>
 
                     <!-- 좌측 한/영 언어 전환 버튼 -->
                     <div class="inline-flex items-center bg-white p-1 rounded-full border border-gray-200 shadow-xs shrink-0">
@@ -122,7 +122,7 @@
                     <!-- 스와이프 트랙 -->
                     <div id="adCarouselTrack" class="ad-carousel-track cursor-grab active:cursor-grabbing">
                         
-                        <!-- 광고 슬라이드 1: 맞춤형 앰플 (쿠팡파트너스 새 링크 연결: https://link.coupang.com/a/jcFf1skrlJ) -->
+                        <!-- 광고 슬라이드 1: 맞춤형 앰플 (쿠팡파트너스 링크: https://link.coupang.com/a/jcFf1skrlJ) -->
                         <div class="w-full shrink-0 p-6 relative overflow-hidden group bg-white">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-800 text-[10px] font-bold tracking-widest uppercase">01 / 03 · COUPANG PARTNERS</span>
@@ -141,12 +141,12 @@
                                      draggable="false"
                                      class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
-                                <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-                                    <div>
-                                        <p class="text-xs font-bold text-white" data-i18n="ad1BadgeTitle">GLOWNINE™ 커스텀 세럼</p>
-                                        <p class="text-[10px] text-gray-200" data-i18n="ad1BadgeSub">쿠팡 파트너스 추천 구성</p>
+                                <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-white truncate" data-i18n="ad1BadgeTitle">GLOWNINE™ 커스텀 세럼</p>
+                                        <p class="text-[10px] text-gray-200 truncate" data-i18n="ad1BadgeSub">쿠팡 파트너스 추천 구성</p>
                                     </div>
-                                    <span class="px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-[11px] font-bold shadow" data-i18n="adCtaBtn">제품 보기</span>
+                                    <span class="px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-[11px] font-bold shadow whitespace-nowrap shrink-0" data-i18n="adCtaBtn">제품 보기</span>
                                 </div>
                             </a>
                             <div class="grid grid-cols-3 gap-2 text-center pt-2 border-t border-gray-100">
@@ -165,7 +165,7 @@
                             </div>
                         </div>
 
-                        <!-- 광고 슬라이드 2: 수분 장벽 세라마이드 크림 (쿠팡파트너스 연결) -->
+                        <!-- 광고 슬라이드 2: 수분 장벽 세라마이드 크림 (쿠팡파트너스 연결: https://link.coupang.com/a/jcBL09B5CC) -->
                         <div class="w-full shrink-0 p-6 relative overflow-hidden group bg-white">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold tracking-widest uppercase">02 / 03 · BARRIER CARE</span>
@@ -184,12 +184,12 @@
                                      draggable="false"
                                      class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
-                                <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-                                    <div>
-                                        <p class="text-xs font-bold text-white" data-i18n="ad2BadgeTitle">GLOWNINE™ 하이드로 크림</p>
-                                        <p class="text-[10px] text-emerald-200" data-i18n="ad2BadgeSub">민감성 피부 자극 테스트 완료</p>
+                                <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-white truncate" data-i18n="ad2BadgeTitle">GLOWNINE™ 하이드로 크림</p>
+                                        <p class="text-[10px] text-emerald-200 truncate" data-i18n="ad2BadgeSub">민감성 피부 자극 테스트 완료</p>
                                     </div>
-                                    <span class="px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-[11px] font-bold shadow" data-i18n="adCtaBtn">제품 보기</span>
+                                    <span class="px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-[11px] font-bold shadow whitespace-nowrap shrink-0" data-i18n="adCtaBtn">제품 보기</span>
                                 </div>
                             </a>
                             <div class="grid grid-cols-3 gap-2 text-center pt-2 border-t border-gray-100">
@@ -208,7 +208,7 @@
                             </div>
                         </div>
 
-                        <!-- 광고 슬라이드 3: 광채 레티놀 & 펩타이드 나이트 케어 (쿠팡파트너스 연결) -->
+                        <!-- 광고 슬라이드 3: 광채 레티놀 & 펩타이드 나이트 케어 (쿠팡파트너스 연결: https://link.coupang.com/a/jcBL09B5CC) -->
                         <div class="w-full shrink-0 p-6 relative overflow-hidden group bg-white">
                             <div class="flex items-center justify-between mb-3">
                                 <span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-800 text-[10px] font-bold tracking-widest uppercase">03 / 03 · YOUTH GLOW</span>
@@ -227,12 +227,12 @@
                                      draggable="false"
                                      class="w-full h-full object-cover group-hover:scale-105 transition duration-700">
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent"></div>
-                                <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between">
-                                    <div>
-                                        <p class="text-xs font-bold text-white" data-i18n="ad3BadgeTitle">GLOWNINE™ 나이트 리페어</p>
-                                        <p class="text-[10px] text-gray-200" data-i18n="ad3BadgeSub">안면 윤곽 탄력 & 모공 집중 케어</p>
+                                <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-white truncate" data-i18n="ad3BadgeTitle">GLOWNINE™ 나이트 리페어</p>
+                                        <p class="text-[10px] text-gray-200 truncate" data-i18n="ad3BadgeSub">안면 윤곽 탄력 & 모공 집중 케어</p>
                                     </div>
-                                    <span class="px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-[11px] font-bold shadow" data-i18n="adCtaBtn">제품 보기</span>
+                                    <span class="px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-[11px] font-bold shadow whitespace-nowrap shrink-0" data-i18n="adCtaBtn">제품 보기</span>
                                 </div>
                             </a>
                             <div class="grid grid-cols-3 gap-2 text-center pt-2 border-t border-gray-100">
@@ -272,26 +272,38 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- 좌측 박스광고 내 쿠팡 파트너스 필수 고지 문구 -->
+                    <div class="px-6 py-2.5 bg-gray-50/80 border-t border-gray-100 text-center">
+                        <p class="text-[10.5px] font-medium text-gray-500 leading-snug" data-i18n="coupangDisclosure">
+                            이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+                        </p>
+                    </div>
                 </div>
+
+                <!-- 좌측 박스광고 직하단 필수 고지 보조 표기 -->
+                <p class="text-[10.5px] text-gray-500 px-1.5 font-medium" data-i18n="coupangDisclosure">
+                    이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+                </p>
 
                 <!-- 서브 프로모션 슬롯 (쿠팡파트너스 연결 + 필수 고지 문구) -->
                 <div class="space-y-1.5">
-                    <a href="https://link.coupang.com/a/jcBL09B5CC" target="_blank" rel="noopener noreferrer nofollow sponsored" class="clean-card rounded-2xl p-3.5 flex items-center justify-between hover:border-gray-300 transition cursor-pointer">
-                        <div class="flex items-center gap-3.5">
+                    <a href="https://link.coupang.com/a/jcBL09B5CC" target="_blank" rel="noopener noreferrer nofollow sponsored" class="clean-card rounded-2xl p-3.5 flex items-center justify-between gap-2 hover:border-gray-300 transition cursor-pointer">
+                        <div class="flex items-center gap-3 min-w-0">
                             <div class="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-gray-900 shrink-0">
                                 <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
                                     <span class="px-1.5 py-0.5 rounded bg-black text-white text-[9px] font-bold">COUPANG</span>
                                     <span class="text-[10px] font-bold text-emerald-600 uppercase">Partners</span>
                                     <span class="text-[10px] text-gray-300">•</span>
                                     <span class="text-[10px] font-medium text-gray-500">GLOWNINE Rx</span>
                                 </div>
-                                <p class="text-xs font-bold text-gray-900 mt-0.5" data-i18n="subBannerText">쿠팡에서 내 피부 처방 성분 추천 제품 바로보기</p>
+                                <p class="text-xs font-bold text-gray-900 mt-0.5 tracking-tight whitespace-nowrap" data-i18n="subBannerText">쿠팡에서 내 피부 처방 성분 추천 제품 바로보기</p>
                             </div>
                         </div>
-                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400 shrink-0"></i>
                     </a>
                     <p class="text-[10px] text-gray-400 px-1" data-i18n="coupangDisclosure">
                         이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
@@ -309,18 +321,18 @@
         <!-- [우측 영역] 모바일 웹 최적화 메인 앱 뷰포트 (Neutrogena Skin360 스타일 퓨어 화이트 UI) -->
         <div class="w-full max-w-[480px] mx-auto min-h-screen bg-white border-x border-gray-200 shadow-[0_10px_40px_rgba(0,0,0,0.06)] flex flex-col relative">
 
-            <!-- 상단 네비게이션 (좌측과 동일한 로고 배지 크기 및 AI FACE & SKIN MIRROR / WWW.G9IN.COM 문구) -->
+            <!-- 상단 네비게이션 (좌측과 동일한 로고 배지 크기 및 클릭 시 현재 창 새로고침 홈 복귀) -->
             <header class="sticky top-0 z-40 clean-panel border-b border-gray-100 px-4 py-3">
                 <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <a href="https://www.g9in.com" target="_blank" rel="noopener noreferrer" class="h-9 px-3.5 rounded-lg bg-black text-white font-bold tracking-widest text-xs inline-flex items-center justify-center shadow-xs shrink-0">
+                    <button type="button" onclick="window.location.reload()" class="flex items-center gap-3 min-w-0 text-left group cursor-pointer focus:outline-none" title="홈으로 새로고침">
+                        <span class="h-9 px-3.5 rounded-lg bg-black group-hover:bg-gray-800 text-white font-bold tracking-widest text-xs inline-flex items-center justify-center shadow-xs shrink-0 transition">
                             GLOWNINE
-                        </a>
+                        </span>
                         <div class="flex flex-col justify-center leading-none min-w-0">
                             <p class="text-[12px] font-extrabold tracking-tight text-gray-900 truncate">AI FACE & SKIN MIRROR</p>
-                            <a href="https://www.g9in.com" target="_blank" rel="noopener noreferrer" class="text-[11px] font-medium tracking-wider text-gray-400 hover:text-gray-900 transition mt-1 truncate">WWW.G9IN.COM</a>
+                            <span class="text-[11px] font-medium tracking-wider text-gray-400 group-hover:text-gray-900 transition mt-1 truncate">WWW.G9IN.COM</span>
                         </div>
-                    </div>
+                    </button>
                     <div class="flex items-center space-x-1.5 shrink-0">
                         <!-- 모바일 한/영 언어 전환 버튼 -->
                         <div class="lg:hidden inline-flex items-center bg-gray-100 p-0.5 rounded-full border border-gray-200">
@@ -364,37 +376,42 @@
 
                         <!-- 업로드 뷰 (상하 높이 확장 & 밝고 깨끗한 스튜디오 톤) -->
                         <div id="uploadView" class="space-y-4">
-                            <div id="dropZone" class="border-2 border-dashed border-gray-300 hover:border-gray-900 active:border-gray-900 rounded-2xl min-h-[430px] flex flex-col items-center justify-center py-16 px-4 text-center cursor-pointer transition-all bg-white group shadow-sm">
+                            <div id="dropZone" class="border-2 border-dashed border-gray-300 hover:border-gray-900 active:border-gray-900 rounded-2xl min-h-[440px] flex flex-col items-center justify-center py-16 px-3 text-center cursor-pointer transition-all bg-white group shadow-sm">
                                 <input type="file" id="fileInput" accept="image/*" class="hidden">
                                 <div class="w-16 h-16 rounded-full bg-gray-100 group-hover:bg-gray-900 flex items-center justify-center mx-auto mb-4 transition">
                                     <i data-lucide="scan-face" class="w-8 h-8 text-gray-700 group-hover:text-white transition"></i>
                                 </div>
-                                <h3 class="text-base font-bold text-gray-900 mb-1.5" data-i18n="dropTitle">터치하여 얼굴 정면 사진 선택</h3>
+                                <h3 class="text-[15px] sm:text-base font-bold text-gray-900 tracking-tight whitespace-nowrap mb-1.5" data-i18n="dropTitle">터치하여 얼굴 정면 사진 선택</h3>
                                 <p class="text-xs text-gray-500 mb-6 leading-relaxed" data-i18n="dropDesc">자연광에서 촬영된 선명한 사진 권장<br>(JPG, PNG 지원)</p>
-                                <span class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold bg-gray-900 text-white group-hover:bg-gray-800 transition shadow-sm">
+                                <span class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold bg-gray-900 text-white group-hover:bg-gray-800 transition shadow-sm whitespace-nowrap">
                                     <i data-lucide="image-plus" class="w-4 h-4"></i> <span data-i18n="albumBtn">앨범에서 불러오기</span>
                                 </span>
                             </div>
                         </div>
 
-                        <!-- 카메라 뷰 (Neutrogena Skin360 레퍼런스의 코너 브래킷 타원 가이드 반영) -->
+                        <!-- 카메라 뷰 (얼굴 가이드 원을 최대한 크게 키우고 화면 정중앙에 배치) -->
                         <div id="cameraView" class="hidden space-y-4">
-                            <div id="cameraTouchArea" class="relative rounded-2xl overflow-hidden bg-gray-900 aspect-[3/4] h-[450px] max-h-[64vh] mx-auto border border-gray-200 flex items-center justify-center shadow-inner cursor-pointer active:scale-[0.99] transition-transform">
+                            <div id="cameraTouchArea" class="relative rounded-2xl overflow-hidden bg-gray-900 w-full h-[460px] max-h-[66vh] mx-auto border border-gray-200 flex items-center justify-center shadow-inner cursor-pointer active:scale-[0.99] transition-transform">
                                 <video id="videoElement" autoplay playsinline class="w-full h-full object-cover transform -scale-x-100 pointer-events-none"></video>
                                 <!-- 터치 셔터 플래시 효과 -->
                                 <div id="cameraFlash" class="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-200"></div>
-                                <!-- 레퍼런스 스타일 4코너 화이트 브래킷 + 타원 가이드 -->
+                                
+                                <!-- 화면 정중앙 최대 크기 얼굴 가이드 원 + 4코너 브래킷 -->
                                 <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
-                                    <div class="relative w-60 h-80 flex items-end justify-center pb-4">
+                                    <div class="relative w-[88%] h-[84%] max-w-[340px] max-h-[400px] flex items-center justify-center">
                                         <!-- 4코너 화이트 프레임 -->
-                                        <div class="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-white rounded-tl-xl"></div>
-                                        <div class="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-white rounded-tr-xl"></div>
-                                        <div class="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-white rounded-bl-xl"></div>
-                                        <div class="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-white rounded-br-xl"></div>
-                                        <!-- 내부 타원 가이드 -->
-                                        <div class="w-52 h-72 border border-white/75 rounded-[105px]"></div>
-                                        <span class="absolute -bottom-8 text-[11px] font-semibold bg-black/65 text-white px-3.5 py-1 rounded-full backdrop-blur-sm whitespace-nowrap" data-i18n="faceGuide">원 안에 얼굴을 맞추고 화면을 터치하세요</span>
+                                        <div class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-white/90 rounded-tl-2xl"></div>
+                                        <div class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-white/90 rounded-tr-2xl"></div>
+                                        <div class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-white/90 rounded-bl-2xl"></div>
+                                        <div class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-white/90 rounded-br-2xl"></div>
+                                        <!-- 정중앙 대형 타원 가이드 -->
+                                        <div class="w-[92%] h-[92%] border-2 border-white/85 rounded-full shadow-[0_0_0_9999px_rgba(0,0,0,0.22)]"></div>
                                     </div>
+                                </div>
+
+                                <!-- 하단 플로팅 촬영 안내 배지 -->
+                                <div class="absolute bottom-3.5 left-1/2 -translate-x-1/2 pointer-events-none z-10">
+                                    <span class="inline-block text-[11px] font-semibold bg-black/70 text-white px-4 py-1.5 rounded-full backdrop-blur-sm whitespace-nowrap shadow" data-i18n="faceGuide">원 안에 얼굴을 맞추고 화면을 터치하세요</span>
                                 </div>
                             </div>
                             <button id="captureBtn" class="primary-btn w-full py-3.5 rounded-full font-bold text-sm flex items-center justify-center gap-2 shadow-md active:scale-[0.98]">
@@ -454,29 +471,29 @@
 
                     <!-- 하단 3대 핵심 기능 배지 -->
                     <div class="grid grid-cols-3 gap-2 mt-4 text-center">
-                        <div class="p-3 rounded-2xl bg-[#F8F9FA] border border-gray-200/70 flex items-center justify-center">
-                            <p class="text-[11px] font-semibold text-gray-700" data-i18n="badge1">모공·수분 진단</p>
+                        <div class="py-3 px-1.5 rounded-2xl bg-[#F8F9FA] border border-gray-200/70 flex items-center justify-center">
+                            <p class="text-[11px] font-semibold text-gray-700 tracking-tighter whitespace-nowrap" data-i18n="badge1">모공·수분 진단</p>
                         </div>
-                        <div class="p-3 rounded-2xl bg-[#F8F9FA] border border-gray-200/70 flex items-center justify-center">
-                            <p class="text-[11px] font-semibold text-gray-700" data-i18n="badge2">안면 윤곽 분석</p>
+                        <div class="py-3 px-1.5 rounded-2xl bg-[#F8F9FA] border border-gray-200/70 flex items-center justify-center">
+                            <p class="text-[11px] font-semibold text-gray-700 tracking-tighter whitespace-nowrap" data-i18n="badge2">퍼스널컬러 진단</p>
                         </div>
-                        <div class="p-3 rounded-2xl bg-[#F8F9FA] border border-gray-200/70 flex items-center justify-center">
-                            <p class="text-[11px] font-semibold text-gray-700" data-i18n="badge3">성분 매칭 처방</p>
+                        <div class="py-3 px-1.5 rounded-2xl bg-[#F8F9FA] border border-gray-200/70 flex items-center justify-center">
+                            <p class="text-[11px] font-semibold text-gray-700 tracking-tighter whitespace-nowrap" data-i18n="badge3">성분 매칭 처방</p>
                         </div>
                     </div>
                 </section>
 
-                <!-- 2. 분석 결과 대시보드 (Neutrogena Skin360 스타일의 퓨어 화이트 클리니컬 UI) -->
+                <!-- 2. 분석 결과 대시보드 (퓨어 화이트 클리니컬 UI + 퍼스널컬러 진단) -->
                 <section id="resultSection" class="hidden space-y-5 animate-fade-in">
                     
-                    <!-- 상단 요약 헤더 ("Your results" 레퍼런스 스타일) -->
+                    <!-- 상단 요약 헤더 -->
                     <div class="clean-card rounded-3xl p-5">
                         <div class="flex items-center justify-between mb-4">
                             <div>
-                                <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight" data-i18n="resultsHeaderTitle">Your results</h2>
+                                <h2 class="text-2xl font-extrabold text-gray-900 tracking-tight" data-i18n="resultsHeaderTitle">진단 결과 리포트</h2>
                                 <p class="text-xs text-gray-500 mt-0.5" id="skinTypeBadge">복합성 · 수분 부족형 지성</p>
                             </div>
-                            <!-- 원형/라운드 썸네일 -->
+                            <!-- 라운드 썸네일 -->
                             <div class="w-16 h-16 rounded-2xl overflow-hidden border border-gray-200 shrink-0 shadow-sm">
                                 <img id="resultThumbnail" src="" alt="Analyzed Face" class="w-full h-full object-cover">
                             </div>
@@ -506,9 +523,51 @@
                             </p>
                         </div>
 
-                        <!-- 4대 세부 지표 (레퍼런스의 Clean Metric List + Score 스타일) -->
+                        <!-- 4대 세부 지표 -->
                         <div class="grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-gray-100" id="metricsContainer">
                             <!-- JS 동적 생성 -->
+                        </div>
+                    </div>
+
+                    <!-- 퍼스널컬러 정밀 진단 카드 -->
+                    <div class="clean-card rounded-3xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3.5 pb-3 border-b border-gray-100">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 shrink-0">
+                                    <i data-lucide="palette" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-bold tracking-widest text-rose-500 uppercase">PERSONAL COLOR</span>
+                                    <h3 class="text-sm font-extrabold text-gray-900" data-i18n="personalColorTitle">AI 퍼스널컬러 진단</h3>
+                                </div>
+                            </div>
+                            <span id="pcSeasonBadge" class="px-3 py-1 rounded-full bg-gray-900 text-white text-[11px] font-bold tracking-tight shrink-0">
+                                여름 쿨 트루
+                            </span>
+                        </div>
+
+                        <p id="pcDescription" class="text-xs text-gray-600 leading-relaxed mb-4">
+                            맑고 투명한 핑크 언더톤과 부드러운 눈동자 대비가 조화를 이루어, 차분하면서도 화사한 블루 베이스 컬러가 얼굴빛을 가장 깨끗하게 밝혀줍니다.
+                        </p>
+
+                        <!-- 베스트 컬러 팔레트 스와치 -->
+                        <div class="mb-3.5">
+                            <p class="text-[11px] font-bold text-gray-800 mb-2" data-i18n="pcBestLabel">베스트 추천 컬러 팔레트 (BEST COLORS)</p>
+                            <div id="pcSwatchesGrid" class="grid grid-cols-4 gap-2">
+                                <!-- JS 동적 생성 -->
+                            </div>
+                        </div>
+
+                        <!-- 피해야 할 톤 & 스타일링 가이드 -->
+                        <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-gray-100 space-y-2">
+                            <div class="flex items-start gap-2 text-[11px]">
+                                <span class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-700 font-bold text-[10px] shrink-0" data-i18n="pcAvoidTag">주의 톤</span>
+                                <p id="pcAvoidText" class="text-gray-600 leading-snug">너무 노란기가 강한 머스타드, 오렌지 브라운 계열</p>
+                            </div>
+                            <div class="flex items-start gap-2 text-[11px]">
+                                <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] shrink-0" data-i18n="pcStyleTag">추천 립·치크</span>
+                                <p id="pcStylingText" class="text-gray-700 font-medium leading-snug">로즈 핑크, 소프트 모브, 라벤더 핑크 블러셔 및 애쉬 브라운 헤어</p>
+                            </div>
                         </div>
                     </div>
 
@@ -544,7 +603,7 @@
                         </ul>
                     </div>
 
-                    <!-- 맞춤형 유효 성분 처방 ("Must have" 레퍼런스 스타일) -->
+                    <!-- 맞춤형 유효 성분 처방 -->
                     <div class="clean-card rounded-3xl p-5">
                         <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-gray-100">
                             <div>
@@ -574,7 +633,7 @@
                             </div>
                         </div>
 
-                        <!-- 레퍼런스 스타일 블랙 SHOP NOW 버튼 (쿠팡파트너스 링크 + 필수 고지 문구) -->
+                        <!-- 블랙 SHOP NOW 버튼 (쿠팡파트너스 링크 + 필수 고지 문구) -->
                         <a href="https://link.coupang.com/a/jcBL09B5CC" target="_blank" rel="noopener noreferrer nofollow sponsored" class="mt-4 primary-btn w-full py-3.5 rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-1.5 shadow-md active:scale-[0.98]">
                             <span data-i18n="shopCtaBtn">GLOWNINE 추천 성분 제품 보기</span>
                             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -591,9 +650,9 @@
             <!-- 모바일 컨테이너 하단 푸터 -->
             <footer class="border-t border-gray-100 py-5 px-4 mt-6 text-center text-[10px] text-gray-400 leading-relaxed bg-[#FAFAFA]">
                 <div class="flex items-center justify-center gap-2 mb-1.5">
-                    <span class="font-bold text-gray-700">GLOWNINE</span>
+                    <button type="button" onclick="window.location.reload()" class="font-bold text-gray-700 hover:text-black cursor-pointer">GLOWNINE</button>
                     <span>·</span>
-                    <a href="https://www.g9in.com" target="_blank" rel="noopener noreferrer" class="text-gray-700 hover:text-gray-900 underline font-semibold">WWW.G9IN.COM</a>
+                    <button type="button" onclick="window.location.reload()" class="text-gray-700 hover:text-gray-900 underline font-semibold cursor-pointer">WWW.G9IN.COM</button>
                     <span>·</span>
                     <button type="button" id="openAdInquiryBtn" class="text-gray-800 hover:text-black font-bold underline underline-offset-2 transition cursor-pointer" data-i18n="adInquiryBtn">광고문의</button>
                 </div>
@@ -895,19 +954,23 @@
                 albumBtn: '앨범에서 불러오기',
                 faceGuide: '원 안에 얼굴을 맞추고 화면을 터치하세요',
                 captureBtn: '현재 모습 스캔하기',
-                scanStatus: '안면 대칭 및 피부결 매핑 중...',
+                scanStatus: '안면 대칭, 피부결 및 퍼스널컬러 매핑 중...',
                 scanWait: '잠시만 기다려주세요 (약 5~10초 소요)',
                 retakeBtn: '다시 선택',
                 analyzeBtn: 'AI 정밀 분석 시작',
                 mobileAdTitle: 'GLOWNINE™ 맞춤 성분 앰플',
                 mobileAdDesc: '내 피부 처방 성분 추천 제품 바로보기',
                 badge1: '모공·수분 진단',
-                badge2: '안면 윤곽 분석',
+                badge2: '퍼스널컬러 진단',
                 badge3: '성분 매칭 처방',
 
                 resultsHeaderTitle: '진단 결과 리포트',
                 faceScoreLabel: '안면 조화도',
                 skinScoreLabel: '피부 컨디션',
+                personalColorTitle: 'AI 퍼스널컬러 진단',
+                pcBestLabel: '베스트 추천 컬러 팔레트 (BEST COLORS)',
+                pcAvoidTag: '주의 톤',
+                pcStyleTag: '추천 립·치크',
                 strengthsTitle: '핵심 장점 & 매력 포인트',
                 strengthsSub: '얼굴 윤곽 및 피부의 강점',
                 weaknessesTitle: '케어 필요 영역 & 보완점',
@@ -977,19 +1040,23 @@
                 albumBtn: 'Choose from Gallery',
                 faceGuide: 'Align face & tap screen to capture',
                 captureBtn: 'Scan Current Look',
-                scanStatus: 'Mapping facial symmetry & skin texture...',
+                scanStatus: 'Mapping facial symmetry, skin & personal color...',
                 scanWait: 'Please wait a moment (takes 5–10 sec)',
                 retakeBtn: 'Reselect',
                 analyzeBtn: 'Start AI Analysis',
                 mobileAdTitle: 'GLOWNINE™ Custom Ampoule',
                 mobileAdDesc: 'View prescribed skincare products on Coupang',
                 badge1: 'Pore & Moisture',
-                badge2: 'Facial Contour',
+                badge2: 'Personal Color',
                 badge3: 'Ingredient Rx',
 
                 resultsHeaderTitle: 'Your results',
                 faceScoreLabel: 'Facial Harmony',
                 skinScoreLabel: 'Skin Condition',
+                personalColorTitle: 'AI Personal Color Analysis',
+                pcBestLabel: 'BEST RECOMMENDED COLOR PALETTE',
+                pcAvoidTag: 'Avoid Tones',
+                pcStyleTag: 'Lip & Cheek Rx',
                 strengthsTitle: 'Key Strengths & Charm Points',
                 strengthsSub: 'Standout facial & skin features',
                 weaknessesTitle: 'Areas for Care & Improvement',
@@ -1029,13 +1096,13 @@
 
             document.querySelectorAll('.lang-btn-ko').forEach(btn => {
                 btn.className = lang === 'ko'
-                    ? 'lang-btn-ko px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-900 text-white leading-none transition'
-                    : 'lang-btn-ko px-2.5 py-1 rounded-full text-[11px] font-semibold text-gray-500 hover:text-gray-900 leading-none transition';
+                    ? 'lang-btn-ko px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-900 text-white leading-none whitespace-nowrap transition'
+                    : 'lang-btn-ko px-2.5 py-1 rounded-full text-[11px] font-semibold text-gray-500 hover:text-gray-900 leading-none whitespace-nowrap transition';
             });
             document.querySelectorAll('.lang-btn-en').forEach(btn => {
                 btn.className = lang === 'en'
-                    ? 'lang-btn-en px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-900 text-white leading-none transition'
-                    : 'lang-btn-en px-2.5 py-1 rounded-full text-[11px] font-semibold text-gray-500 hover:text-gray-900 leading-none transition';
+                    ? 'lang-btn-en px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-900 text-white leading-none whitespace-nowrap transition'
+                    : 'lang-btn-en px-2.5 py-1 rounded-full text-[11px] font-semibold text-gray-500 hover:text-gray-900 leading-none whitespace-nowrap transition';
             });
 
             document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -1438,7 +1505,7 @@
             }
         }
 
-        // 오프라인/API 제한 환경 대비 고품질 임상 분석 폴백 데이터 생성기
+        // 오프라인/API 제한 환경 대비 고품질 임상 & 퍼스널컬러 분석 폴백 데이터 생성기
         function getFallbackAnalysisData(lang) {
             if (lang === 'en') {
                 return {
@@ -1447,6 +1514,18 @@
                     summary: "Your upper, middle, and lower facial thirds show harmonious symmetry, while subtle T-zone sebum and cheek dehydration can be elevated with targeted barrier care.",
                     faceScore: 89,
                     skinScore: 84,
+                    personalColor: {
+                        seasonType: "Summer Cool True",
+                        description: "Clear cool pink undertones and soft iris contrast harmonize best with refined blue-based pastels and muted rose shades that brighten your complexion.",
+                        bestColors: [
+                            { name: "Rose Pink", hex: "#E68A9F" },
+                            { name: "Soft Mauve", hex: "#B98EA7" },
+                            { name: "Powder Blue", hex: "#9EC2E6" },
+                            { name: "Lavender Mist", hex: "#C6B8E3" }
+                        ],
+                        avoidTones: "Heavy yellow-based mustard, terracotta orange, and overly warm brick browns",
+                        stylingTip: "Rose pink or berry-tinted lip gloss, lavender-pink blush, and soft ash-brown hair tones"
+                    },
                     metrics: [
                         { label: "Hydration Balance", score: 78 },
                         { label: "Pore Clarity", score: 82 },
@@ -1506,6 +1585,18 @@
                 summary: "전반적인 이목구비 대칭과 윤곽 라인이 안정적이며, T존의 유분 밸런스와 U존 속보습을 채워주면 한층 더 투명한 광채 피부로 개선될 수 있습니다.",
                 faceScore: 89,
                 skinScore: 84,
+                personalColor: {
+                    seasonType: "여름 쿨 트루 (Summer Cool)",
+                    description: "맑고 깨끗한 핑크 언더톤과 부드러운 눈동자 대비가 조화를 이루어, 차분하면서도 화사한 블루 베이스 파스텔·로즈 컬러가 얼굴빛을 가장 투명하게 밝혀줍니다.",
+                    bestColors: [
+                        { name: "로즈 핑크", hex: "#E68A9F" },
+                        { name: "소프트 모브", hex: "#B98EA7" },
+                        { name: "파우더 블루", hex: "#9EC2E6" },
+                        { name: "라벤더 미스트", hex: "#C6B8E3" }
+                    ],
+                    avoidTones: "노란기가 강한 머스타드, 오렌지 브라운, 탁한 카키 계열",
+                    stylingTip: "로즈 핑크·베리 틴트 립, 라벤더 핑크 블러셔 및 애쉬 브라운 헤어 컬러"
+                },
                 metrics: [
                     { label: "수분 보유도", score: 78 },
                     { label: "모공 청정도", score: 82 },
@@ -1578,11 +1669,11 @@
 
             const statusMessages = currentLang === 'en' ? [
                 "Mapping facial symmetry & golden ratio...",
-                "Scanning pores, hydration & skin texture...",
+                "Analyzing skin tone & personal color season...",
                 "Matching optimal active ingredients..."
             ] : [
                 "안면 대칭 및 황금 비율 매핑 중...",
-                "피부 모공, 수분도 및 트러블 스캔 중...",
+                "피부 언더톤 및 퍼스널컬러 정밀 분석 중...",
                 "장단점 분석 및 맞춤형 유효 성분 매칭 중..."
             ];
             let msgIdx = 0;
@@ -1597,20 +1688,22 @@
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
                 const systemInstruction = currentLang === 'en'
-                    ? `You are a world-class AI dermatologist and facial aesthetics consultant combining Skin360, Umax, GlowPro, and AI Makeup Mirror technologies.
+                    ? `You are a world-class AI dermatologist, personal color analyst, and facial aesthetics consultant combining Skin360, Umax, GlowPro, and AI Makeup Mirror technologies.
 Analyze the user's facial photo objectively and thoughtfully in English with a refined, encouraging tone:
 1. Aesthetic strengths of the face (feature harmony, face shape, eyes, skin tone) and healthy skin traits.
 2. Areas needing care or improvement (moisture-oil balance, pores, dark circles, fine lines, elasticity, redness).
-3. Top 3 active skincare ingredients tailored to improve their specific face and skin condition, with reasons and usage tips.`
-                    : `당신은 Neutrogena Skin360, Umax, GlowPro, AI 메이크업 미러의 기술을 결합한 최고급 AI 피부과 전문의이자 안면 미학 컨설턴트입니다.
+3. Personal color diagnosis (seasonType, description, 4 bestColors with name & valid CSS hex code, avoidTones, and stylingTip).
+4. Top 3 active skincare ingredients tailored to improve their specific face and skin condition, with reasons and usage tips.`
+                    : `당신은 Neutrogena Skin360, Umax, GlowPro, AI 메이크업 미러의 기술을 결합한 최고급 AI 피부과 전문의이자 퍼스널컬러·안면 미학 컨설턴트입니다.
 사용자의 얼굴 사진을 객관적이고 세심하게 분석하여, 긍정적이고 세련된 톤으로 다음 항목들을 한국어로 제공하세요:
 1. 얼굴의 미학적 장점(이목구비 조화, 얼굴형, 눈매, 피부 톤 등)과 피부의 건강한 점.
 2. 보완이 필요한 단점이나 주의해야 할 피부 고민(유수분 밸런스, 모공, 다크서클, 잔주름, 탄력, 붉은기 등).
-3. 진단된 얼굴과 피부 상태를 개선하기 위해 화장품이나 스킨케어에서 꼭 찾아야 할 핵심 유효 성분 3가지와 그 이유.`;
+3. 퍼스널컬러 정밀 진단(봄 웜/여름 쿨/가을 웜/겨울 쿨 세부 타입, 진단 이유, 베스트 추천 컬러 4종 이름 및 정확한 HEX 코드, 피해야 할 주의 톤, 추천 립·치크·헤어 스타일링).
+4. 진단된 얼굴과 피부 상태를 개선하기 위해 화장품이나 스킨케어에서 꼭 찾아야 할 핵심 유효 성분 3가지와 그 이유.`;
 
                 const prompt = currentLang === 'en'
-                    ? "Analyze the facial proportions, features, and skin condition of the person in this photo in detail. Even if the face is partially visible, provide a thorough analysis based on observable skin tone and contours, and recommend specialized skincare ingredients in English."
-                    : "이 사진 속 인물의 얼굴 비율 및 이목구비 특징, 그리고 피부 상태를 정밀하게 분석해 주세요. 만약 사진에 얼굴이 명확히 보이지 않더라도 최대한 관찰 가능한 피부 톤과 윤곽을 바탕으로 분석을 제공하고, 전문적인 스킨케어 성분을 추천해 주세요.";
+                    ? "Analyze the facial proportions, personal color season, and skin condition of the person in this photo in detail. Even if the face is partially visible, provide a thorough analysis based on observable skin tone and contours, and recommend specialized skincare ingredients in English."
+                    : "이 사진 속 인물의 얼굴 비율, 퍼스널컬러 타입, 그리고 피부 상태를 정밀하게 분석해 주세요. 만약 사진에 얼굴이 명확히 보이지 않더라도 최대한 관찰 가능한 피부 톤과 윤곽을 바탕으로 분석을 제공하고, 전문적인 스킨케어 성분을 추천해 주세요.";
 
                 const payload = {
                     contents: [{
@@ -1638,6 +1731,27 @@ Analyze the user's facial photo objectively and thoughtfully in English with a r
                                 summary: { type: "STRING" },
                                 faceScore: { type: "INTEGER" },
                                 skinScore: { type: "INTEGER" },
+                                personalColor: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        seasonType: { type: "STRING" },
+                                        description: { type: "STRING" },
+                                        bestColors: {
+                                            type: "ARRAY",
+                                            items: {
+                                                type: "OBJECT",
+                                                properties: {
+                                                    name: { type: "STRING" },
+                                                    hex: { type: "STRING" }
+                                                },
+                                                required: ["name", "hex"]
+                                            }
+                                        },
+                                        avoidTones: { type: "STRING" },
+                                        stylingTip: { type: "STRING" }
+                                    },
+                                    required: ["seasonType", "description", "bestColors", "avoidTones", "stylingTip"]
+                                },
                                 metrics: {
                                     type: "ARRAY",
                                     items: {
@@ -1687,7 +1801,7 @@ Analyze the user's facial photo objectively and thoughtfully in English with a r
                                 },
                                 makeupTip: { type: "STRING" }
                             },
-                            required: ["skinType", "headline", "summary", "faceScore", "skinScore", "metrics", "strengths", "weaknesses", "ingredients", "makeupTip"]
+                            required: ["skinType", "headline", "summary", "faceScore", "skinScore", "personalColor", "metrics", "strengths", "weaknesses", "ingredients", "makeupTip"]
                         }
                     }
                 };
@@ -1724,7 +1838,7 @@ Analyze the user's facial photo objectively and thoughtfully in English with a r
             }
         });
 
-        // 분석 결과 화면 렌더링 (클린 화이트 테마)
+        // 분석 결과 화면 렌더링 (클린 화이트 테마 + 퍼스널컬러)
         function renderResults(data) {
             document.getElementById('resultThumbnail').src = previewImage.src;
             document.getElementById('skinTypeBadge').textContent = data.skinType;
@@ -1733,6 +1847,27 @@ Analyze the user's facial photo objectively and thoughtfully in English with a r
             document.getElementById('faceScore').textContent = data.faceScore;
             document.getElementById('skinScore').textContent = data.skinScore;
             document.getElementById('makeupTipText').textContent = data.makeupTip;
+
+            // 퍼스널컬러 데이터 바인딩
+            const fallbackPc = getFallbackAnalysisData(currentLang).personalColor;
+            const pc = data.personalColor || fallbackPc;
+            document.getElementById('pcSeasonBadge').textContent = pc.seasonType;
+            document.getElementById('pcDescription').textContent = pc.description;
+            document.getElementById('pcAvoidText').textContent = pc.avoidTones;
+            document.getElementById('pcStylingText').textContent = pc.stylingTip;
+
+            const swatches = (pc.bestColors && pc.bestColors.length) ? pc.bestColors : fallbackPc.bestColors;
+            const pcSwatchesGrid = document.getElementById('pcSwatchesGrid');
+            pcSwatchesGrid.innerHTML = swatches.map(swatch => {
+                const safeHex = /^#[0-9A-Fa-f]{6}$/.test(swatch.hex) ? swatch.hex : '#E68A9F';
+                return `
+                    <div class="p-2 rounded-2xl bg-[#F8F9FA] border border-gray-200/70 flex flex-col items-center text-center">
+                        <div class="w-9 h-9 rounded-full shadow-xs border border-black/10 mb-1.5" style="background-color: ${safeHex};"></div>
+                        <p class="text-[10.5px] font-bold text-gray-800 leading-tight line-clamp-1">${swatch.name}</p>
+                        <span class="text-[9px] font-mono text-gray-400 uppercase mt-0.5">${safeHex}</span>
+                    </div>
+                `;
+            }).join('');
 
             const metricsContainer = document.getElementById('metricsContainer');
             metricsContainer.innerHTML = data.metrics.map(m => `
@@ -1799,8 +1934,10 @@ Analyze the user's facial photo objectively and thoughtfully in English with a r
         function buildShareReportText() {
             if (!currentAnalysisData) return '';
             const d = currentAnalysisData;
+            const pcType = d.personalColor ? d.personalColor.seasonType : '';
             return `[GLOWNINE AI 페이스 & 스킨 리포트 - WWW.G9IN.COM]
 • 피부 타입: ${d.skinType}
+• 퍼스널컬러: ${pcType}
 • 종합 점수: Face ${d.faceScore}점 / Skin ${d.skinScore}점
 • 핵심 요약: ${d.headline}
 
@@ -1876,7 +2013,8 @@ ${d.makeupTip}`;
         shareXBtn.addEventListener('click', () => {
             if (!currentAnalysisData) return;
             const d = currentAnalysisData;
-            const shortSummary = `[GLOWNINE AI 진단 결과]\n• 피부 타입: ${d.skinType}\n• 점수: Face ${d.faceScore}점 / Skin ${d.skinScore}점\n• 추천 성분: ${d.ingredients.map(i => i.name).join(', ')}\n\n나도 AI 피부 진단하기 👉`;
+            const pcType = d.personalColor ? d.personalColor.seasonType : '';
+            const shortSummary = `[GLOWNINE AI 진단 결과]\n• 피부 타입: ${d.skinType}\n• 퍼스널컬러: ${pcType}\n• 점수: Face ${d.faceScore}점 / Skin ${d.skinScore}점\n• 추천 성분: ${d.ingredients.map(i => i.name).join(', ')}\n\n나도 AI 피부 진단하기 👉`;
             const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shortSummary)}&url=${encodeURIComponent('https://www.g9in.com')}`;
             shareModal.classList.add('hidden');
             window.open(shareUrl, '_blank', 'noopener,noreferrer');
@@ -1896,7 +2034,7 @@ ${d.makeupTip}`;
             if (!textReport) return;
             shareModal.classList.add('hidden');
             if (copyToClipboard(textReport)) {
-                showToast('맞춤형 피부 & 성분 리포트가 클립보드에 복사되었습니다.');
+                showToast('맞춤형 피부 · 퍼스널컬러 & 성분 리포트가 클립보드에 복사되었습니다.');
             } else {
                 showToast('복사에 실패했습니다.', true);
             }
