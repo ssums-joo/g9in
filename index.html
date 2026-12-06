@@ -2,8 +2,16 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>GLOWNINE | AI FACE & SKIN MIRROR (WWW.G9IN.COM)</title>
+    <!-- 모바일 홈 화면 앱 설치(PWA) 메타 태그 -->
+    <meta name="theme-color" content="#111827">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="GLOWNINE">
+    <link rel="apple-touch-icon" id="appleTouchIcon" href="">
+    <link rel="manifest" id="pwaManifestLink" href="">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans KR -->
@@ -344,6 +352,12 @@
                     </button>
 
                     <div class="flex items-center space-x-1.5 shrink-0">
+                        <!-- 스마트폰 홈 화면 앱 설치 버튼 -->
+                        <button type="button" id="installAppBtn" onclick="triggerAppInstall()" class="inline-flex items-center gap-1 bg-gray-900 hover:bg-black text-white px-2.5 py-1.5 rounded-full text-[10.5px] font-bold shadow-xs transition active:scale-95 cursor-pointer whitespace-nowrap" title="스마트폰 앱으로 설치">
+                            <i data-lucide="smartphone" class="w-3 h-3 text-emerald-400"></i>
+                            <span data-i18n="installAppBtn">앱 설치</span>
+                        </button>
+
                         <!-- 커스텀 지구본 SVG 아이콘 6개 국어 선택기 -->
                         <div class="relative lang-dropdown-wrapper">
                             <button type="button" onclick="toggleLangMenu('mobileLangMenu')" class="inline-flex items-center gap-1 bg-gray-100 hover:bg-gray-200 px-2 py-1.5 rounded-full border border-gray-200 text-gray-800 transition cursor-pointer" aria-label="Select Language">
@@ -810,6 +824,38 @@
                 </div>
             </div>
 
+            <!-- 스마트폰 앱 설치(PWA) 안내 모달 (아이폰 & 인앱 브라우저 호환) -->
+            <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 sm:p-4">
+                <div class="bg-white w-full max-w-[400px] rounded-3xl p-6 border border-gray-200 shadow-2xl">
+                    <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-gray-100">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-2xl bg-gray-900 text-white font-extrabold text-[11px] tracking-wider flex items-center justify-center shadow-sm shrink-0">
+                                G9IN
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-bold tracking-widest text-emerald-600 uppercase">INSTALL APP · NO STORE</p>
+                                <h3 class="text-base font-extrabold text-gray-900" data-i18n="installModalTitle">내 폰에 GLOWNINE 앱 설치</h3>
+                            </div>
+                        </div>
+                        <button type="button" id="closeInstallModalBtn" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 hover:text-gray-900 transition">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-gray-600 leading-relaxed mb-4" data-i18n="installModalDesc">
+                        플레이스토어나 앱스토어 없이도 홈 화면에 아이콘을 추가해 일반 앱처럼 전체 화면으로 바로 실행할 수 있습니다.
+                    </p>
+
+                    <div id="installStepsBox" class="space-y-2.5 mb-5 text-xs">
+                        <!-- OS별 설치 안내 자동 렌더링 -->
+                    </div>
+
+                    <button type="button" id="confirmInstallModalBtn" class="primary-btn w-full py-3.5 rounded-xl text-xs font-bold shadow-md active:scale-[0.98]" data-i18n="installConfirmBtn">
+                        확인했습니다
+                    </button>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -819,6 +865,156 @@
 
     <script>
         lucide.createIcons();
+
+        // ==========================================
+        // 0. 스토어 없는 스마트폰 앱 설치(PWA) 엔진
+        // ==========================================
+        let deferredInstallPrompt = null;
+
+        function initStandalonePWA() {
+            try {
+                // 1) 고해상도 GLOWNINE 앱 아이콘 SVG Data URL 생성
+                const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+                    <rect width="512" height="512" rx="112" fill="#111827"/>
+                    <circle cx="256" cy="210" r="96" fill="none" stroke="#10B981" stroke-width="14"/>
+                    <path d="M188 210 C208 175, 304 175, 324 210" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="332" cy="144" r="14" fill="#10B981"/>
+                    <text x="256" y="382" font-family="sans-serif" font-weight="800" font-size="54" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">GLOWNINE</text>
+                </svg>`;
+                const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+                const appleIconEl = document.getElementById('appleTouchIcon');
+                if (appleIconEl) appleIconEl.href = iconDataUrl;
+
+                // 2) 단일 파일 내 동적 Web App Manifest 생성 (별도 manifest.json 불필요)
+                const manifestObj = {
+                    name: 'GLOWNINE - AI Face & Skin Mirror',
+                    short_name: 'GLOWNINE',
+                    description: '초정밀 AI 비전 얼굴·피부·퍼스널컬러 진단 스튜디오',
+                    start_url: window.location.href,
+                    scope: './',
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#FFFFFF',
+                    theme_color: '#111827',
+                    icons: [
+                        { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+                        { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwaManifestLink');
+                if (manifestLink) manifestLink.href = manifestUrl;
+
+                // 3) 인라인 Service Worker 등록 (안드로이드 크롬 '앱 설치' 프롬프트 활성화 요건)
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(fetch(e.request).catch(() => new Response('', { status: 200 })));
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        initStandalonePWA();
+
+        // 안드로이드 크롬 / 엣지 네이티브 앱 설치 프롬프트 감지
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.classList.add('hidden');
+            showToast(currentLang === 'ko' ? 'GLOWNINE 앱이 스마트폰 홈 화면에 설치되었습니다!' : 'GLOWNINE app installed to your home screen!');
+        });
+
+        // 이미 앱(Standalone) 모드로 실행 중이면 설치 버튼 숨김
+        if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+            const btn = document.getElementById('installAppBtn');
+            if (btn) btn.classList.add('hidden');
+        }
+
+        function openInstallGuideModal() {
+            const modal = document.getElementById('installGuideModal');
+            const stepsBox = document.getElementById('installStepsBox');
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPhone|iPad|iPod/i.test(ua);
+            const isKakaoOrNaver = /KAKAOTALK|NAVER|Line|Instagram/i.test(ua);
+
+            if (isKakaoOrNaver) {
+                stepsBox.innerHTML = `
+                    <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-amber-900 leading-relaxed">
+                        <p class="font-extrabold mb-1">1. 외부 브라우저로 열기</p>
+                        <p class="text-[11px]">카카오톡·네이버 인앱 브라우저에서는 앱 설치가 제한됩니다. 우측 하단/상단의 <strong>[ ⋮ 또는 공유 ] → [다른 브라우저로 열기 (Chrome / Safari)]</strong>를 눌러주세요.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-gray-200/80 text-gray-800 leading-relaxed">
+                        <p class="font-extrabold mb-1">2. 홈 화면에 앱 추가</p>
+                        <p class="text-[11px]">크롬(갤럭시) 또는 사파리(아이폰)에서 상단의 <strong>[앱 설치]</strong> 또는 메뉴의 <strong>[홈 화면에 추가]</strong>를 누르면 앱이 설치됩니다.</p>
+                    </div>
+                `;
+            } else if (isIOS) {
+                stepsBox.innerHTML = `
+                    <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-gray-200/80 text-gray-800 leading-relaxed">
+                        <p class="font-extrabold mb-1">1단계 · Safari 하단 [공유] 버튼 터치</p>
+                        <p class="text-[11px] text-gray-600">화면 맨 아래 중앙에 있는 네모 위 화살표 아이콘(<strong>공유</strong>)을 눌러주세요.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-gray-200/80 text-gray-800 leading-relaxed">
+                        <p class="font-extrabold mb-1">2단계 · [홈 화면에 추가] 선택</p>
+                        <p class="text-[11px] text-gray-600">메뉴를 아래로 내려 <strong>[홈 화면에 추가 +]</strong> → 우측 상단 <strong>[추가]</strong>를 누르면 아이폰 바탕화면에 GLOWNINE 앱이 생성됩니다.</p>
+                    </div>
+                `;
+            } else {
+                stepsBox.innerHTML = `
+                    <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-gray-200/80 text-gray-800 leading-relaxed">
+                        <p class="font-extrabold mb-1">1단계 · 브라우저 우측 상단 [ ⋮ ] 메뉴 터치</p>
+                        <p class="text-[11px] text-gray-600">Chrome 또는 삼성 인터넷 우측 상단(또는 하단)의 <strong>점 세 개(⋮) / 줄 세 개(≡)</strong> 메뉴를 열어주세요.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-gray-200/80 text-gray-800 leading-relaxed">
+                        <p class="font-extrabold mb-1">2단계 · [앱 설치] 또는 [홈 화면에 추가] 선택</p>
+                        <p class="text-[11px] text-gray-600">메뉴에서 <strong>[앱 설치]</strong> 또는 <strong>[현재 페이지 추가 → 홈 화면]</strong>을 누르면 플레이스토어 없이 즉시 앱으로 설치됩니다.</p>
+                    </div>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function triggerAppInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const { outcome } = await deferredInstallPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                }
+            } else {
+                openInstallGuideModal();
+            }
+        }
+
+        document.getElementById('closeInstallModalBtn').addEventListener('click', () => {
+            document.getElementById('installGuideModal').classList.add('hidden');
+        });
+        document.getElementById('confirmInstallModalBtn').addEventListener('click', () => {
+            document.getElementById('installGuideModal').classList.add('hidden');
+        });
+        document.getElementById('installGuideModal').addEventListener('click', (e) => {
+            if (e.target.id === 'installGuideModal') {
+                document.getElementById('installGuideModal').classList.add('hidden');
+            }
+        });
 
         // ==========================================
         // 1. Web Audio API 프리미엄 사운드 엔진
@@ -1042,6 +1238,10 @@
                 swipeHint: '좌우로 스와이프하여 혜택 보기',
                 coupangDisclosure: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
                 leftFooterHint: '우측 모바일 화면에서 사진을 업로드하거나 카메라를 실행해 보세요.',
+                installAppBtn: '앱 설치',
+                installModalTitle: '내 폰에 GLOWNINE 앱 설치',
+                installModalDesc: '플레이스토어나 앱스토어 없이도 홈 화면에 아이콘을 추가해 일반 앱처럼 전체 화면으로 바로 실행할 수 있습니다.',
+                installConfirmBtn: '확인했습니다',
                 resetBtn: '재측정',
                 tabUpload: '사진 업로드',
                 tabCamera: '라이브 미러',
@@ -1131,6 +1331,10 @@
                 swipeHint: 'Swipe left or right for more offers',
                 coupangDisclosure: 'As a Coupang Partners associate, we earn a commission from qualifying purchases.',
                 leftFooterHint: 'Upload a selfie or launch the live mirror on the right mobile screen.',
+                installAppBtn: 'Install App',
+                installModalTitle: 'Install GLOWNINE App on Phone',
+                installModalDesc: 'Add GLOWNINE directly to your home screen and launch it full-screen like a native app without any app store.',
+                installConfirmBtn: 'Got It',
                 resetBtn: 'Retake',
                 tabUpload: 'Upload Photo',
                 tabCamera: 'Live Mirror',
@@ -1220,6 +1424,10 @@
                 swipeHint: '左右滑动查看更多优惠',
                 coupangDisclosure: '本内容为 Coupang Partners 推广活动的一部分，我们将从中获得一定比例的佣金。',
                 leftFooterHint: '请在右侧手机界面上传正面照片或开启实时魔镜。',
+                installAppBtn: '安装应用',
+                installModalTitle: '将 GLOWNINE 安装到手机桌面',
+                installModalDesc: '无需应用商店，直接添加到手机主屏幕即可像原生应用一样全屏运行。',
+                installConfirmBtn: '我知道了',
                 resetBtn: '重新测试',
                 tabUpload: '上传照片',
                 tabCamera: '实时魔镜',
@@ -1309,6 +1517,10 @@
                 swipeHint: '左右にスワイプして特典を見る',
                 coupangDisclosure: '本投稿はCoupangパートナーズ活動の一環として、これに伴う一定額の手数料を受け取っています。',
                 leftFooterHint: '右側のモバイル画面から写真をアップロードするかカメラを起動してください。',
+                installAppBtn: 'アプリ導入',
+                installModalTitle: 'スマホにGLOWNINEアプリを追加',
+                installModalDesc: 'ストアを経由せずホーム画面にアイコンを追加し、通常のアプリのように全画面で起動できます。',
+                installConfirmBtn: '閉じる',
                 resetBtn: '再測定',
                 tabUpload: '写真アップロード',
                 tabCamera: 'ライブミラー',
@@ -1398,6 +1610,10 @@
                 swipeHint: 'Vuốt sang trái hoặc phải để xem ưu đãi',
                 coupangDisclosure: 'Bài viết này là một phần của hoạt động Coupang Partners và chúng tôi nhận được hoa hồng từ các giao dịch đủ điều kiện.',
                 leftFooterHint: 'Tải ảnh lên hoặc mở gương trực tiếp ở màn hình bên phải.',
+                installAppBtn: 'Cài đặt App',
+                installModalTitle: 'Cài đặt ứng dụng GLOWNINE',
+                installModalDesc: 'Thêm trực tiếp vào màn hình chính và mở toàn màn hình như ứng dụng gốc mà không cần cửa hàng ứng dụng.',
+                installConfirmBtn: 'Đã hiểu',
                 resetBtn: 'Đo lại',
                 tabUpload: 'Tải ảnh lên',
                 tabCamera: 'Gương trực tiếp',
@@ -1487,6 +1703,10 @@
                 swipeHint: 'Geser ke kiri atau kanan untuk promo lainnya',
                 coupangDisclosure: 'Postingan ini merupakan bagian dari aktivitas Coupang Partners, di mana kami menerima komisi dari pembelian yang memenuhi syarat.',
                 leftFooterHint: 'Unggah foto atau aktifkan cermin langsung pada layar ponsel di sebelah kanan.',
+                installAppBtn: 'Pasang App',
+                installModalTitle: 'Pasang Aplikasi GLOWNINE',
+                installModalDesc: 'Tambahkan langsung ke layar utama dan jalankan layar penuh seperti aplikasi asli tanpa toko aplikasi.',
+                installConfirmBtn: 'Mengerti',
                 resetBtn: 'Ulangi',
                 tabUpload: 'Unggah Foto',
                 tabCamera: 'Cermin Langsung',
