@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>GLOWNINE | AI FACE & SKIN MIRROR (WWW.G9IN.COM)</title>
+    <title>GLOWNINE</title>
     <!-- 모바일 홈 화면 앱 설치(PWA) 메타 태그 -->
+    <meta name="application-name" content="GLOWNINE">
     <meta name="theme-color" content="#111827">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -539,7 +540,7 @@
                         </div>
 
                         <!-- FACE & SKIN 듀얼 스코어 카드 -->
-                        <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="grid grid-cols-2 gap-3 mb-3">
                             <div class="bg-[#F8F9FA] border border-gray-200/80 rounded-2xl p-3 text-center">
                                 <p class="text-[10px] text-gray-500 font-bold tracking-wider uppercase">FACE SCORE</p>
                                 <div class="text-2xl font-extrabold text-gray-900 leading-tight my-0.5"><span id="faceScore">89</span><span class="text-xs font-medium text-gray-400"> / 100</span></div>
@@ -549,6 +550,22 @@
                                 <p class="text-[10px] text-gray-500 font-bold tracking-wider uppercase">SKIN SCORE</p>
                                 <div class="text-2xl font-extrabold text-gray-900 leading-tight my-0.5"><span id="skinScore">84</span><span class="text-xs font-medium text-gray-400"> / 100</span></div>
                                 <p class="text-[11px] font-medium text-emerald-600" data-i18n="skinScoreLabel">피부 컨디션</p>
+                            </div>
+                        </div>
+
+                        <!-- 클리니컬 바이오메트릭 요약 바 (추정 피부나이 · 얼굴형 · 황금비율) -->
+                        <div class="grid grid-cols-3 gap-2 mb-4">
+                            <div class="bg-gray-900 text-white rounded-2xl p-2.5 text-center">
+                                <p class="text-[9.5px] text-gray-400 font-semibold tracking-tight" data-i18n="bioSkinAgeLabel">추정 피부 나이</p>
+                                <p id="bioSkinAgeVal" class="text-sm font-extrabold text-emerald-400 mt-0.5">24세 (-3)</p>
+                            </div>
+                            <div class="bg-[#F8F9FA] border border-gray-200/80 rounded-2xl p-2.5 text-center">
+                                <p class="text-[9.5px] text-gray-500 font-semibold tracking-tight" data-i18n="bioFaceShapeLabel">안면 윤곽형</p>
+                                <p id="bioFaceShapeVal" class="text-xs font-extrabold text-gray-900 mt-1 truncate">계란·하트형</p>
+                            </div>
+                            <div class="bg-[#F8F9FA] border border-gray-200/80 rounded-2xl p-2.5 text-center">
+                                <p class="text-[9.5px] text-gray-500 font-semibold tracking-tight" data-i18n="bioRatioLabel">황금비율 일치</p>
+                                <p id="bioRatioVal" class="text-sm font-extrabold text-gray-900 mt-0.5">92.4%</p>
                             </div>
                         </div>
 
@@ -562,9 +579,64 @@
                             </p>
                         </div>
 
-                        <!-- 4대 세부 지표 -->
+                        <!-- 6대 정밀 지표 -->
                         <div class="grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-gray-100" id="metricsContainer">
                         </div>
+                    </div>
+
+                    <!-- 안면 비율 & 이목구비 정밀 계측 리포트 -->
+                    <div class="clean-card rounded-3xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3.5 pb-3 border-b border-gray-100">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center text-emerald-400 shrink-0">
+                                    <i data-lucide="scan-line" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-bold tracking-widest text-emerald-600 uppercase">FACIAL GEOMETRY</span>
+                                    <h3 class="text-sm font-extrabold text-gray-900" data-i18n="geometryTitle">안면 비율 & 이목구비 계측 분석</h3>
+                                </div>
+                            </div>
+                            <span id="symmetryBadge" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10.5px] font-extrabold shrink-0">
+                                대칭도 94%
+                            </span>
+                        </div>
+
+                        <!-- 상·중·하안부 삼등분 비율 시각화 바 -->
+                        <div class="p-3.5 rounded-2xl bg-[#F8F9FA] border border-gray-200/70 mb-3.5">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-gray-800 mb-2">
+                                <span data-i18n="thirdsRatioTitle">상·중·하안부 삼등분 비례 (이상치 1 : 1 : 1)</span>
+                                <span id="thirdsRatioText" class="font-mono text-emerald-600 font-extrabold">1.00 : 1.02 : 0.96</span>
+                            </div>
+                            <div class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-gray-200">
+                                <div id="upperThirdBar" class="h-full bg-gray-900 transition-all duration-700" style="width: 33.5%"></div>
+                                <div id="midThirdBar" class="h-full bg-emerald-500 transition-all duration-700" style="width: 34.2%"></div>
+                                <div id="lowerThirdBar" class="h-full bg-gray-500 transition-all duration-700" style="width: 32.3%"></div>
+                            </div>
+                            <div class="grid grid-cols-3 text-[10px] text-gray-500 font-semibold mt-1.5 text-center">
+                                <span id="upperThirdLabel">상안부 33.5%</span>
+                                <span id="midThirdLabel" class="text-emerald-700 font-bold">중안부 34.2%</span>
+                                <span id="lowerThirdLabel">하안부 32.3%</span>
+                            </div>
+                        </div>
+
+                        <!-- 이목구비 부위별 정밀 분석 리스트 -->
+                        <div id="featureDetailsGrid" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- 피부 구역별(T존 · U존 · 아이존) 클리니컬 맵핑 -->
+                    <div class="clean-card rounded-3xl p-5">
+                        <div class="flex items-center justify-between gap-2 mb-3.5 pb-3 border-b border-gray-100">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
+                                    <i data-lucide="layers" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-bold tracking-widest text-emerald-600 uppercase">DERMA ZONE MAPPING</span>
+                                    <h3 class="text-sm font-extrabold text-gray-900" data-i18n="zoneMappingTitle">피부 부위별(T존·U존·아이존) 정밀 진단</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="skinZonesGrid" class="space-y-2.5"></div>
                     </div>
 
                     <!-- 퍼스널컬러 정밀 진단 카드 -->
@@ -647,6 +719,15 @@
 
                         <!-- 추천 성분 카드 리스트 -->
                         <div id="ingredientsGrid" class="space-y-3"></div>
+
+                        <!-- AM / PM 데일리 맞춤 스킨케어 루틴 처방 -->
+                        <div class="mt-4 pt-4 border-t border-gray-100">
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="px-2 py-0.5 rounded bg-gray-900 text-white text-[10px] font-extrabold tracking-wider">DAILY PROTOCOL</span>
+                                <h4 class="text-xs font-extrabold text-gray-900" data-i18n="routineTitle">AM · PM 맞춤형 스킨케어 루틴</h4>
+                            </div>
+                            <div class="grid grid-cols-1 gap-2.5" id="routineGrid"></div>
+                        </div>
 
                         <!-- AI 메이크업 미러 스타일링 제안 -->
                         <div class="mt-4 p-4 rounded-2xl bg-[#F8F9FA] border border-gray-200 flex items-start gap-3">
@@ -888,7 +969,7 @@
 
                 // 2) 단일 파일 내 동적 Web App Manifest 생성 (별도 manifest.json 불필요)
                 const manifestObj = {
-                    name: 'GLOWNINE - AI Face & Skin Mirror',
+                    name: 'GLOWNINE',
                     short_name: 'GLOWNINE',
                     description: '초정밀 AI 비전 얼굴·피부·퍼스널컬러 진단 스튜디오',
                     start_url: window.location.href,
@@ -1263,6 +1344,13 @@
                 resultsHeaderTitle: '진단 결과 리포트',
                 faceScoreLabel: '안면 조화도',
                 skinScoreLabel: '피부 컨디션',
+                bioSkinAgeLabel: '추정 피부 나이',
+                bioFaceShapeLabel: '안면 윤곽형',
+                bioRatioLabel: '황금비율 일치',
+                geometryTitle: '안면 비율 & 이목구비 계측 분석',
+                thirdsRatioTitle: '상·중·하안부 삼등분 비례 (이상치 1 : 1 : 1)',
+                zoneMappingTitle: '피부 부위별(T존·U존·아이존) 정밀 진단',
+                routineTitle: 'AM · PM 맞춤형 스킨케어 루틴',
                 personalColorTitle: 'AI 퍼스널컬러 진단',
                 pcBestLabel: '베스트 추천 컬러 팔레트 (BEST COLORS)',
                 pcAvoidTag: '주의 톤',
@@ -1356,6 +1444,13 @@
                 resultsHeaderTitle: 'Diagnostic Report',
                 faceScoreLabel: 'Facial Harmony',
                 skinScoreLabel: 'Skin Condition',
+                bioSkinAgeLabel: 'Est. Skin Age',
+                bioFaceShapeLabel: 'Face Shape',
+                bioRatioLabel: 'Golden Ratio',
+                geometryTitle: 'Facial Geometry & Feature Metrics',
+                thirdsRatioTitle: 'Facial Thirds Ratio (Ideal 1 : 1 : 1)',
+                zoneMappingTitle: 'Clinical Derma Zone Mapping (T / U / Eye)',
+                routineTitle: 'AM · PM Custom Skincare Protocol',
                 personalColorTitle: 'AI Personal Color Analysis',
                 pcBestLabel: 'BEST RECOMMENDED COLOR PALETTE',
                 pcAvoidTag: 'Avoid Tones',
@@ -1449,6 +1544,13 @@
                 resultsHeaderTitle: 'AI 诊断结果报告',
                 faceScoreLabel: '面部比例和谐度',
                 skinScoreLabel: '肌肤健康状态',
+                bioSkinAgeLabel: '预估肌龄',
+                bioFaceShapeLabel: '面部轮廓型',
+                bioRatioLabel: '黄金比例契合',
+                geometryTitle: '面部比例与五官精密测量分析',
+                thirdsRatioTitle: '三庭比例分布（标准 1 : 1 : 1）',
+                zoneMappingTitle: '肌肤分区（T区·U区·眼周）精密诊断',
+                routineTitle: 'AM · PM 早晚定制护肤流程',
                 personalColorTitle: 'AI 个人色彩诊断',
                 pcBestLabel: '最佳推荐色卡 (BEST COLORS)',
                 pcAvoidTag: '慎选色调',
@@ -1542,6 +1644,13 @@
                 resultsHeaderTitle: 'AI診断結果レポート',
                 faceScoreLabel: '顔立ちバランス',
                 skinScoreLabel: '肌コンディション',
+                bioSkinAgeLabel: '推定肌年齢',
+                bioFaceShapeLabel: 'フェイスライン型',
+                bioRatioLabel: '黄金比マッチ度',
+                geometryTitle: '顔立ち比率＆パーツ精密計測',
+                thirdsRatioTitle: '上・中・下顔面 三分割比率（理想 1 : 1 : 1）',
+                zoneMappingTitle: '肌エリア別（Tゾーン・Uゾーン・目元）診断',
+                routineTitle: 'AM · PM パーソナルスキンケア手順',
                 personalColorTitle: 'AIパーソナルカラー診断',
                 pcBestLabel: 'ベストおすすめカラーパレット',
                 pcAvoidTag: '注意トーン',
@@ -1635,6 +1744,13 @@
                 resultsHeaderTitle: 'Báo cáo kết quả AI',
                 faceScoreLabel: 'Tỷ lệ khuôn mặt',
                 skinScoreLabel: 'Tình trạng da',
+                bioSkinAgeLabel: 'Tuổi da ước tính',
+                bioFaceShapeLabel: 'Dáng khuôn mặt',
+                bioRatioLabel: 'Tỷ lệ vàng',
+                geometryTitle: 'Đo lường Tỷ lệ & Ngũ quan Khuôn mặt',
+                thirdsRatioTitle: 'Tỷ lệ 3 phần khuôn mặt (Chuẩn 1 : 1 : 1)',
+                zoneMappingTitle: 'Chẩn đoán từng vùng da (Vùng T · U · Mắt)',
+                routineTitle: 'Chu trình dưỡng da AM · PM chuyên biệt',
                 personalColorTitle: 'Phân tích màu sắc cá nhân AI',
                 pcBestLabel: 'BẢNG MÀU PHÙ HỢP NHẤT (BEST COLORS)',
                 pcAvoidTag: 'Tông cần tránh',
@@ -1728,6 +1844,13 @@
                 resultsHeaderTitle: 'Laporan Hasil Analisis',
                 faceScoreLabel: 'Harmoni Wajah',
                 skinScoreLabel: 'Kondisi Kulit',
+                bioSkinAgeLabel: 'Est. Usia Kulit',
+                bioFaceShapeLabel: 'Bentuk Wajah',
+                bioRatioLabel: 'Rasio Emas',
+                geometryTitle: 'Analisis Geometri & Proporsi Wajah',
+                thirdsRatioTitle: 'Rasio Tiga Bagian Wajah (Ideal 1 : 1 : 1)',
+                zoneMappingTitle: 'Pemetaan Zona Kulit (T-Zone · U-Zone · Mata)',
+                routineTitle: 'Protokol Skincare Harian AM · PM',
                 personalColorTitle: 'Analisis Personal Color AI',
                 pcBestLabel: 'PALET WARNA TERBAIK (BEST COLORS)',
                 pcAvoidTag: 'Hindari',
@@ -2139,10 +2262,34 @@
                 ko: {
                     skinType: "복합성 · 수분 부족형 지성(수부지)",
                     headline: "조화로운 상·중·하안부 비율과 맑은 피부 톤의 밸런스형 페이스",
-                    summary: "전반적인 이목구비 대칭과 윤곽 라인이 안정적이며, T존의 유분 밸런스와 U존 속보습을 채워주면 한층 더 투명한 광채 피부로 개선될 수 있습니다.",
+                    summary: "전반적인 이목구비 대칭(94%)과 삼등분 윤곽 라인이 매우 안정적이며, T존의 유분 밸런스와 U존 속보습을 채워주면 한층 더 투명한 광채 피부로 개선될 수 있습니다.",
                     overallScore: 87,
                     faceScore: 89,
                     skinScore: 84,
+                    biometrics: {
+                        skinAge: "실제 대비 -3세",
+                        faceShape: "계란·소프트 하트형",
+                        goldenRatioMatch: "92.4%",
+                        symmetryScore: 94,
+                        thirdsRatio: "1.00 : 1.02 : 0.96",
+                        upperPct: 33.5,
+                        midPct: 34.2,
+                        lowerPct: 32.3
+                    },
+                    featureDetails: [
+                        { part: "눈매 · 눈썹 아치", score: 92, detail: "미간과 눈 가로 폭의 비율이 1:1.03으로 이상적이며 부드러운 눈썹 산이 신뢰감을 형성합니다." },
+                        { part: "코 브릿지 · 인중", score: 88, detail: "콧대의 직선 라인과 콧볼 폭이 안면 중앙축에 안정적으로 정렬되어 입체감이 돋보입니다." },
+                        { part: "하관 · 턱선 윤곽", score: 89, detail: "하안부 비율이 0.96으로 갸름하고 단정한 브이라인 실루엣을 완성합니다." }
+                    ],
+                    skinZones: [
+                        { zone: "T-ZONE (이마 · 코)", status: "유분 과다 주의", score: 79, care: "피지 분비가 활발한 구역으로 나이아신아마이드·BHA 성분의 모공 정돈 케어가 필요합니다." },
+                        { zone: "U-ZONE (양볼 · 턱선)", status: "속보습 보강 필요", score: 83, care: "장벽 수분 손실이 일어나기 쉬우므로 세라마이드·히알루론산 레이어링 보습을 권장합니다." },
+                        { zone: "EYE ZONE (눈가 · 다크서클)", status: "양호 · 탄력 유지", score: 88, detail: "", care: "피부 두께가 얇아 표정 주름 예방을 위해 저자극 펩타이드 아이 세럼 도포가 유리합니다." }
+                    ],
+                    routine: {
+                        am: "약산성 젤 클렌저 → 저분자 히알루론산 토너 → 나이아신아마이드 앰플 → 수분 선크림",
+                        pm: "밀크/오일 딥클렌징 → 진정 시카 패드 → 판테놀 세럼 → 5중 세라마이드 장벽 크림"
+                    },
                     personalColor: {
                         seasonType: "여름 쿨 트루 (Summer Cool)",
                         description: "맑고 깨끗한 핑크 언더톤과 부드러운 눈동자 대비가 조화를 이루어, 차분하면서도 화사한 블루 베이스 파스텔·로즈 컬러가 얼굴빛을 가장 투명하게 밝혀줍니다.",
@@ -2159,7 +2306,9 @@
                         { label: "수분 보유도", score: 78 },
                         { label: "모공 청정도", score: 82 },
                         { label: "피부 톤 균일도", score: 88 },
-                        { label: "안면 대칭 비율", score: 91 }
+                        { label: "탄력 · 광채 지수", score: 85 },
+                        { label: "삼등분 황금비율", score: 92 },
+                        { label: "좌우 안면 대칭도", score: 94 }
                     ],
                     strengths: [
                         { title: "안정적인 눈매 비율과 세련된 인상", description: "눈의 가로·세로 비율과 눈썹 산의 흐름이 조화로워 또렷하고 신뢰감 있는 인상을 줍니다." },
@@ -2179,10 +2328,34 @@
                 en: {
                     skinType: "Combination · Dehydrated U-Zone",
                     headline: "Balanced Facial Proportions with Clear, Radiant Skin Tone",
-                    summary: "Your upper, middle, and lower facial thirds show harmonious symmetry, while subtle T-zone sebum and cheek dehydration can be elevated with targeted barrier care.",
+                    summary: "Your upper, middle, and lower facial thirds show harmonious symmetry (94%), while subtle T-zone sebum and cheek dehydration can be elevated with targeted barrier care.",
                     overallScore: 87,
                     faceScore: 89,
                     skinScore: 84,
+                    biometrics: {
+                        skinAge: "-3 Yrs Younger",
+                        faceShape: "Oval · Soft Heart",
+                        goldenRatioMatch: "92.4%",
+                        symmetryScore: 94,
+                        thirdsRatio: "1.00 : 1.02 : 0.96",
+                        upperPct: 33.5,
+                        midPct: 34.2,
+                        lowerPct: 32.3
+                    },
+                    featureDetails: [
+                        { part: "Eyes & Brow Arch", score: 92, detail: "Inter-eye spacing matches eye width at a 1:1.03 ratio with a clean, lifted brow tail." },
+                        { part: "Nose Bridge & Mid-Face", score: 88, detail: "Centered nasal bridge and balanced alar width create refined frontal depth." },
+                        { part: "Jawline & Lower Contour", score: 89, detail: "Compact 0.96 lower-third ratio forms a sleek, well-defined V-contour." }
+                    ],
+                    skinZones: [
+                        { zone: "T-ZONE (Forehead · Nose)", status: "Sebum Control", score: 79, care: "Active sebum zone; apply Niacinamide 10% to refine pore visibility." },
+                        { zone: "U-ZONE (Cheeks · Jaw)", status: "Barrier Hydration", score: 83, care: "Prone to transepidermal water loss; layer 5X Ceramide cream." },
+                        { zone: "EYE ZONE (Periorbital)", status: "Healthy · Firm", score: 88, care: "Thin dermal layer benefits from gentle multi-peptide eye serum." }
+                    ],
+                    routine: {
+                        am: "Sub-acidic Gel Cleanser → Hyaluronic Toner → Niacinamide Serum → Hydrating SPF50+",
+                        pm: "Gentle Oil Cleanser → Cica Soothing Pad → Panthenol Ampoule → 5X Ceramide Cream"
+                    },
                     personalColor: {
                         seasonType: "Summer Cool True",
                         description: "Clear cool pink undertones and soft iris contrast harmonize best with refined blue-based pastels and muted rose shades that brighten your complexion.",
@@ -2199,7 +2372,9 @@
                         { label: "Hydration Balance", score: 78 },
                         { label: "Pore Clarity", score: 82 },
                         { label: "Tone Evenness", score: 88 },
-                        { label: "Contour Symmetry", score: 91 }
+                        { label: "Firmness & Glow", score: 85 },
+                        { label: "Golden Ratio", score: 92 },
+                        { label: "Facial Symmetry", score: 94 }
                     ],
                     strengths: [
                         { title: "Harmonious Eye & Brow Alignment", description: "Balanced eye spacing and natural brow arch create a refined, trustworthy first impression." },
@@ -2219,10 +2394,34 @@
                 zh: {
                     skinType: "混合性 · 外油内干型肤质",
                     headline: "三庭五眼比例协调，肤色清透匀净的平衡型美肌",
-                    summary: "整体五官对称度与下颌轮廓线条流畅，只需加强T区水油平衡与两颊深层保湿，即可展现更加通透的光泽感。",
+                    summary: "整体五官对称度(94%)与下颌轮廓线条流畅，只需加强T区水油平衡与两颊深层保湿，即可展现更加通透的光泽感。",
                     overallScore: 87,
                     faceScore: 89,
                     skinScore: 84,
+                    biometrics: {
+                        skinAge: "比实际年轻 3岁",
+                        faceShape: "鹅蛋·柔和心形脸",
+                        goldenRatioMatch: "92.4%",
+                        symmetryScore: 94,
+                        thirdsRatio: "1.00 : 1.02 : 0.96",
+                        upperPct: 33.5,
+                        midPct: 34.2,
+                        lowerPct: 32.3
+                    },
+                    featureDetails: [
+                        { part: "眼型 · 眉峰弧度", score: 92, detail: "眼距与眼宽比例接近 1:1.03 黄金标准，自然眉峰营造清澈优雅气质。" },
+                        { part: "鼻梁 · 中庭立体度", score: 88, detail: "鼻背线条笔直流畅，鼻翼宽度与内眼角垂直对齐。" },
+                        { part: "下颌 · 轮廓线条", score: 89, detail: "下庭比例为 0.96，勾勒出紧致利落的小V脸轮廓。" }
+                    ],
+                    skinZones: [
+                        { zone: "T区 (额头 · 鼻翼)", status: "需控油净澈", score: 79, care: "皮脂分泌较旺盛，建议使用烟酰胺 10% 调节油脂并细腻毛孔。" },
+                        { zone: "U区 (两颊 · 下颌)", status: "需深层锁水", score: 83, care: "易出现外油内干，建议叠加 5重神经酰胺修护屏障。" },
+                        { zone: "眼周 (眼下 · 眼尾)", status: "状态良好", score: 88, care: "眼周肌肤较薄，建议搭配多肽眼部精华预防干纹。" }
+                    ],
+                    routine: {
+                        am: "弱酸性氨基酸洁面 → 低分子玻尿酸爽肤水 → 烟酰胺精华 → 水感防晒霜",
+                        pm: "温和卸妆油/乳 → 积雪草舒缓湿敷棉 → 泛醇修护精华 → 5重神经酰胺面霜"
+                    },
                     personalColor: {
                         seasonType: "夏季冷调 (Summer Cool)",
                         description: "清透的冷粉色底调与柔和的瞳孔对比度相得益彰，冷调莫兰迪色系与玫瑰粉最能提亮肤色。",
@@ -2239,7 +2438,9 @@
                         { label: "肌肤含水量", score: 78 },
                         { label: "毛孔洁净度", score: 82 },
                         { label: "肤色均匀度", score: 88 },
-                        { label: "面部对称度", score: 91 }
+                        { label: "弹力光泽指数", score: 85 },
+                        { label: "三庭黄金比例", score: 92 },
+                        { label: "左右面部对称", score: 94 }
                     ],
                     strengths: [
                         { title: "眼型比例协调，气质优雅", description: "眼距与眉峰弧度自然流畅，给人清晰且富有亲和力的第一印象。" },
@@ -2259,10 +2460,34 @@
                 ja: {
                     skinType: "混合肌 · インナードライ（水分不足型脂性肌）",
                     headline: "黄金比に近い顔立ちバランスと透明感あふれるクリア肌",
-                    summary: "目鼻立ちの対称性とフェイスラインが美しく整っており、Tゾーンの皮脂ケアとUゾーンの深層保湿でさらなるツヤ肌へ導けます。",
+                    summary: "目鼻立ちの対称性(94%)とフェイスラインが美しく整っており、Tゾーンの皮脂ケアとUゾーンの深層保湿でさらなるツヤ肌へ導けます。",
                     overallScore: 87,
                     faceScore: 89,
                     skinScore: 84,
+                    biometrics: {
+                        skinAge: "実年齢より -3歳",
+                        faceShape: "卵型・ソフトハート型",
+                        goldenRatioMatch: "92.4%",
+                        symmetryScore: 94,
+                        thirdsRatio: "1.00 : 1.02 : 0.96",
+                        upperPct: 33.5,
+                        midPct: 34.2,
+                        lowerPct: 32.3
+                    },
+                    featureDetails: [
+                        { part: "目元・眉アーチ", score: 92, detail: "目の横幅と眉間の比率が1:1.03で理想的に調和し、洗練された印象を与えます。" },
+                        { part: "鼻筋・中顔面バランス", score: 88, detail: "真っ直ぐ通った鼻筋と小鼻のバランスが立体感を引き立てています。" },
+                        { part: "フェイスライン・顎先", score: 89, detail: "下顔面比率0.96のすっきりとした美しいVラインシルエットです。" }
+                    ],
+                    skinZones: [
+                        { zone: "Tゾーン（額・鼻周り）", status: "皮脂バランスケア", score: 79, care: "皮脂分泌が活発なため、ナイアシンアミド10%で毛穴を引き締めるケアが有効です。" },
+                        { zone: "Uゾーン（両頬・顎）", status: "深層バリア保湿", score: 83, care: "水分が逃げやすいエリアのため、5重セラミドの重ね塗りを推奨します。" },
+                        { zone: "アイゾーン（目元）", status: "良好・ハリ維持", score: 88, care: "皮膚が薄い目元には低刺激ペプチドアイセラムでの保湿が効果的です。" }
+                    ],
+                    routine: {
+                        am: "弱酸性ジェル洗顔 → 低分子ヒアルロン酸化粧水 → ナイアシンアミド美容液 → 保湿UV",
+                        pm: "クレンジングオイル → シカ鎮静パッド → パンテノール美容液 → 5重セラミドクリーム"
+                    },
                     personalColor: {
                         seasonType: "サマークール (Summer Cool)",
                         description: "澄んだピンクアンダートーンと柔らかな瞳のコントラストが調和し、ブルーベースのパステルやローズ系カラーが透明感を最大限に引き立てます。",
@@ -2279,7 +2504,9 @@
                         { label: "水分保持力", score: 78 },
                         { label: "毛穴クリア度", score: 82 },
                         { label: "肌トーン均一性", score: 88 },
-                        { label: "顔立ち対称度", score: 91 }
+                        { label: "ハリ・ツヤ指数", score: 85 },
+                        { label: "三分割黄金比率", score: 92 },
+                        { label: "左右対称バランス", score: 94 }
                     ],
                     strengths: [
                         { title: "整った目元バランスと洗練された印象", description: "目の幅と眉のアーチが自然に調和し、知的で好印象な雰囲気を演出します。" },
@@ -2299,10 +2526,34 @@
                 vi: {
                     skinType: "Da hỗn hợp · Thiếu ẩm vùng chữ U",
                     headline: "Tỷ lệ khuôn mặt hài hòa cùng sắc da sáng mịn tự nhiên",
-                    summary: "Đường nét ngũ quan cân đối với đường viền hàm thanh thoát; chỉ cần cân bằng dầu vùng chữ T và cấp ẩm sâu vùng chữ U để da rạng rỡ hơn.",
+                    summary: "Đường nét ngũ quan cân đối (94%) với đường viền hàm thanh thoát; chỉ cần cân bằng dầu vùng chữ T và cấp ẩm sâu vùng chữ U để da rạng rỡ hơn.",
                     overallScore: 87,
                     faceScore: 89,
                     skinScore: 84,
+                    biometrics: {
+                        skinAge: "Trẻ hơn 3 tuổi",
+                        faceShape: "Trái xoan · Trái tim",
+                        goldenRatioMatch: "92.4%",
+                        symmetryScore: 94,
+                        thirdsRatio: "1.00 : 1.02 : 0.96",
+                        upperPct: 33.5,
+                        midPct: 34.2,
+                        lowerPct: 32.3
+                    },
+                    featureDetails: [
+                        { part: "Đôi mắt & Dáng mày", score: 92, detail: "Tỷ lệ khoảng cách hai mắt đạt chuẩn 1:1.03 tạo thần thái thanh tú, tự nhiên." },
+                        { part: "Sống mũi & Trung tâm mặt", score: 88, detail: "Sống mũi thẳng hài hòa với chiều rộng cánh mũi tạo chiều sâu cân đối." },
+                        { part: "Đường viền hàm & Cằm", score: 89, detail: "Tỷ lệ phần dưới khuôn mặt 0.96 tạo đường nét V-line thanh thoát." }
+                    ],
+                    skinZones: [
+                        { zone: "VÙNG CHỮ T (Trán · Mũi)", status: "Kiểm soát bã nhờn", score: 79, care: "Tuyến dầu hoạt động mạnh, nên dùng Niacinamide 10% để thu nhỏ lỗ chân lông." },
+                        { zone: "VÙNG CHỮ U (Hai má · Cằm)", status: "Cấp ẩm hàng rào", score: 83, care: "Dễ mất nước biểu bì, nên khóa ẩm bằng kem 5X Ceramide." },
+                        { zone: "VÙNG MẮT (Quanh mắt)", status: "Tốt · Đàn hồi", score: 88, care: "Vùng da mỏng nhạy cảm nên dưỡng bằng serum Peptide dịu nhẹ." }
+                    ],
+                    routine: {
+                        am: "Sữa rửa mặt dịu nhẹ → Toner Hyaluronic → Serum Niacinamide → Kem chống nắng cấp ẩm",
+                        pm: "Dầu tẩy trang → Bông làm dịu Cica → Tinh chất Panthenol → Kem 5X Ceramide"
+                    },
                     personalColor: {
                         seasonType: "Mùa Hè Lạnh (Summer Cool)",
                         description: "Sắc hồng lạnh trong trẻo kết hợp cùng độ tương phản đôi mắt dịu nhẹ rất hợp với các gam màu pastel nền xanh và hồng phấn.",
@@ -2319,7 +2570,9 @@
                         { label: "Độ ẩm làn da", score: 78 },
                         { label: "Độ sạch lỗ chân lông", score: 82 },
                         { label: "Độ đều màu da", score: 88 },
-                        { label: "Độ cân đối khuôn mặt", score: 91 }
+                        { label: "Độ đàn hồi & Bóng khỏe", score: 85 },
+                        { label: "Tỷ lệ vàng 3 phần", score: 92 },
+                        { label: "Độ cân đối khuôn mặt", score: 94 }
                     ],
                     strengths: [
                         { title: "Đôi mắt hài hòa & thần thái thanh lịch", description: "Khoảng cách mắt và dáng lông mày tự nhiên tạo ấn tượng tinh tế, đáng tin cậy." },
@@ -2339,10 +2592,34 @@
                 id: {
                     skinType: "Kombinasi · Dehidrasi Area U-Zone",
                     headline: "Proporsi Wajah Harmonis dengan Warna Kulit Cerah Alami",
-                    summary: "Simetri fitur wajah dan garis rahang terlihat seimbang; mengontrol sebum T-zone dan menghidrasi U-zone akan membuat kulit semakin bercahaya.",
+                    summary: "Simetri fitur wajah (94%) dan garis rahang terlihat seimbang; mengontrol sebum T-zone dan menghidrasi U-zone akan membuat kulit semakin bercahaya.",
                     overallScore: 87,
                     faceScore: 89,
                     skinScore: 84,
+                    biometrics: {
+                        skinAge: "-3 Thn Lebih Muda",
+                        faceShape: "Oval · Soft Heart",
+                        goldenRatioMatch: "92.4%",
+                        symmetryScore: 94,
+                        thirdsRatio: "1.00 : 1.02 : 0.96",
+                        upperPct: 33.5,
+                        midPct: 34.2,
+                        lowerPct: 32.3
+                    },
+                    featureDetails: [
+                        { part: "Mata & Lengkungan Alis", score: 92, detail: "Jarak antar mata seimbang dengan lebar mata pada rasio ideal 1:1.03." },
+                        { part: "Batang Hidung & Wajah Tengah", score: 88, detail: "Garis batang hidung lurus dan proporsional memberikan dimensi wajah yang tegas." },
+                        { part: "Garis Rahang & Dagu", score: 89, detail: "Rasio wajah bawah 0.96 membentuk siluet V-line yang rapi dan elegan." }
+                    ],
+                    skinZones: [
+                        { zone: "T-ZONE (Dahi · Hidung)", status: "Kontrol Sebum", score: 79, care: "Area sebum aktif; gunakan Niacinamide 10% untuk merawat tampilan pori." },
+                        { zone: "U-ZONE (Pipi · Rahang)", status: "Hidrasi Barrier", score: 83, care: "Rentan kehilangan kelembapan; lapisi dengan krim 5X Ceramide." },
+                        { zone: "EYE ZONE (Area Mata)", status: "Sehat · Kencang", score: 88, care: "Kulit tipis di sekitar mata optimal dirawat dengan serum mata peptida." }
+                    ],
+                    routine: {
+                        am: "Gel Cleanser pH Seimbang → Toner Hyaluronic → Serum Niacinamide → Sunscreen Hidrasi",
+                        pm: "Cleansing Oil Lembut → Kapas Cica → Ampoule Panthenol → Krim 5X Ceramide"
+                    },
                     personalColor: {
                         seasonType: "Summer Cool True",
                         description: "Undertone pink sejuk yang jernih berpadu harmonis dengan warna pastel berbasis biru dan nuansa rose lembut yang mencerahkan wajah.",
@@ -2359,7 +2636,9 @@
                         { label: "Keseimbangan Hidrasi", score: 78 },
                         { label: "Kebersihan Pori", score: 82 },
                         { label: "Kerataan Warna Kulit", score: 88 },
-                        { label: "Simetri Kontur Wajah", score: 91 }
+                        { label: "Elastisitas & Kilau", score: 85 },
+                        { label: "Rasio Emas Wajah", score: 92 },
+                        { label: "Simetri Kontur Wajah", score: 94 }
                     ],
                     strengths: [
                         { title: "Proporsi Mata & Alis yang Seimbang", description: "Jarak mata dan lengkung alis alami memberikan kesan elegan dan ramah." },
@@ -2405,7 +2684,7 @@
                     contents: [{
                         role: "user",
                         parts: [
-                            { text: `Analyze facial proportions, personal color season, and skin condition in language code '${currentLang}'. Return valid JSON.` },
+                            { text: `Perform a comprehensive clinical facial geometry, skin zone mapping (T-zone, U-zone, Eye-zone), personal color season, 6-axis metrics, and AM/PM skincare routine analysis in language code '${currentLang}'. Return valid JSON.` },
                             { inlineData: { mimeType: "image/jpeg", data: currentBase64Image } }
                         ]
                     }],
@@ -2420,6 +2699,53 @@
                                 overallScore: { type: "INTEGER" },
                                 faceScore: { type: "INTEGER" },
                                 skinScore: { type: "INTEGER" },
+                                biometrics: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        skinAge: { type: "STRING" },
+                                        faceShape: { type: "STRING" },
+                                        goldenRatioMatch: { type: "STRING" },
+                                        symmetryScore: { type: "INTEGER" },
+                                        thirdsRatio: { type: "STRING" },
+                                        upperPct: { type: "NUMBER" },
+                                        midPct: { type: "NUMBER" },
+                                        lowerPct: { type: "NUMBER" }
+                                    },
+                                    required: ["skinAge", "faceShape", "goldenRatioMatch", "symmetryScore", "thirdsRatio", "upperPct", "midPct", "lowerPct"]
+                                },
+                                featureDetails: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            part: { type: "STRING" },
+                                            score: { type: "INTEGER" },
+                                            detail: { type: "STRING" }
+                                        },
+                                        required: ["part", "score", "detail"]
+                                    }
+                                },
+                                skinZones: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            zone: { type: "STRING" },
+                                            status: { type: "STRING" },
+                                            score: { type: "INTEGER" },
+                                            care: { type: "STRING" }
+                                        },
+                                        required: ["zone", "status", "score", "care"]
+                                    }
+                                },
+                                routine: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        am: { type: "STRING" },
+                                        pm: { type: "STRING" }
+                                    },
+                                    required: ["am", "pm"]
+                                },
                                 personalColor: {
                                     type: "OBJECT",
                                     properties: {
@@ -2478,7 +2804,7 @@
                                 },
                                 makeupTip: { type: "STRING" }
                             },
-                            required: ["skinType", "headline", "summary", "faceScore", "skinScore", "personalColor", "metrics", "strengths", "weaknesses", "ingredients", "makeupTip"]
+                            required: ["skinType", "headline", "summary", "faceScore", "skinScore", "biometrics", "featureDetails", "skinZones", "routine", "personalColor", "metrics", "strengths", "weaknesses", "ingredients", "makeupTip"]
                         }
                     }
                 };
@@ -2516,6 +2842,7 @@
         });
 
         function renderResults(data, shouldScroll = true) {
+            const fallback = getFallbackAnalysisData(currentLang);
             document.getElementById('resultThumbnail').src = previewImage.src;
             document.getElementById('skinTypeBadge').textContent = data.skinType;
             document.getElementById('overallHeadline').textContent = data.headline;
@@ -2525,7 +2852,81 @@
             document.getElementById('skinScore').textContent = data.skinScore;
             document.getElementById('makeupTipText').textContent = data.makeupTip;
 
-            const fallbackPc = getFallbackAnalysisData(currentLang).personalColor;
+            // 바이오메트릭 계측 요약
+            const bio = data.biometrics || fallback.biometrics;
+            document.getElementById('bioSkinAgeVal').textContent = bio.skinAge;
+            document.getElementById('bioFaceShapeVal').textContent = bio.faceShape;
+            document.getElementById('bioRatioVal').textContent = bio.goldenRatioMatch;
+            document.getElementById('symmetryBadge').textContent = `${currentLang === 'ko' ? '대칭도' : 'Symmetry'} ${bio.symmetryScore || 94}%`;
+            document.getElementById('thirdsRatioText').textContent = bio.thirdsRatio || '1.00 : 1.02 : 0.96';
+
+            const uPct = Number(bio.upperPct) || 33.5;
+            const mPct = Number(bio.midPct) || 34.2;
+            const lPct = Number(bio.lowerPct) || 32.3;
+            document.getElementById('upperThirdBar').style.width = `${uPct}%`;
+            document.getElementById('midThirdBar').style.width = `${mPct}%`;
+            document.getElementById('lowerThirdBar').style.width = `${lPct}%`;
+
+            const thirdLabels = {
+                ko: [`상안부 ${uPct}%`, `중안부 ${mPct}%`, `하안부 ${lPct}%`],
+                en: [`Upper ${uPct}%`, `Mid ${mPct}%`, `Lower ${lPct}%`],
+                zh: [`上庭 ${uPct}%`, `中庭 ${mPct}%`, `下庭 ${lPct}%`],
+                ja: [`上顔面 ${uPct}%`, `中顔面 ${mPct}%`, `下顔面 ${lPct}%`],
+                vi: [`Trên ${uPct}%`, `Giữa ${mPct}%`, `Dưới ${lPct}%`],
+                id: [`Atas ${uPct}%`, `Tengah ${mPct}%`, `Bawah ${lPct}%`]
+            }[currentLang] || [`상안부 ${uPct}%`, `중안부 ${mPct}%`, `하안부 ${lPct}%`];
+
+            document.getElementById('upperThirdLabel').textContent = thirdLabels[0];
+            document.getElementById('midThirdLabel').textContent = thirdLabels[1];
+            document.getElementById('lowerThirdLabel').textContent = thirdLabels[2];
+
+            // 이목구비 부위별 정밀 분석 리스트
+            const features = (data.featureDetails && data.featureDetails.length) ? data.featureDetails : fallback.featureDetails;
+            document.getElementById('featureDetailsGrid').innerHTML = features.map(f => `
+                <div class="p-3 rounded-2xl bg-[#F8F9FA] border border-gray-100">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-extrabold text-gray-900">${f.part}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-white border border-gray-200 text-[10.5px] font-extrabold text-emerald-600">${f.score}점</span>
+                    </div>
+                    <p class="text-[11px] text-gray-600 leading-relaxed">${f.detail}</p>
+                </div>
+            `).join('');
+
+            // 피부 구역별(T존·U존·아이존) 정밀 진단
+            const zones = (data.skinZones && data.skinZones.length) ? data.skinZones : fallback.skinZones;
+            document.getElementById('skinZonesGrid').innerHTML = zones.map(z => `
+                <div class="p-3 rounded-2xl bg-[#F8F9FA] border border-gray-100">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-extrabold text-gray-900">${z.zone}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">${z.status}</span>
+                            <span class="text-[11px] font-extrabold text-gray-800">${z.score}</span>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-gray-600 leading-relaxed">${z.care}</p>
+                </div>
+            `).join('');
+
+            // AM / PM 데일리 스킨케어 루틴
+            const routine = data.routine || fallback.routine;
+            document.getElementById('routineGrid').innerHTML = `
+                <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/60">
+                    <div class="flex items-center gap-1.5 mb-1">
+                        <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-600"></i>
+                        <span class="text-[11px] font-extrabold text-amber-900">AM MORNING ROUTINE</span>
+                    </div>
+                    <p class="text-[11px] text-gray-700 font-medium leading-relaxed">${routine.am}</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-indigo-50/60 border border-indigo-200/60">
+                    <div class="flex items-center gap-1.5 mb-1">
+                        <i data-lucide="moon" class="w-3.5 h-3.5 text-indigo-600"></i>
+                        <span class="text-[11px] font-extrabold text-indigo-900">PM NIGHT RECOVERY</span>
+                    </div>
+                    <p class="text-[11px] text-gray-700 font-medium leading-relaxed">${routine.pm}</p>
+                </div>
+            `;
+
+            const fallbackPc = fallback.personalColor;
             const pc = data.personalColor || fallbackPc;
             document.getElementById('pcSeasonBadge').textContent = pc.seasonType;
             document.getElementById('pcDescription').textContent = pc.description;
@@ -2720,6 +3121,13 @@
             ctx.fillStyle = '#111827';
             ctx.font = '800 34px "Noto Sans KR", Inter, sans-serif';
             ctx.fillText(data.skinType, 84, 240);
+
+            const bioCard = data.biometrics || getFallbackAnalysisData(currentLang).biometrics;
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#059669';
+            ctx.font = '800 18px "Noto Sans KR", Inter, sans-serif';
+            ctx.fillText(`${bioCard.faceShape} · ${bioCard.goldenRatioMatch}`, W - 84, 240);
+            ctx.textAlign = 'left';
 
             const headlineLines = wrapCanvasText(ctx, data.headline, W - 168, 2);
             ctx.fillStyle = '#4B5563';
