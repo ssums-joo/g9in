@@ -134,7 +134,7 @@
             transform: scale(1.45);
         }
 
-        /* 유명지 아이콘 오버레이(네모·동그라미 위로 덮어 표시) */
+        /* 유명지 아이콘 오버레이 */
         .landmark-pin-badge {
             display: flex;
             align-items: center;
@@ -314,10 +314,10 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/90 pb-2.5">
                 <div>
                     <h1 id="hero-main-title" class="text-base sm:text-lg font-black text-white tracking-tight">
-                        지도 위 영토와 수도로 떠나는 세계 역사·도시 탐험
+                        지구로 떠나는 세계 역사·도시 탐험
                     </h1>
                     <p id="hero-sub-desc" class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
-                        전 세계 주요 국가와 대표 도시에 대한 퀴즈를 15초 안에 추리하고 도감을 완성하세요!
+                        지구 대표 도시에 대한 퀴즈를 15초 안에 추리하고 도감을 완성하세요!
                     </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 self-start">
@@ -341,8 +341,8 @@
                 </button>
                 <button type="button" id="playtype-survival" onclick="selectPlayType('survival')" class="py-2 px-3 rounded-xl bg-slate-800/70 border-2 border-slate-700 hover:border-rose-400/60 text-left transition cursor-pointer flex items-center justify-between">
                     <div>
-                        <div class="text-xs font-black text-white flex items-center gap-1.5">❤️❤️❤️ <span id="pt-survival-title">세계일주 서바이벌</span></div>
-                        <div id="pt-survival-desc" class="text-[10px] text-slate-300">하트 3개로 무한 돌파 & 콤보 피버!</div>
+                        <div class="text-xs font-black text-white flex items-center gap-1.5">❤️ <span id="pt-survival-title">세계일주 서바이벌</span></div>
+                        <div id="pt-survival-desc" class="text-[10px] text-slate-300">하트로 무한 돌파 & 콤보 피버!</div>
                     </div>
                     <span class="hidden sm:inline text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500 text-white">ENDLESS</span>
                 </button>
@@ -368,8 +368,8 @@
                 </div>
             </div>
 
-            <!-- 퀴즈 카테고리 선택 (5종) -->
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+            <!-- 퀴즈 카테고리 선택 (4종) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 <button type="button" id="mode-mixed" onclick="selectMode('mixed')" class="py-2 px-2 rounded-xl bg-sky-500/20 border border-sky-400 text-center transition cursor-pointer">
                     <div class="text-sm">🧭</div>
                     <div id="mode-mixed-title" class="text-[11px] font-black text-white">랜덤 통합</div>
@@ -385,10 +385,6 @@
                 <button type="button" id="mode-sports" onclick="selectMode('sports')" class="py-2 px-2 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-center transition cursor-pointer">
                     <div class="text-sm">🏅</div>
                     <div id="mode-sports-title" class="text-[11px] font-black text-slate-200">스포츠</div>
-                </button>
-                <button type="button" id="mode-broadcast" onclick="selectMode('broadcast')" class="col-span-2 sm:col-span-1 py-2 px-2 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-center transition cursor-pointer">
-                    <div class="text-sm">🎬</div>
-                    <div id="mode-broadcast-title" class="text-[11px] font-black text-slate-200">방송·미디어</div>
                 </button>
             </div>
 
@@ -683,7 +679,7 @@
                     <h3 class="font-black text-white text-sm sm:text-base flex items-center gap-2">
                         <i class="fa-solid fa-book-atlas text-amber-400"></i>
                         <span>지구안에서 세계 탐험 도감</span>
-                        <span id="encyclopedia-progress-text" class="text-xs text-amber-300 font-black">0 / 38 개국</span>
+                        <span id="encyclopedia-progress-text" class="text-xs text-amber-300 font-black">0 / 26 개국</span>
                     </h3>
                 </div>
                 <button type="button" onclick="closeEncyclopedia()" aria-label="닫기" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-rose-500/25 border border-slate-700 hover:border-rose-400 text-slate-200 hover:text-rose-200 flex items-center justify-center transition cursor-pointer shrink-0">
@@ -1108,18 +1104,17 @@
                 mistake: '오답',
                 encyclopedia: '도감',
                 backup: '백업',
-                heroTitle: '지도 위 영토와 수도로 떠나는 세계 역사·도시 탐험',
-                heroDesc: '전 세계 주요 국가와 대표 도시에 대한 퀴즈를 15초 안에 추리하고 도감을 완성하세요!',
+                heroTitle: '지구로 떠나는 세계 역사·도시 탐험',
+                heroDesc: '지구 대표 도시에 대한 퀴즈를 15초 안에 추리하고 도감을 완성하세요!',
                 startBtn: '대륙별 안배 랜덤 5문제 챌린지 시작',
                 challengeTitle: '5문제 챌린지',
                 challengeDesc: '5라운드 완주 & 탐험 인증서 발급',
                 survivalTitle: '세계일주 서바이벌',
-                survivalDesc: '하트 3개로 무한 돌파 & 콤보 피버!',
+                survivalDesc: '하트로 무한 돌파 & 콤보 피버!',
                 modeMixed: '랜덤 통합',
                 modeHistory: '세계사·인물',
                 modeCity: '세계 도시',
                 modeSports: '스포츠',
-                modeBroadcast: '방송·미디어',
                 hintBtnDefault: '💡 힌트 보기 (-150점)',
                 hintBtnUsed: '✅ 힌트 적용됨 (-150점)',
                 submitGuess: '정답 제출',
@@ -1140,12 +1135,11 @@
                 challengeTitle: '5-Round Challenge',
                 challengeDesc: 'Finish 5 rounds & earn Explorer Certificate',
                 survivalTitle: 'Globe Survival',
-                survivalDesc: '3 Hearts endless streak & combo fever!',
+                survivalDesc: 'Endless streak & combo fever with hearts!',
                 modeMixed: 'All Mixed',
                 modeHistory: 'History',
                 modeCity: 'World Cities',
                 modeSports: 'Sports',
-                modeBroadcast: 'Media & Arts',
                 hintBtnDefault: '💡 Use Hint (-150 PTS)',
                 hintBtnUsed: '✅ Hint Revealed (-150 PTS)',
                 submitGuess: 'Submit',
@@ -1193,7 +1187,7 @@
             setTextSafe('hero-main-title', t('heroTitle'));
             setTextSafe('hero-sub-desc', t('heroDesc'));
             setTextSafe('btn-start-label', selectedPlayType === 'survival'
-                ? (lang === 'en' ? 'Start Endless Globe Survival (3 Hearts)' : '❤️❤️❤️ 세계일주 서바이벌 도전 시작')
+                ? (lang === 'en' ? 'Start Endless Globe Survival' : '❤️ 세계일주 서바이벌 도전 시작')
                 : t('startBtn'));
             setTextSafe('pt-challenge-title', t('challengeTitle'));
             setTextSafe('pt-challenge-desc', t('challengeDesc'));
@@ -1203,7 +1197,6 @@
             setTextSafe('mode-history-title', t('modeHistory'));
             setTextSafe('mode-city-title', t('modeCity'));
             setTextSafe('mode-sports-title', t('modeSports'));
-            setTextSafe('mode-broadcast-title', t('modeBroadcast'));
             setTextSafe('hint-btn', usedHintThisRound ? t('hintBtnUsed') : t('hintBtnDefault'));
             setTextSafe('submit-guess-btn', t('submitGuess'));
 
@@ -1390,75 +1383,27 @@
             SA: { gdp:'$1.34 조', gdppc:'$36,580', pop:'약 3,660만 명', area:'2,149,690 km²', milRank:25, milScore:'0.4473', blocs:['G20','BRICS'], oecd:'비회원국 (G20 회원국)' },
             AE: { gdp:'$5,880 억', gdppc:'$57,110', pop:'약 1,030만 명', area:'83,600 km²', milRank:54, milScore:'1.0188', blocs:['BRICS'], oecd:'비회원국' },
             SG: { gdp:'$6,679 억', gdppc:'$110,500', pop:'약 605만 명', area:'734 km²', milRank:29, milScore:'0.5272', blocs:['ASEAN'], oecd:'비회원국' },
-            MY: { gdp:'$5,471 억', gdppc:'$15,980', pop:'약 3,425만 명', area:'330,803 km²', milRank:42, milScore:'0.7379', blocs:['ASEAN'], oecd:'비회원국' },
-            PH: { gdp:'$5,017 억', gdppc:'$4,360', pop:'약 1억 1,510만 명', area:'300,000 km²', milRank:41, milScore:'0.6993', blocs:['ASEAN'], oecd:'비회원국' },
-            IR: { gdp:'$3,120 억', gdppc:'$3,540', pop:'약 8,810만 명', area:'1,648,195 km²', milRank:16, milScore:'0.3199', blocs:['BRICS','SCO'], oecd:'비회원국' },
-            KZ: { gdp:'$3,979 억', gdppc:'$19,310', pop:'약 2,060만 명', area:'2,724,900 km²', milRank:58, milScore:'1.0433', blocs:['SCO'], oecd:'비회원국' },
-            MN: { gdp:'$311 억', gdppc:'$8,570', pop:'약 363만 명', area:'1,564,116 km²', milRank:93, milScore:'1.9987', blocs:[], oecd:'비회원국 (SCO 옵서버)' },
-            IL: { gdp:'$6,120 억', gdppc:'$61,450', pop:'약 996만 명', area:'22,072 km²', milRank:15, milScore:'0.2965', blocs:['OECD'], oecd:'OECD 정회원 (2010 가입)' },
-            QA: { gdp:'$2,440 억', gdppc:'$81,200', pop:'약 301만 명', area:'11,586 km²', milRank:63, milScore:'1.2810', blocs:[], oecd:'비회원국' },
-            UZ: { gdp:'$1,420 억', gdppc:'$3,780', pop:'약 3,755만 명', area:'448,978 km²', milRank:53, milScore:'0.9854', blocs:['SCO'], oecd:'비회원국' },
-            PK: { gdp:'$4,180 억', gdppc:'$1,690', pop:'약 2억 4,750만 명', area:'881,913 km²', milRank:14, milScore:'0.2751', blocs:['SCO'], oecd:'비회원국' },
-            BD: { gdp:'$5,120 억', gdppc:'$2,920', pop:'약 1억 7,540만 명', area:'148,460 km²', milRank:37, milScore:'0.6512', blocs:[], oecd:'비회원국' },
-            NP: { gdp:'$475 억', gdppc:'$1,510', pop:'약 3,145만 명', area:'147,516 km²', milRank:126, milScore:'2.8910', blocs:[], oecd:'비회원국 (SCO 대화파트너)' },
             IT: { gdp:'$2.70 조', gdppc:'$45,886', pop:'약 5,885만 명', area:'301,340 km²', milRank:10, milScore:'0.2211', blocs:['G20','OECD'], oecd:'OECD 창립 회원국 (1961)' },
             FR: { gdp:'$3.55 조', gdppc:'$51,448', pop:'약 6,895만 명', area:'551,695 km²', milRank:6, milScore:'0.1798', blocs:['G20','OECD'], oecd:'OECD 창립 회원국 (1961)' },
             GB: { gdp:'$4.27 조', gdppc:'$61,108', pop:'약 6,985만 명', area:'243,610 km²', milRank:8, milScore:'0.1881', blocs:['G20','OECD'], oecd:'OECD 창립 회원국 (1961)' },
             DE: { gdp:'$5.47 조', gdppc:'$65,699', pop:'약 8,325만 명', area:'357,592 km²', milRank:12, milScore:'0.2463', blocs:['G20','OECD'], oecd:'OECD 창립 회원국 (1961)' },
             ES: { gdp:'$2.09 조', gdppc:'$41,756', pop:'약 4,910만 명', area:'505,990 km²', milRank:18, milScore:'0.3247', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
             GR: { gdp:'$3,046 억', gdppc:'$29,410', pop:'약 1,036만 명', area:'131,957 km²', milRank:30, milScore:'0.5484', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
-            PT: { gdp:'$3,520 억', gdppc:'$33,850', pop:'약 1,040만 명', area:'92,212 km²', milRank:38, milScore:'0.6659', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
-            NL: { gdp:'$1.42 조', gdppc:'$78,540', pop:'약 1,808만 명', area:'41,850 km²', milRank:34, milScore:'0.6142', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
             CH: { gdp:'$1.14 조', gdppc:'$124,478', pop:'약 915만 명', area:'41,285 km²', milRank:46, milScore:'0.8396', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
             SE: { gdp:'$7,380 억', gdppc:'$69,240', pop:'약 1,066만 명', area:'450,295 km²', milRank:26, milScore:'0.4834', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
-            NO: { gdp:'$6,517 억', gdppc:'$115,800', pop:'약 563만 명', area:'385,207 km²', milRank:39, milScore:'0.6679', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
-            FI: { gdp:'$3,386 억', gdppc:'$60,160', pop:'약 563만 명', area:'338,455 km²', milRank:48, milScore:'0.8673', blocs:['OECD'], oecd:'OECD 정회원 (1969 가입)' },
-            DK: { gdp:'$4,994 억', gdppc:'$82,710', pop:'약 604만 명', area:'42,933 km²', milRank:45, milScore:'0.8198', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
-            PL: { gdp:'$1.13 조', gdppc:'$31,186', pop:'약 3,740만 명', area:'312,696 km²', milRank:21, milScore:'0.3891', blocs:['OECD'], oecd:'OECD 정회원 (1996 가입)' },
-            AT: { gdp:'$6,169 억', gdppc:'$67,020', pop:'약 920만 명', area:'83,879 km²', milRank:67, milScore:'1.3759', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
-            CZ: { gdp:'$4,280 억', gdppc:'$39,610', pop:'약 1,081만 명', area:'78,866 km²', milRank:55, milScore:'1.0313', blocs:['OECD'], oecd:'OECD 정회원 (1995 가입)' },
-            HU: { gdp:'$2,659 억', gdppc:'$27,880', pop:'약 954만 명', area:'93,028 km²', milRank:57, milScore:'1.0429', blocs:['OECD'], oecd:'OECD 정회원 (1996 가입)' },
-            IE: { gdp:'$7,100 억', gdppc:'$127,840', pop:'약 555만 명', area:'70,273 km²', milRank:94, milScore:'2.0661', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
-            BE: { gdp:'$7,450 억', gdppc:'$62,900', pop:'약 1,185만 명', area:'30,528 km²', milRank:61, milScore:'1.1840', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
-            RO: { gdp:'$4,310 억', gdppc:'$22,680', pop:'약 1,900만 명', area:'238,397 km²', milRank:47, milScore:'0.8490', blocs:[], oecd:'OECD 가입 후보국' },
-            UA: { gdp:'$2,140 억', gdppc:'$6,120', pop:'약 3,495만 명', area:'603,550 km²', milRank:20, milScore:'0.3755', blocs:[], oecd:'비회원국' },
-            HR: { gdp:'$1,040 억', gdppc:'$26,950', pop:'약 386만 명', area:'56,594 km²', milRank:66, milScore:'1.3520', blocs:[], oecd:'OECD 가입 후보국' },
-            IS: { gdp:'$368 억', gdppc:'$93,400', pop:'약 39만 4천 명', area:'103,000 km²', milRank:135, milScore:'3.4810', blocs:['OECD'], oecd:'OECD 창립 회원국 (1961)' },
+            RU: { gdp:'$2.54 조', gdppc:'$17,450', pop:'약 1억 4,560만 명', area:'17,098,246 km²', milRank:2, milScore:'0.0788', blocs:['G20','BRICS','SCO'], oecd:'비회원국' },
             US: { gdp:'$32.64 조', gdppc:'$95,212', pop:'약 3억 4,900만 명', area:'9,833,517 km²', milRank:1, milScore:'0.0741', blocs:['G20','OECD'], oecd:'OECD 창립 회원국 (1961)' },
             CA: { gdp:'$2.49 조', gdppc:'$60,105', pop:'약 4,160만 명', area:'9,984,670 km²', milRank:28, milScore:'0.5269', blocs:['G20','OECD'], oecd:'OECD 창립 회원국 (1961)' },
             MX: { gdp:'$2.18 조', gdppc:'$16,191', pop:'약 1억 3,275만 명', area:'1,964,375 km²', milRank:36, milScore:'0.6401', blocs:['G20','OECD'], oecd:'OECD 정회원 (1994 가입)' },
             BR: { gdp:'$2.65 조', gdppc:'$12,397', pop:'약 2억 1,370만 명', area:'8,515,767 km²', milRank:11, milScore:'0.2374', blocs:['G20','BRICS'], oecd:'OECD 가입 후보국' },
             AR: { gdp:'$7,682 억', gdppc:'$16,020', pop:'약 4,795만 명', area:'2,780,400 km²', milRank:32, milScore:'0.5983', blocs:['G20'], oecd:'OECD 가입 후보국' },
             PE: { gdp:'$3,980 억', gdppc:'$11,500', pop:'약 3,460만 명', area:'1,285,216 km²', milRank:50, milScore:'0.8827', blocs:[], oecd:'OECD 가입 후보국' },
-            CL: { gdp:'$4,022 억', gdppc:'$19,960', pop:'약 2,015만 명', area:'756,102 km²', milRank:49, milScore:'0.8704', blocs:['OECD'], oecd:'OECD 정회원 (2010 가입)' },
-            CO: { gdp:'$5,727 억', gdppc:'$10,730', pop:'약 5,335만 명', area:'1,141,748 km²', milRank:43, milScore:'0.7551', blocs:[], oecd:'OECD 정회원 (2020 가입)' },
-            CU: { gdp:'$1,120 억', gdppc:'$10,180', pop:'약 1,100만 명', area:'109,884 km²', milRank:65, milScore:'1.3345', blocs:[], oecd:'비회원국 (BRICS 파트너국)' },
-            CR: { gdp:'$1,089 억', gdppc:'$20,510', pop:'약 531만 명', area:'51,100 km²', milRank:145, milScore:'비보유', blocs:['OECD'], oecd:'OECD 정회원 (2021 가입)' },
-            UY: { gdp:'$885 억', gdppc:'$25,360', pop:'약 349만 명', area:'176,215 km²', milRank:103, milScore:'2.2281', blocs:[], oecd:'비회원국' },
-            EC: { gdp:'$1,391 억', gdppc:'$7,560', pop:'약 1,840만 명', area:'283,561 km²', milRank:72, milScore:'1.4480', blocs:[], oecd:'비회원국' },
-            PA: { gdp:'$964 억', gdppc:'$21,150', pop:'약 456만 명', area:'75,417 km²', milRank:138, milScore:'3.5410', blocs:[], oecd:'비회원국' },
-            BO: { gdp:'$528 억', gdppc:'$4,190', pop:'약 1,260만 명', area:'1,098,581 km²', milRank:81, milScore:'1.6920', blocs:[], oecd:'비회원국' },
-            DO: { gdp:'$1,430 억', gdppc:'$12,480', pop:'약 1,146만 명', area:'48,671 km²', milRank:115, milScore:'2.5810', blocs:[], oecd:'비회원국' },
-            JM: { gdp:'$218 억', gdppc:'$7,690', pop:'약 283만 명', area:'10,991 km²', milRank:124, milScore:'2.8150', blocs:[], oecd:'비회원국' },
             EG: { gdp:'$4,625 억', gdppc:'$4,160', pop:'약 1억 1,120만 명', area:'1,010,408 km²', milRank:19, milScore:'0.3427', blocs:['BRICS'], oecd:'비회원국' },
             KE: { gdp:'$1,500 억', gdppc:'$2,610', pop:'약 5,745만 명', area:'580,367 km²', milRank:83, milScore:'1.7621', blocs:[], oecd:'비회원국' },
             ZA: { gdp:'$4,660 억', gdppc:'$7,380', pop:'약 6,315만 명', area:'1,221,037 km²', milRank:40, milScore:'0.6889', blocs:['G20','BRICS'], oecd:'비회원국' },
             MA: { gdp:'$1,960 억', gdppc:'$5,160', pop:'약 3,795만 명', area:'446,550 km²', milRank:59, milScore:'1.1273', blocs:[], oecd:'비회원국' },
-            ET: { gdp:'$1,536 억', gdppc:'$1,180', pop:'약 1억 3,020만 명', area:'1,104,300 km²', milRank:52, milScore:'0.9305', blocs:['BRICS'], oecd:'비회원국' },
-            NG: { gdp:'$2,850 억', gdppc:'$1,230', pop:'약 2억 3,170만 명', area:'923,768 km²', milRank:31, milScore:'0.5771', blocs:[], oecd:'비회원국' },
-            GH: { gdp:'$1,360 억', gdppc:'$3,880', pop:'약 3,505만 명', area:'238,533 km²', milRank:109, milScore:'2.4112', blocs:[], oecd:'비회원국' },
-            TZ: { gdp:'$960 억', gdppc:'$1,390', pop:'약 6,905만 명', area:'947,303 km²', milRank:91, milScore:'1.9640', blocs:[], oecd:'비회원국' },
-            TN: { gdp:'$643 억', gdppc:'$5,190', pop:'약 1,238만 명', area:'163,610 km²', milRank:90, milScore:'1.9510', blocs:[], oecd:'비회원국' },
-            DZ: { gdp:'$3,053 억', gdppc:'$6,470', pop:'약 4,720만 명', area:'2,381,741 km²', milRank:27, milScore:'0.5001', blocs:[], oecd:'비회원국' },
-            SN: { gdp:'$385 억', gdppc:'$2,040', pop:'약 1,885만 명', area:'196,722 km²', milRank:118, milScore:'2.6410', blocs:[], oecd:'비회원국' },
-            RW: { gdp:'$162 억', gdppc:'$1,120', pop:'약 1,445만 명', area:'26,338 km²', milRank:112, milScore:'2.4950', blocs:[], oecd:'비회원국' },
-            NA: { gdp:'$154 억', gdppc:'$5,740', pop:'약 268만 명', area:'825,615 km²', milRank:125, milScore:'2.8420', blocs:[], oecd:'비회원국' },
-            RU: { gdp:'$2.54 조', gdppc:'$17,450', pop:'약 1억 4,560만 명', area:'17,098,246 km²', milRank:2, milScore:'0.0788', blocs:['G20','BRICS','SCO'], oecd:'비회원국' },
             AU: { gdp:'$2.11 조', gdppc:'$75,172', pop:'약 2,740만 명', area:'7,692,024 km²', milRank:17, milScore:'0.3215', blocs:['G20','OECD'], oecd:'OECD 정회원 (1971 가입)' },
-            NZ: { gdp:'$2,920 억', gdppc:'$54,480', pop:'약 536만 명', area:'268,021 km²', milRank:88, milScore:'1.9066', blocs:['OECD'], oecd:'OECD 정회원 (1973 가입)' },
-            FJ: { gdp:'$64 억', gdppc:'$6,880', pop:'약 93만 명', area:'18,274 km²', milRank:131, milScore:'3.2140', blocs:[], oecd:'비회원국' },
-            PG: { gdp:'$365 억', gdppc:'$3,440', pop:'약 1,060만 명', area:'462,840 km²', milRank:139, milScore:'3.5512', blocs:[], oecd:'비회원국' },
-            WS: { gdp:'$12 억', gdppc:'$5,320', pop:'약 22만 6천 명', area:'2,842 km²', milRank:145, milScore:'비보유', blocs:[], oecd:'비회원국' }
+            NZ: { gdp:'$2,920 억', gdppc:'$54,480', pop:'약 536만 명', area:'268,021 km²', milRank:88, milScore:'1.9066', blocs:['OECD'], oecd:'OECD 정회원 (1973 가입)' }
         };
 
         const RAW_COUNTRIES_LIST = [
@@ -2305,17 +2250,17 @@
                     : 'py-2 px-3 rounded-xl bg-slate-800/70 border-2 border-slate-700 hover:border-rose-400/60 text-left transition cursor-pointer flex items-center justify-between';
             }
             setTextSafe('btn-start-label', type === 'survival'
-                ? (currentLang === 'en' ? 'Start Endless Globe Survival (3 Hearts)' : '❤️❤️❤️ 세계일주 서바이벌 도전 시작')
+                ? (currentLang === 'en' ? 'Start Endless Globe Survival' : '❤️ 세계일주 서바이벌 도전 시작')
                 : t('startBtn'));
         }
 
         function selectMode(mode) {
             playSound('click');
             selectedMode = mode;
-            ['mixed', 'history', 'city', 'sports', 'broadcast'].forEach(m => {
+            ['mixed', 'history', 'city', 'sports'].forEach(m => {
                 const btn = document.getElementById(`mode-${m}`);
                 if (btn) {
-                    btn.className = `${m === 'broadcast' ? 'col-span-2 sm:col-span-1 ' : ''}py-2 px-2 rounded-xl ${m === mode ? 'bg-sky-500/20 border border-sky-400' : 'bg-slate-800/70 border border-slate-700 hover:border-slate-500'} text-center transition cursor-pointer`;
+                    btn.className = `py-2 px-2 rounded-xl ${m === mode ? 'bg-sky-500/20 border border-sky-400' : 'bg-slate-800/70 border border-slate-700 hover:border-slate-500'} text-center transition cursor-pointer`;
                 }
             });
         }
@@ -2478,8 +2423,8 @@
             const totalLabel = selectedPlayType === 'survival' ? '∞' : gameQueue.length;
             setTextSafe('round-pill', `ROUND ${currentRoundIndex + 1} / ${totalLabel}`);
             const catNames = currentLang === 'en'
-                ? { history: 'History & Figures', city: 'World Cities', sports: 'Sports', broadcast: 'Media & Arts' }
-                : { history: '세계사·인물', city: '세계 도시', sports: '스포츠', broadcast: '방송·미디어' };
+                ? { history: 'History & Figures', city: 'World Cities', sports: 'Sports', broadcast: 'Culture & Arts' }
+                : { history: '세계사·인물', city: '세계 도시', sports: '스포츠', broadcast: '문화·예술' };
             setTextSafe('category-badge', catNames[q.category] || (currentLang === 'en' ? 'World Discovery' : '세계 탐험'));
             setTextSafe('era-badge', q.era);
             setTextSafe('attempts-text', currentLang === 'en' ? `Tries: ${attemptsLeft}` : `기회 ${attemptsLeft}회`);
@@ -2766,15 +2711,15 @@
 
             const aiBox = document.getElementById('round-ai-guide-box');
             if (aiBox) {
-                aiBox.textContent = '';
                 aiBox.classList.add('hidden');
+                aiBox.textContent = '';
             }
 
-            const isGameOverNow = (selectedPlayType === 'survival' && survivalHearts <= 0) || (currentRoundIndex + 1 >= gameQueue.length);
             const nextBtn = document.getElementById('next-btn');
+            const isGameOver = (selectedPlayType === 'survival' && survivalHearts <= 0) || (currentRoundIndex + 1 >= gameQueue.length);
             if (nextBtn) {
-                nextBtn.innerHTML = isGameOverNow
-                    ? `<span>${currentLang === 'en' ? 'View Final Certificate' : '최종 탐험 인증서 확인'}</span> <i class="fa-solid fa-trophy"></i>`
+                nextBtn.innerHTML = isGameOver
+                    ? `<span>${currentLang === 'en' ? 'View Final Certificate' : '최종 탐험 인증서 확인'}</span> <i class="fa-solid fa-award"></i>`
                     : `<span>${currentLang === 'en' ? 'Next Round' : '다음 라운드'}</span> <i class="fa-solid fa-arrow-right"></i>`;
             }
 
@@ -2783,32 +2728,30 @@
 
         function nextRound() {
             playSound('click');
-            if (selectedPlayType === 'survival' && survivalHearts <= 0) {
-                finishGame();
-                return;
-            }
-            currentRoundIndex++;
-            if (currentRoundIndex >= gameQueue.length) {
+            const isGameOver = (selectedPlayType === 'survival' && survivalHearts <= 0) || (currentRoundIndex + 1 >= gameQueue.length);
+            if (isGameOver) {
                 finishGame();
             } else {
+                currentRoundIndex++;
                 loadCurrentRound();
             }
         }
 
         function finishGame() {
             playSound('win');
-            const prevBest = parseInt(localStorage.getItem('g9in_best_score') || '0', 10);
-            if (totalScore > prevBest) {
+            clearInterval(roundTimerInterval);
+
+            const bestScore = parseInt(localStorage.getItem('g9in_best_score') || '0', 10);
+            if (totalScore > bestScore) {
                 localStorage.setItem('g9in_best_score', String(totalScore));
             }
 
             const solvedCount = roundResults.filter(r => r.isCorrect).length;
             const totalCount = roundResults.length;
-
-            let rankTitle = '🧭 신입 세계여행자';
-            if (totalScore >= 5500) rankTitle = '👑 그랜드 월드 마스터';
-            else if (totalScore >= 3800) rankTitle = '🚀 대륙 횡단 파일럿';
-            else if (totalScore >= 2000) rankTitle = '🗺️ 글로벌 탐험가';
+            const rankTitle = totalScore >= 4500 ? '👑 전설의 세계 정복자'
+                : totalScore >= 3000 ? '🧭 그랜드 월드 탐험가'
+                : totalScore >= 1500 ? '✈️ 숙련된 지구 여행자'
+                : '🌍 호기심 많은 탐험 입문자';
 
             setTextSafe('cert-rank-title', rankTitle);
             setTextSafe('cert-total-score', `${totalScore.toLocaleString()} PTS`);
@@ -2819,21 +2762,21 @@
             const flagsRow = document.getElementById('cert-flags-row');
             if (flagsRow) {
                 flagsRow.innerHTML = roundResults.map(r => `
-                    <span class="px-2.5 py-1 rounded-xl ${r.isCorrect ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200' : 'bg-rose-500/20 border border-rose-400/40 text-rose-200'} text-xs font-bold flex items-center gap-1">
+                    <span class="px-2.5 py-1 rounded-xl ${r.isCorrect ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200' : 'bg-rose-500/20 border border-rose-400/50 text-rose-200'} text-xs font-black flex items-center gap-1">
                         <span>${r.flag}</span>
                         <span>${r.city}</span>
+                        <span>${r.isCorrect ? '⭕' : '❌'}</span>
                     </span>
                 `).join('');
             }
 
             const battleBanner = document.getElementById('battle-compare-banner');
-            const battleText = document.getElementById('battle-compare-text');
-            if (battleBanner && battleText) {
+            if (battleBanner) {
                 if (rivalBattleScore !== null) {
-                    const diff = totalScore - rivalBattleScore;
-                    battleText.textContent = diff >= 0
-                        ? `🎉 승리! 내 점수 ${totalScore.toLocaleString()} PTS vs 상대 ${rivalBattleScore.toLocaleString()} PTS (+${diff.toLocaleString()}점 차)`
-                        : `🔥 아까운 패배! 내 점수 ${totalScore.toLocaleString()} PTS vs 상대 ${rivalBattleScore.toLocaleString()} PTS (${diff.toLocaleString()}점 차)`;
+                    const win = totalScore >= rivalBattleScore;
+                    setTextSafe('battle-compare-text', win
+                        ? `🎉 승리! 나의 점수 ${totalScore.toLocaleString()} PTS vs 상대 ${rivalBattleScore.toLocaleString()} PTS`
+                        : `🔥 아까운 패배! 나의 점수 ${totalScore.toLocaleString()} PTS vs 상대 ${rivalBattleScore.toLocaleString()} PTS`);
                     battleBanner.classList.remove('hidden');
                 } else {
                     battleBanner.classList.add('hidden');
@@ -2845,8 +2788,8 @@
 
         function resetToMenu() {
             playSound('click');
-            isRoundLocked = true;
             clearInterval(roundTimerInterval);
+            isRoundLocked = true;
             clearMapDrawings();
             if (worldMap) {
                 const isMobile = window.innerWidth < 768;
@@ -2856,92 +2799,61 @@
         }
 
         function copyCurrentBattleSeedCode() {
-            const code = activeBattleSeedCode || `G9-${Math.floor(1000 + Math.random() * 9000)}`;
-            copyTextToClipboard(code);
-            showToast(`⚔️ 친구 대결 코드 [${code}] 복사 완료! 친구에게 공유해 보세요.`);
+            const code = activeBattleSeedCode || 'G9-2026';
+            const shareText = `🌍 [지구안에서] 1:1 세계 역사·도시 퀴즈 도전장!\n배틀 코드: ${code}\n내 점수: ${totalScore.toLocaleString()} PTS\n👉 https://www.g9in.com 에서 코드 입력 후 도전하세요!`;
+            copyTextToClipboard(shareText, `⚔️ 친구 대결 코드 [${code}]가 복사되었습니다!`);
         }
 
         // =========================================================================
-        // 6. 자동완성 검색 & PC 키보드 단축키 리스너
+        // 6. 자동완성 추천 검색어 드롭다운 & PC 키보드 단축키
         // =========================================================================
-        function setupAutocompleteAndKeyboard() {
+        function setupAutocompleteEvents() {
             const inputEl = document.getElementById('country-input');
-            const listEl = document.getElementById('autocomplete-list');
+            if (!inputEl) return;
 
-            if (inputEl && listEl) {
-                inputEl.addEventListener('input', () => {
-                    const q = inputEl.value.trim().toLowerCase();
-                    if (!q) {
-                        hideAutocompleteList();
-                        return;
-                    }
-                    const matches = ALL_SEARCHABLE_PLACES.filter(item =>
-                        item.matchTokens.some(tok => tok.includes(q))
-                    ).slice(0, 7);
+            inputEl.addEventListener('input', () => {
+                const val = inputEl.value.trim().toLowerCase();
+                if (!val) {
+                    hideAutocompleteList();
+                    return;
+                }
+                const matches = ALL_SEARCHABLE_PLACES.filter(item =>
+                    item.matchTokens.some(tok => tok.includes(val))
+                ).slice(0, 7);
 
-                    if (matches.length === 0) {
-                        hideAutocompleteList();
-                        return;
-                    }
-                    listEl.innerHTML = matches.map(m => {
-                        const cleanName = m.label.replace(/^[^\s]+\s+/, '').split(' (')[0].split(' - ')[0];
-                        return `
-                            <button type="button" onclick="selectAutocompleteItem('${cleanName.replace(/'/g, "\\'")}')" class="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-100 hover:bg-sky-500/25 flex items-center justify-between cursor-pointer">
-                                <span>${m.label}</span>
-                                <span class="text-[10px] text-sky-400">선택 ↵</span>
-                            </button>
-                        `;
-                    }).join('');
-                    listEl.classList.remove('hidden');
-                });
+                const listEl = document.getElementById('autocomplete-list');
+                if (!listEl) return;
 
-                inputEl.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        submitCountryGuess();
-                    }
-                });
-            }
-
-            document.addEventListener('keydown', (e) => {
-                const gameVisible = !document.getElementById('game-screen')?.classList.contains('hidden');
-                const resultVisible = !document.getElementById('round-result-screen')?.classList.contains('hidden');
-                const anyModalOpen = ['ranking-modal', 'daily-mission-modal', 'mistake-passport-modal', 'encyclopedia-modal', 'country-detail-modal', 'card-preview-modal', 'geoapify-sample-modal', 'contact-inquiry-modal', 'vehicle-skin-modal', 'bgm-selector-modal', 'control-guide-modal', 'backup-restore-modal']
-                    .some(id => !document.getElementById(id)?.classList.contains('hidden'));
-
-                if (anyModalOpen) {
-                    if (e.key === 'Escape') {
-                        closeRankingModal(); closeDailyMissionModal(); closeMistakePassportModal();
-                        closeEncyclopedia(); closeCountryDetailModal(); closeCardPreviewModal();
-                        closeGeoapifySampleModal(); closeContactInquiryModal(); closeVehicleSkinModal();
-                        closeBgmSelectorModal(); closeControlGuideModal(); closeBackupModal();
-                    }
+                if (matches.length === 0) {
+                    hideAutocompleteList();
                     return;
                 }
 
-                if (gameVisible && currentQuestionFormat === 'ox' && !isRoundLocked) {
-                    const k = e.key.toLowerCase();
-                    if (k === 'o' || k === '1' || e.key === 'ArrowLeft') {
-                        e.preventDefault();
-                        submitOxGuess(true);
-                    } else if (k === 'x' || k === '2' || e.key === 'ArrowRight') {
-                        e.preventDefault();
-                        submitOxGuess(false);
-                    }
-                } else if (resultVisible) {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                        if (document.activeElement?.tagName !== 'BUTTON') {
-                            e.preventDefault();
-                            nextRound();
-                        }
-                    }
+                listEl.innerHTML = matches.map(m => {
+                    const cleanName = m.label.replace(/^[^\s]+\s+/, '').split(' (')[0].split(' - ')[0];
+                    return `
+                        <button type="button" onmousedown="selectAutocompleteOption('${cleanName.replace(/'/g, "\\'")}')" class="w-full text-left px-3.5 py-2.5 hover:bg-sky-500/25 text-xs font-bold text-white flex items-center justify-between transition cursor-pointer">
+                            <span>${m.label}</span>
+                            <span class="text-[10px] text-sky-400 font-black">선택 ↵</span>
+                        </button>
+                    `;
+                }).join('');
+                listEl.classList.remove('hidden');
+            });
+
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitCountryGuess();
+                } else if (e.key === 'Escape') {
+                    hideAutocompleteList();
                 }
             });
         }
 
-        function selectAutocompleteItem(val) {
+        function selectAutocompleteOption(cleanText) {
             const inputEl = document.getElementById('country-input');
-            if (inputEl) inputEl.value = val;
+            if (inputEl) inputEl.value = cleanText;
             hideAutocompleteList();
             submitCountryGuess();
         }
@@ -2950,70 +2862,96 @@
             document.getElementById('autocomplete-list')?.classList.add('hidden');
         }
 
+        document.addEventListener('keydown', (e) => {
+            const gameScreen = document.getElementById('game-screen');
+            const roundResScreen = document.getElementById('round-result-screen');
+
+            if (gameScreen && !gameScreen.classList.contains('hidden') && !isRoundLocked && currentQuestionFormat === 'ox') {
+                const k = e.key.toLowerCase();
+                if (k === 'o' || k === '1' || e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    submitOxGuess(true);
+                } else if (k === 'x' || k === '2' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    submitOxGuess(false);
+                }
+            } else if (roundResScreen && !roundResScreen.classList.contains('hidden')) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    const activeTag = document.activeElement?.tagName;
+                    if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+                        e.preventDefault();
+                        nextRound();
+                    }
+                }
+            }
+        });
+
         // =========================================================================
-        // 7. AI 현지 가이드 브리핑 (로컬 지식 엔진)
+        // 7. AI 세계 여행 가이드 브리핑
         // =========================================================================
         function askAiTravelGuide(contextType) {
             playSound('click');
-            if (contextType === 'round') {
-                const q = gameQueue[currentRoundIndex];
-                const box = document.getElementById('round-ai-guide-box');
-                if (!q || !box) return;
-                const cObj = COUNTRIES_DATA.find(c => c.id === q.countryId);
+            const target = contextType === 'detail' && selectedDetailCountry
+                ? { country: selectedDetailCountry.country, city: selectedDetailCountry.capital, flag: selectedDetailCountry.flag, figure: selectedDetailCountry.figure, currency: selectedDetailCountry.currency }
+                : gameQueue[currentRoundIndex];
+            if (!target) return;
+
+            const boxId = contextType === 'detail' ? 'detail-ai-guide-box' : 'round-ai-guide-box';
+            const box = document.getElementById(boxId);
+            if (!box) return;
+
+            const countryObj = COUNTRIES_DATA.find(c => c.country === target.country) || COUNTRIES_DATA[0];
+            box.classList.remove('hidden');
+            box.innerHTML = `<div class="flex items-center gap-2 text-sky-300 font-bold"><i class="fa-solid fa-spinner fa-spin"></i> AI 현지 가이드가 ${target.country}의 숨은 문화·미식 정보를 정리 중입니다...</div>`;
+
+            setTimeout(() => {
                 box.innerHTML = `
-                    <div class="font-black text-amber-300 mb-1">🤖 AI 로컬 가이드 · ${q.country} ${q.city} 브리핑</div>
-                    <p>• <strong>대표 역사 인물:</strong> ${q.figure}</p>
-                    <p>• <strong>현지 인사말 & 통화:</strong> ${cObj ? `${cObj.greeting} / ${cObj.currency}` : ''}</p>
-                    <p>• <strong>여행자 추천 포인트:</strong> ${q.city}은(는) ${q.era}의 매력을 간직한 도시입니다. 도심 역사 지구와 현지 전통 시장을 함께 둘러보세요!</p>
+                    <div class="space-y-1.5">
+                        <div class="font-black text-amber-300">${countryObj.flag} AI 현지 가이드 · ${countryObj.country} (${target.city || countryObj.capital})</div>
+                        <p>• <strong>핵심 인물·문화:</strong> ${countryObj.figure}의 발자취가 깃든 대표 유적지와 박물관을 방문해 보세요.</p>
+                        <p>• <strong>여행자 실전 팁:</strong> 현지 통화는 <strong>${countryObj.currency}</strong>이며, 현지인에게 <strong>"${countryObj.greeting.split(' ')[0]}"</strong>라고 인사하면 환한 미소로 반겨줍니다!</p>
+                        <p>• <strong>역사 비하인드:</strong> ${countryObj.cities[0]?.exp || ''}</p>
+                    </div>
                 `;
-                box.classList.remove('hidden');
-            } else if (contextType === 'detail' && selectedDetailCountry) {
-                const c = selectedDetailCountry;
-                const box = document.getElementById('detail-ai-guide-box');
-                if (!box) return;
-                box.innerHTML = `
-                    <div class="font-black text-amber-300 mb-1">🤖 AI 문화 브리핑 · ${c.country} (${c.countryEn})</div>
-                    <p>• <strong>핵심 인물:</strong> ${c.figure}</p>
-                    <p>• <strong>추천 탐험 코스:</strong> 수도 ${c.capital}을(를) 시작으로 ${c.cities.map(x => x.name).join(' → ')} 루트를 따라가면 ${c.continent}의 진수를 경험할 수 있습니다.</p>
-                `;
-                box.classList.remove('hidden');
-            }
+            }, 350);
         }
 
         // =========================================================================
-        // 8. 탐험 도감 · 여권 스탬프 · 대륙 칭호 · TTS 인사말 · 세이브 백업/복원
+        // 8. 탐험 도감 · 테마 여권 스탬프 · 대륙 정복 칭호 · 국가 상세 프로필
         // =========================================================================
-        function getUnlockedCitiesMap() {
+        function getUnlockedData() {
             try {
-                return JSON.parse(localStorage.getItem('g9in_unlocked_cities') || '{}');
+                return JSON.parse(localStorage.getItem('g9in_unlocked_atlas') || '{"countries":[],"cities":[]}');
             } catch (e) {
-                return {};
+                return { countries: [], cities: [] };
             }
         }
 
-        function unlockCityInEncyclopedia(q) {
-            const map = getUnlockedCitiesMap();
-            if (!map[q.countryId]) map[q.countryId] = [];
-            if (!map[q.countryId].includes(q.city)) {
-                map[q.countryId].push(q.city);
-            }
-            localStorage.setItem('g9in_unlocked_cities', JSON.stringify(map));
+        function saveUnlockedData(data) {
+            localStorage.setItem('g9in_unlocked_atlas', JSON.stringify(data));
             updateUnlockedCountUI();
         }
 
+        function unlockCityInEncyclopedia(q) {
+            const data = getUnlockedData();
+            if (!data.countries.includes(q.country)) data.countries.push(q.country);
+            const cityKey = `${q.country}:${q.city}`;
+            if (!data.cities.includes(cityKey)) data.cities.push(cityKey);
+            saveUnlockedData(data);
+        }
+
         function updateUnlockedCountUI() {
-            const map = getUnlockedCitiesMap();
-            const unlockedCountryCount = Object.keys(map).filter(k => Array.isArray(map[k]) && map[k].length > 0).length;
-            setTextSafe('unlocked-count-badge', String(unlockedCountryCount));
-            setTextSafe('encyclopedia-progress-text', `${unlockedCountryCount} / ${COUNTRIES_DATA.length} 개국 (${QUIZ_CITY_POOL.length}개 도시)`);
+            const data = getUnlockedData();
+            setTextSafe('unlocked-count-badge', String(data.countries.length));
+            setTextSafe('encyclopedia-progress-text', `${data.countries.length} / ${COUNTRIES_DATA.length} 개국`);
         }
 
         function openEncyclopedia() {
             playSound('click');
             updateUnlockedCountUI();
             renderEncyclopediaGrid();
-            renderPassportStampsView();
-            renderContinentTitlesView();
+            renderPassportStamps();
+            renderContinentTitles();
             document.getElementById('encyclopedia-modal')?.classList.remove('hidden');
         }
 
@@ -3023,23 +2961,17 @@
 
         function switchEncyclopediaTab(tab) {
             playSound('click');
-            const views = {
-                countries: 'ency-countries-view',
-                stamps: 'ency-stamps-view',
-                titles: 'ency-titles-view'
-            };
-            const tabs = {
-                countries: 'ency-tab-countries',
-                stamps: 'ency-tab-stamps',
-                titles: 'ency-tab-titles'
-            };
-            Object.keys(views).forEach(k => {
-                document.getElementById(views[k])?.classList.toggle('hidden', k !== tab);
-                const btn = document.getElementById(tabs[k]);
+            ['countries', 'stamps', 'titles'].forEach(tKey => {
+                const btn = document.getElementById(`ency-tab-${tKey}`);
+                const view = document.getElementById(`ency-${tKey}-view`);
                 if (btn) {
-                    btn.className = k === tab
+                    btn.className = tKey === tab
                         ? 'py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer'
                         : 'py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer';
+                }
+                if (view) {
+                    if (tKey === tab) view.classList.remove('hidden');
+                    else view.classList.add('hidden');
                 }
             });
         }
@@ -3047,111 +2979,109 @@
         function renderEncyclopediaGrid() {
             const grid = document.getElementById('encyclopedia-grid');
             if (!grid) return;
-            const keyword = (document.getElementById('ency-search-input')?.value || '').trim().toLowerCase();
+            const search = (document.getElementById('ency-search-input')?.value || '').trim().toLowerCase();
             const cont = document.getElementById('ency-continent-filter')?.value || 'ALL';
-            const unlockedMap = getUnlockedCitiesMap();
+            const unlocked = getUnlockedData();
 
             const filtered = COUNTRIES_DATA.filter(c => {
-                const matchCont = (cont === 'ALL' || c.continent === cont);
-                const matchKw = !keyword || c.country.toLowerCase().includes(keyword) || c.capital.toLowerCase().includes(keyword) || c.countryEn.toLowerCase().includes(keyword);
-                return matchCont && matchKw;
+                const matchCont = cont === 'ALL' || c.continent === cont;
+                const matchText = !search ||
+                    c.country.toLowerCase().includes(search) ||
+                    c.countryEn.toLowerCase().includes(search) ||
+                    c.capital.toLowerCase().includes(search);
+                return matchCont && matchText;
             });
 
             grid.innerHTML = filtered.map(c => {
-                const unlockedCities = unlockedMap[c.id] || [];
-                const isUnlocked = unlockedCities.length > 0;
+                const isUnlocked = unlocked.countries.includes(c.country);
                 return `
-                    <div onclick="openCountryDetailModal('${c.id}')" class="p-3 rounded-xl border ${isUnlocked ? 'bg-slate-900/95 border-amber-400/50' : 'bg-slate-900/60 border-slate-800 hover:border-slate-600'} cursor-pointer transition space-y-1.5">
+                    <div onclick="openCountryDetailModal('${c.id}')" class="p-3 rounded-xl border ${isUnlocked ? 'bg-slate-900/95 border-amber-400/50 hover:border-amber-300' : 'bg-slate-950/80 border-slate-800/80 hover:border-slate-700'} cursor-pointer transition space-y-1">
                         <div class="flex items-center justify-between">
-                            <span class="text-2xl">${c.flag}</span>
-                            <span class="text-[10px] font-black px-1.5 py-0.5 rounded ${isUnlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
-                                ${unlockedCities.length}/${c.cities.length} 도시
+                            <span class="text-2xl ${isUnlocked ? '' : 'grayscale opacity-60'}">${c.flag}</span>
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-black ${isUnlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                                ${isUnlocked ? '✅ 해금완료' : '🔒 미탐험'}
                             </span>
                         </div>
-                        <div class="font-black text-xs text-white truncate">${c.country}</div>
-                        <div class="text-[10px] text-slate-400 truncate">수도: ${c.capital} · ${c.continent}</div>
+                        <div class="text-xs font-black text-white">${c.country}</div>
+                        <div class="text-[10px] text-sky-300">수도: ${c.capital} · ${c.continent}</div>
                     </div>
                 `;
             }).join('');
         }
 
-        function renderPassportStampsView() {
+        function renderPassportStamps() {
             const box = document.getElementById('ency-stamps-view');
             if (!box) return;
-            const unlockedMap = getUnlockedCitiesMap();
-            const unlockedIds = Object.keys(unlockedMap).filter(k => unlockedMap[k].length > 0);
-
+            const unlocked = getUnlockedData();
             const stamps = [
-                { id: 'east_asia', icon: '🏯', title: '동아시아 문화권 여권 스탬프', req: ['KR', 'JP', 'CN'], desc: '대한민국 · 일본 · 중국 탐험 달성' },
-                { id: 'europe_grand', icon: '🏛️', title: '서유럽 그랜드 투어 스탬프', req: ['IT', 'FR', 'GB', 'DE', 'ES'], desc: '이탈리아 · 프랑스 · 영국 · 독일 · 스페인 달성' },
-                { id: 'americas', icon: '🗽', title: '아메리카 종단 스탬프', req: ['US', 'CA', 'MX', 'BR', 'AR', 'PE'], desc: '북미·남미 6개국 탐험 달성' },
-                { id: 'five_continents', icon: '🌍', title: '5대륙 세계일주 마스터 스탬프', req: ['KR', 'FR', 'US', 'EG', 'AU'], desc: '아시아·유럽·아메리카·아프리카·오세아니아 대표국 달성' }
+                { id:'asia', icon:'🏮', title:'동방의 빛 스탬프', desc:'아시아 5개국 이상 도감 해금', current: COUNTRIES_DATA.filter(c => c.continent==='아시아' && unlocked.countries.includes(c.country)).length, target: 5 },
+                { id:'europe', icon:'🏰', title:'유럽 문명 정복 스탬프', desc:'유럽 5개국 이상 도감 해금', current: COUNTRIES_DATA.filter(c => c.continent==='유럽' && unlocked.countries.includes(c.country)).length, target: 5 },
+                { id:'america', icon:'🗽', title:'아메리카 종단 스탬프', desc:'아메리카 3개국 이상 도감 해금', current: COUNTRIES_DATA.filter(c => c.continent==='아메리카' && unlocked.countries.includes(c.country)).length, target: 3 },
+                { id:'globe', icon:'🌍', title:'오대양 육대주 마스터', desc:'전 세계 15개국 이상 도감 해금', current: unlocked.countries.length, target: 15 }
             ];
-
-            box.innerHTML = stamps.map(st => {
-                const doneCnt = st.req.filter(id => unlockedIds.includes(id)).length;
-                const completed = doneCnt >= st.req.length;
+            box.innerHTML = stamps.map(s => {
+                const done = s.current >= s.target;
                 return `
-                    <div class="p-3 rounded-xl border ${completed ? 'bg-amber-500/15 border-amber-400' : 'bg-slate-900/90 border-slate-800'} flex items-center justify-between gap-2">
+                    <div class="p-3 rounded-xl border ${done ? 'bg-amber-500/15 border-amber-400/60' : 'bg-slate-900/85 border-slate-800'} flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <span class="text-2xl">${st.icon}</span>
+                            <span class="text-2xl ${done ? '' : 'grayscale opacity-50'}">${s.icon}</span>
                             <div>
-                                <div class="text-xs font-black text-white">${st.title}</div>
-                                <div class="text-[10px] text-slate-400">${st.desc}</div>
+                                <div class="text-xs font-black text-white">${s.title}</div>
+                                <div class="text-[10px] text-slate-400">${s.desc}</div>
                             </div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${completed ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">
-                            ${completed ? '✅ 발급완료' : `${doneCnt}/${st.req.length}`}
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${done ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">
+                            ${done ? '🏅 획득완료' : `${s.current}/${s.target}`}
                         </span>
                     </div>
                 `;
             }).join('');
         }
 
-        function renderContinentTitlesView() {
+        function renderContinentTitles() {
             const box = document.getElementById('ency-titles-view');
             if (!box) return;
-            const unlockedMap = getUnlockedCitiesMap();
-            const totalUnlocked = Object.keys(unlockedMap).filter(k => unlockedMap[k].length > 0).length;
-            const currentEquipped = localStorage.getItem('g9in_equipped_title') || '🧭 초보 세계여행자';
+            const unlocked = getUnlockedData();
+            const equipped = localStorage.getItem('g9in_equipped_title') || '🧭 초보 세계여행자';
 
             const titles = [
-                { label: '🧭 초보 세계여행자', reqCount: 0, desc: '지구안에서 첫 여정을 시작한 탐험가 기본 칭호' },
-                { label: '✈️ 대륙 횡단 항해사', reqCount: 3, desc: '3개국 이상 탐험 도감 해금 시 획득' },
-                { label: '🏛️ 세계 유산 큐레이터', reqCount: 8, desc: '8개국 이상 역사·도시 탐험 완료 시 획득' },
-                { label: '👑 지구안에서 그랜드 마스터', reqCount: 15, desc: '15개국 이상 정복한 최상위 탐험가 칭호' }
+                { label: '🧭 초보 세계여행자', req: '기본 제공 칭호', unlocked: true },
+                { label: '🏯 아시아 역사 탐험가', req: '아시아 3개국 해금', unlocked: COUNTRIES_DATA.filter(c => c.continent==='아시아' && unlocked.countries.includes(c.country)).length >= 3 },
+                { label: '🏛️ 유럽 그랜드 투어리스트', req: '유럽 3개국 해금', unlocked: COUNTRIES_DATA.filter(c => c.continent==='유럽' && unlocked.countries.includes(c.country)).length >= 3 },
+                { label: '🌎 신대륙 개척자', req: '아메리카 2개국 해금', unlocked: COUNTRIES_DATA.filter(c => c.continent==='아메리카' && unlocked.countries.includes(c.country)).length >= 2 },
+                { label: '🦁 사파리 & 오세아니아 모험가', req: '아프리카 또는 오세아니아 2개국 해금', unlocked: COUNTRIES_DATA.filter(c => (c.continent==='아프리카' || c.continent==='오세아니아') && unlocked.countries.includes(c.country)).length >= 2 },
+                { label: '👑 지구안에서 지리 마스터', req: '누적 10개국 이상 해금', unlocked: unlocked.countries.length >= 10 }
             ];
 
-            box.innerHTML = titles.map(item => {
-                const unlocked = totalUnlocked >= item.reqCount;
-                const equipped = currentEquipped === item.label;
+            box.innerHTML = titles.map(tItem => {
+                const isEq = equipped === tItem.label;
                 return `
-                    <div class="p-3 rounded-xl border ${equipped ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-900/90 border-slate-800'} flex items-center justify-between gap-2">
+                    <div class="p-3 rounded-xl border ${isEq ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-900/90 border-slate-800'} flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-xs font-black text-white">${item.label}</div>
-                            <div class="text-[10px] text-slate-400">${item.desc}</div>
+                            <div class="text-xs font-black text-white">${tItem.label}</div>
+                            <div class="text-[10px] text-slate-400">${tItem.req}</div>
                         </div>
-                        ${unlocked
-                            ? `<button onclick="equipExplorerTitle('${item.label}')" class="px-2.5 py-1 rounded-lg ${equipped ? 'bg-amber-400 text-slate-950 font-black' : 'bg-sky-500 hover:bg-sky-400 text-slate-950 font-black'} text-[10px] cursor-pointer">${equipped ? '장착중' : '칭호 장착'}</button>`
-                            : `<span class="px-2 py-1 rounded-lg bg-slate-800 text-slate-500 text-[10px] font-bold">🔒 ${item.reqCount}개국 필요</span>`
+                        ${tItem.unlocked
+                            ? `<button type="button" onclick="equipExplorerTitle('${tItem.label}')" class="px-3 py-1 rounded-lg ${isEq ? 'bg-amber-400 text-slate-950 font-black' : 'bg-sky-500 hover:bg-sky-400 text-slate-950 font-black'} text-[10px] cursor-pointer">${isEq ? '장착중' : '칭호 장착'}</button>`
+                            : `<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-500 text-[10px] font-bold">🔒 미해금</span>`
                         }
                     </div>
                 `;
             }).join('');
         }
 
-        function equipExplorerTitle(titleLabel) {
+        function equipExplorerTitle(titleStr) {
             playSound('click');
-            localStorage.setItem('g9in_equipped_title', titleLabel);
+            localStorage.setItem('g9in_equipped_title', titleStr);
             applyEquippedTitleUI();
-            renderContinentTitlesView();
-            showToast(`🏅 칭호 [${titleLabel}] 장착 완료!`);
+            renderContinentTitles();
+            showToast(`🏅 칭호 [${titleStr}] 장착 완료!`);
         }
 
         function openCountryDetailModal(countryId) {
-            const c = COUNTRIES_DATA.find(x => x.id === countryId);
-            if (!c) return;
             playSound('click');
+            const c = COUNTRIES_DATA.find(item => item.id === countryId);
+            if (!c) return;
             selectedDetailCountry = c;
             const metrics = getCountryProfileMetrics(c);
 
@@ -3161,11 +3091,12 @@
             setTextSafe('detail-capital', `수도: ${c.capital} (${c.capitalEn})`);
 
             const now = new Date();
-            const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-            const localDate = new Date(utcMs + c.utc * 3600000);
+            const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const localDate = new Date(utcMs + (3600000 * c.utc));
             const hh = String(localDate.getHours()).padStart(2, '0');
             const mm = String(localDate.getMinutes()).padStart(2, '0');
-            setTextSafe('detail-local-time', `${hh}:${mm} (UTC${c.utc >= 0 ? '+' + c.utc : c.utc})`);
+            const utcSign = c.utc >= 0 ? `+${c.utc}` : `${c.utc}`;
+            setTextSafe('detail-local-time', `${hh}:${mm} (UTC${utcSign})`);
             setTextSafe('detail-currency', c.currency);
             setTextSafe('detail-greeting-text', `"${c.greeting}"`);
 
@@ -3180,13 +3111,18 @@
             if (blocsBox) {
                 const tags = [...metrics.blocs, metrics.oecd];
                 blocsBox.innerHTML = tags.map(tag => `
-                    <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] font-black">${tag}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 font-black text-[10px]">${tag}</span>
                 `).join('');
             }
 
-            setTextSafe('detail-explanation', c.cities.map(city => `• ${city.name}: ${city.exp}`).join('\n'));
+            const citySummaries = c.cities.map(ct => `• ${ct.name}(${ct.isCapital ? '수도' : '주요 도시'}): ${ct.exp}`).join('\n');
+            setTextSafe('detail-explanation', `대표 인물: ${c.figure}\n\n${citySummaries}`);
+
             const aiBox = document.getElementById('detail-ai-guide-box');
-            if (aiBox) { aiBox.textContent = ''; aiBox.classList.add('hidden'); }
+            if (aiBox) {
+                aiBox.classList.add('hidden');
+                aiBox.textContent = '';
+            }
 
             document.getElementById('country-detail-modal')?.classList.remove('hidden');
         }
@@ -3197,33 +3133,379 @@
 
         function speakCountryGreeting() {
             if (!selectedDetailCountry) return;
-            playSound('click');
-            const rawGreeting = selectedDetailCountry.greeting.split('(')[0].trim();
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(rawGreeting);
-                utter.lang = selectedDetailCountry.langCode || 'en-US';
-                utter.rate = 0.95;
-                window.speechSynthesis.speak(utter);
-                showToast(`🗣️ "${rawGreeting}" 현지 인사말 재생 중`);
-            } else {
-                showToast(`🗣️ 현지 인사말: ${selectedDetailCountry.greeting}`);
+            if (!('speechSynthesis' in window)) {
+                showToast('이 브라우저는 음성 합성을 지원하지 않습니다.');
+                return;
             }
+            window.speechSynthesis.cancel();
+            const rawPhrase = selectedDetailCountry.greeting.split('(')[0].trim();
+            const utter = new SpeechSynthesisUtterance(rawPhrase);
+            utter.lang = selectedDetailCountry.langCode || 'en-US';
+            utter.rate = 0.95;
+            window.speechSynthesis.speak(utter);
+            showToast(`🗣️ ${selectedDetailCountry.country} 현지 인사말 재생: "${rawPhrase}"`);
         }
 
         // =========================================================================
-        // 8-B. 세이브 데이터 JSON 코드 백업 & 복원 (기기 간 이전 · 캐시 초기화 대비)
+        // 9. 일일/주간 랭킹 · 데일리 미션 · 오답 여권(Mistake Passport)
         // =========================================================================
-        function buildSaveDataPayloadString() {
+        let activeRankingTab = 'daily';
+
+        function openRankingModal() {
+            playSound('click');
+            renderRankingList();
+            document.getElementById('ranking-modal')?.classList.remove('hidden');
+        }
+
+        function closeRankingModal() {
+            document.getElementById('ranking-modal')?.classList.add('hidden');
+        }
+
+        function switchRankingTab(tab) {
+            playSound('click');
+            activeRankingTab = tab;
+            const dBtn = document.getElementById('rank-tab-daily');
+            const wBtn = document.getElementById('rank-tab-weekly');
+            if (dBtn && wBtn) {
+                dBtn.className = tab === 'daily'
+                    ? 'py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer'
+                    : 'py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer';
+                wBtn.className = tab === 'weekly'
+                    ? 'py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer'
+                    : 'py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer';
+            }
+            renderRankingList();
+        }
+
+        function renderRankingList() {
+            const bestScore = parseInt(localStorage.getItem('g9in_best_score') || '0', 10);
+            const unlockedCount = getUnlockedData().countries.length;
+            const myScore = Math.max(totalScore, bestScore);
+
+            const sampleRivals = activeRankingTab === 'daily'
+                ? [
+                    { name: '서울탐험가_K', flag: '🇰🇷', title: '👑 지구안에서 지리 마스터', score: 4820 },
+                    { name: 'ParisWalker', flag: '🇫🇷', title: '🏛️ 유럽 그랜드 투어리스트', score: 4350 },
+                    { name: 'TokyoNavigator', flag: '🇯🇵', title: '🏯 아시아 역사 탐험가', score: 3910 },
+                    { name: 'AndesCondor', flag: '🇵🇪', title: '🌎 신대륙 개척자', score: 3240 },
+                    { name: 'NileExplorer', flag: '🇪🇬', title: '✈️ 숙련된 지구 여행자', score: 2680 }
+                ]
+                : [
+                    { name: 'GlobalLegend_99', flag: '🌍', title: '👑 지구안에서 지리 마스터', score: 5490 },
+                    { name: '서울탐험가_K', flag: '🇰🇷', title: '🧭 그랜드 월드 탐험가', score: 4950 },
+                    { name: 'LondonBridge', flag: '🇬🇧', title: '🏛️ 유럽 그랜드 투어리스트', score: 4510 },
+                    { name: 'SydneyHarbor', flag: '🇦🇺', title: '🦁 사파리 & 오세아니아 모험가', score: 4120 },
+                    { name: 'RioSambaStar', flag: '🇧🇷', title: '🌎 신대륙 개척자', score: 3650 }
+                ];
+
+            const equippedTitle = localStorage.getItem('g9in_equipped_title') || '🧭 초보 세계여행자';
+            const board = [
+                ...sampleRivals,
+                { name: '나 (MY EXPLORER)', flag: userHomeLocation.flag, title: equippedTitle, score: myScore, isMe: true }
+            ].sort((a, b) => b.score - a.score);
+
+            const myRankIdx = board.findIndex(x => x.isMe) + 1;
+            setTextSafe('my-rank-summary-title', `#${myRankIdx} · 나의 탐험 기록`);
+            setTextSafe('my-rank-score-val', `${myScore.toLocaleString()} PTS`);
+            setTextSafe('my-rank-sub-meta', `도감 ${unlockedCount}개국 · 누적 ${Math.round(totalFlightKm).toLocaleString()} km`);
+
+            const listEl = document.getElementById('ranking-list-container');
+            if (!listEl) return;
+            listEl.innerHTML = board.map((item, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                return `
+                    <div class="p-2.5 rounded-xl border ${item.isMe ? 'bg-sky-500/20 border-sky-400' : 'bg-slate-900/85 border-slate-800'} flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-6 text-center font-black text-xs text-amber-300 shrink-0">${medal}</span>
+                            <span class="text-lg shrink-0">${item.flag}</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-black text-white truncate">${item.name}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${item.title}</div>
+                            </div>
+                        </div>
+                        <span class="font-black text-xs text-amber-300 shrink-0">${item.score.toLocaleString()} PTS</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getDailyMissionState() {
+            const today = new Date().toISOString().slice(0, 10);
+            try {
+                const saved = JSON.parse(localStorage.getItem('g9in_daily_missions') || '{}');
+                if (saved.date === today) return saved;
+            } catch (e) {}
+            const fresh = { date: today, solvedAny: 0, solvedCapitals: 0, continents: [] };
+            localStorage.setItem('g9in_daily_missions', JSON.stringify(fresh));
+            return fresh;
+        }
+
+        function updateDailyMissionProgress(q) {
+            const st = getDailyMissionState();
+            st.solvedAny = (st.solvedAny || 0) + 1;
+            if (q.isCapital) st.solvedCapitals = (st.solvedCapitals || 0) + 1;
+            if (!st.continents.includes(q.continent)) st.continents.push(q.continent);
+            localStorage.setItem('g9in_daily_missions', JSON.stringify(st));
+            updateDailyMissionBadge();
+        }
+
+        function updateDailyMissionBadge() {
+            const st = getDailyMissionState();
+            let completed = 0;
+            if (st.solvedAny >= 3) completed++;
+            if (st.solvedCapitals >= 2) completed++;
+            if (st.continents.length >= 3) completed++;
+            setTextSafe('mission-badge-count', `${completed}/3`);
+        }
+
+        function openDailyMissionModal() {
+            playSound('click');
+            const st = getDailyMissionState();
+            const missions = [
+                { icon: '🎯', title: '오늘의 탐험 워밍업', desc: '퀴즈 3문제 이상 정답 맞히기', cur: Math.min(3, st.solvedAny), max: 3 },
+                { icon: '🟥', title: '세계 수도 전문가', desc: '각 나라의 수도 문제 2개 이상 해결', cur: Math.min(2, st.solvedCapitals), max: 2 },
+                { icon: '🌐', title: '대륙 횡단 여권', desc: '서로 다른 3개 대륙 도시 탐험 성공', cur: Math.min(3, st.continents.length), max: 3 }
+            ];
+            const box = document.getElementById('daily-mission-list');
+            if (box) {
+                box.innerHTML = missions.map(m => {
+                    const done = m.cur >= m.max;
+                    return `
+                        <div class="p-3 rounded-xl border ${done ? 'bg-emerald-500/15 border-emerald-400/60' : 'bg-slate-900/90 border-slate-800'} flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-xl">${m.icon}</span>
+                                <div>
+                                    <div class="text-xs font-black text-white">${m.title}</div>
+                                    <div class="text-[10px] text-slate-400">${m.desc}</div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${done ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">
+                                ${done ? '✅ 달성!' : `${m.cur}/${m.max}`}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('daily-mission-modal')?.classList.remove('hidden');
+        }
+
+        function closeDailyMissionModal() {
+            document.getElementById('daily-mission-modal')?.classList.add('hidden');
+        }
+
+        function getMistakePassportList() {
+            try {
+                return JSON.parse(localStorage.getItem('g9in_mistake_passport') || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveMistakePassportList(list) {
+            localStorage.setItem('g9in_mistake_passport', JSON.stringify(list));
+            setTextSafe('mistake-badge-count', String(list.length));
+        }
+
+        function addMistakeToPassport(q) {
+            const list = getMistakePassportList();
+            if (!list.some(x => x.country === q.country && x.city === q.city)) {
+                list.unshift({ country: q.country, city: q.city, flag: q.flag, era: q.era });
+                saveMistakePassportList(list.slice(0, 30));
+            }
+        }
+
+        function removeMistakeFromPassport(q) {
+            const list = getMistakePassportList().filter(x => !(x.country === q.country && x.city === q.city));
+            saveMistakePassportList(list);
+        }
+
+        function openMistakePassportModal() {
+            playSound('click');
+            const list = getMistakePassportList();
+            const box = document.getElementById('mistake-passport-list');
+            if (box) {
+                if (list.length === 0) {
+                    box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">🎉 오답 여권이 깨끗합니다! 놓친 문제가 없습니다.</div>`;
+                } else {
+                    box.innerHTML = list.map(m => `
+                        <div class="p-2.5 rounded-xl bg-slate-900/90 border border-rose-500/30 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">${m.flag}</span>
+                                <div>
+                                    <div class="text-xs font-black text-white">${m.country} · ${m.city}</div>
+                                    <div class="text-[10px] text-slate-400">${m.era}</div>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-black">복습 대기</span>
+                        </div>
+                    `).join('');
+                }
+            }
+            document.getElementById('mistake-passport-modal')?.classList.remove('hidden');
+        }
+
+        function closeMistakePassportModal() {
+            document.getElementById('mistake-passport-modal')?.classList.add('hidden');
+        }
+
+        function startMistakeReviewGame() {
+            closeMistakePassportModal();
+            startGame({ playType: 'mistakeReview' });
+        }
+
+        // =========================================================================
+        // 10. 카드 미리보기 & Canvas 고화질 PNG 저장 & 백업/복원
+        // =========================================================================
+        let currentPreviewType = 'certificate';
+        let currentPreviewDataUrl = '';
+        let currentPreviewCopyText = '';
+
+        function openCardPreview(type) {
+            playSound('click');
+            currentPreviewType = type;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 760;
+            canvas.height = 440;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 760, 440);
+            grad.addColorStop(0, '#091122');
+            grad.addColorStop(0.5, '#0c2d4d');
+            grad.addColorStop(1, '#091122');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 760, 440);
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(18, 18, 724, 404);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('🌍 지구안에서 · WWW.G9IN.COM', 44, 62);
+
+            if (type === 'country' && selectedDetailCountry) {
+                const c = selectedDetailCountry;
+                const m = getCountryProfileMetrics(c);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 34px sans-serif';
+                ctx.fillText(`${c.flag} ${c.country} (${c.countryEn})`, 44, 120);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 20px sans-serif';
+                ctx.fillText(`수도: ${c.capital} · 대륙: ${c.continent} · 통화: ${c.currency}`, 44, 162);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '18px sans-serif';
+                ctx.fillText(`• 2026 IMF 명목 GDP: ${m.gdp} (1인당 ${m.gdppc})`, 44, 215);
+                ctx.fillText(`• 인구 / 면적: ${m.pop} / ${m.area}`, 44, 250);
+                ctx.fillText(`• 2026 GFP 군사력: ${m.military}`, 44, 285);
+                ctx.fillText(`• 대표 인물: ${c.figure}`, 44, 320);
+
+                currentPreviewCopyText = `🌍 [지구안에서 국가 프로필] ${c.flag} ${c.country} (수도: ${c.capital})\n• 명목 GDP: ${m.gdp} | 군사력: ${m.military}\n👉 https://www.g9in.com`;
+            } else if (type === 'ranking') {
+                const bestScore = Math.max(totalScore, parseInt(localStorage.getItem('g9in_best_score') || '0', 10));
+                const unlockedCount = getUnlockedData().countries.length;
+                const equippedTitle = localStorage.getItem('g9in_equipped_title') || '🧭 초보 세계여행자';
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 32px sans-serif';
+                ctx.fillText('🏆 글로벌 탐험가 공식 랭킹 카드', 44, 118);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 24px sans-serif';
+                ctx.fillText(`칭호: ${equippedTitle}`, 44, 165);
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = 'bold 42px sans-serif';
+                ctx.fillText(`BEST SCORE: ${bestScore.toLocaleString()} PTS`, 44, 232);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '20px sans-serif';
+                ctx.fillText(`• 도감 해금 국가: ${unlockedCount} / ${COUNTRIES_DATA.length} 개국`, 44, 286);
+                ctx.fillText(`• 누적 탐험 비행 거리: ${Math.round(totalFlightKm).toLocaleString()} km`, 44, 324);
+
+                currentPreviewCopyText = `🏆 [지구안에서 랭킹 인증] ${equippedTitle}\n• 최고 점수: ${bestScore.toLocaleString()} PTS | 도감: ${unlockedCount}개국 해금\n👉 https://www.g9in.com`;
+            } else {
+                const rankTitle = document.getElementById('cert-rank-title')?.textContent || '그랜드 월드 탐험가';
+                const solvedCount = roundResults.filter(r => r.isCorrect).length;
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 32px sans-serif';
+                ctx.fillText(`🏆 ${rankTitle}`, 44, 118);
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 42px sans-serif';
+                ctx.fillText(`${totalScore.toLocaleString()} PTS`, 44, 178);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '20px sans-serif';
+                const citiesStr = roundResults.map(r => `${r.flag} ${r.city}(${r.isCorrect ? 'O' : 'X'})`).join('  ');
+                ctx.fillText(`탐험 도시: ${citiesStr || '세계 일주 완주'}`, 44, 235);
+                ctx.fillText(`정답률: ${solvedCount} / ${roundResults.length || 5}   |   배틀 코드: ${activeBattleSeedCode || 'G9-2026'}`, 44, 282);
+                ctx.fillText(`누적 비행 거리: ${Math.round(totalFlightKm).toLocaleString()} km`, 44, 324);
+
+                currentPreviewCopyText = `🌍 [지구안에서 탐험 인증서] ${rankTitle}\n• 점수: ${totalScore.toLocaleString()} PTS (${solvedCount}/${roundResults.length || 5})\n• 배틀 코드: ${activeBattleSeedCode}\n👉 https://www.g9in.com`;
+            }
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '15px sans-serif';
+            ctx.fillText(`발급일: ${new Date().toISOString().slice(0, 10)} · 전 세계 역사·도시 탐험 플랫폼 WWW.G9IN.COM`, 44, 388);
+
+            currentPreviewDataUrl = canvas.toDataURL('image/png');
+            const imgEl = document.getElementById('card-preview-img');
+            if (imgEl) imgEl.src = currentPreviewDataUrl;
+
+            document.getElementById('card-preview-modal')?.classList.remove('hidden');
+        }
+
+        function closeCardPreviewModal() {
+            document.getElementById('card-preview-modal')?.classList.add('hidden');
+        }
+
+        function executePreviewCopy() {
+            copyTextToClipboard(currentPreviewCopyText, '📋 인증 카드 텍스트가 클립보드에 복사되었습니다!');
+        }
+
+        function executePreviewDownload() {
+            if (!currentPreviewDataUrl) return;
+            const link = document.createElement('a');
+            link.download = `G9IN_${currentPreviewType}_${Date.now()}.png`;
+            link.href = currentPreviewDataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('🖼️ PNG 인증 카드 이미지가 저장되었습니다!');
+        }
+
+        function copyTextToClipboard(text, successToastMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successToastMsg || '클립보드에 복사되었습니다.');
+            } catch (e) {
+                showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyFooterEmail(email) {
+            playSound('click');
+            copyTextToClipboard(email, `📧 공식 이메일 [${email}]이 복사되었습니다!`);
+        }
+
+        // 세이브 데이터 백업 & 복원
+        function buildSavePayloadCode() {
             const payload = {
                 v: 1,
-                exportedAt: new Date().toISOString(),
-                unlocked: getUnlockedCitiesMap(),
+                atlas: getUnlockedData(),
                 bestScore: parseInt(localStorage.getItem('g9in_best_score') || '0', 10),
                 flightKm: Math.round(totalFlightKm),
                 title: localStorage.getItem('g9in_equipped_title') || '🧭 초보 세계여행자',
-                vehicle: selectedVehicleSkin,
-                routeColor: selectedRouteColor,
                 mistakes: getMistakePassportList()
             };
             const jsonStr = JSON.stringify(payload);
@@ -3233,10 +3515,10 @@
 
         function openBackupModal() {
             playSound('click');
-            const outBox = document.getElementById('backup-export-textarea');
-            if (outBox) outBox.value = buildSaveDataPayloadString();
-            const inBox = document.getElementById('backup-import-textarea');
-            if (inBox) inBox.value = '';
+            const exportBox = document.getElementById('backup-export-textarea');
+            if (exportBox) exportBox.value = buildSavePayloadCode();
+            const importBox = document.getElementById('backup-import-textarea');
+            if (importBox) importBox.value = '';
             document.getElementById('backup-restore-modal')?.classList.remove('hidden');
         }
 
@@ -3245,414 +3527,140 @@
         }
 
         function exportSaveDataCode() {
-            const code = buildSaveDataPayloadString();
-            const outBox = document.getElementById('backup-export-textarea');
-            if (outBox) outBox.value = code;
-            copyTextToClipboard(code);
-            showToast(currentLang === 'en'
-                ? '📋 Backup save code copied to clipboard!'
-                : '📋 세이브 백업 코드가 클립보드에 복사되었습니다!');
+            const code = buildSavePayloadCode();
+            const exportBox = document.getElementById('backup-export-textarea');
+            if (exportBox) exportBox.value = code;
+            copyTextToClipboard(code, '💾 탐험 세이브 백업 코드가 클립보드에 복사되었습니다!');
         }
 
         function importSaveDataCode() {
             const raw = (document.getElementById('backup-import-textarea')?.value || '').trim();
             if (!raw.startsWith('G9IN_SAVE:')) {
-                showToast(currentLang === 'en'
-                    ? 'Invalid backup code format (must start with G9IN_SAVE:).'
-                    : '올바른 백업 코드 형식이 아닙니다. (G9IN_SAVE: 로 시작해야 합니다)');
+                showToast('올바른 G9IN_SAVE: 백업 코드를 붙여넣어 주세요!');
                 return;
             }
             try {
-                const encoded = raw.slice('G9IN_SAVE:'.length).trim();
+                const encoded = raw.slice('G9IN_SAVE:'.length);
                 const jsonStr = decodeURIComponent(escape(atob(encoded)));
-                const data = JSON.parse(jsonStr);
-                if (!data || typeof data !== 'object') throw new Error('Invalid payload');
-
-                if (data.unlocked && typeof data.unlocked === 'object') {
-                    localStorage.setItem('g9in_unlocked_cities', JSON.stringify(data.unlocked));
+                const payload = JSON.parse(jsonStr);
+                if (payload.atlas) saveUnlockedData(payload.atlas);
+                if (typeof payload.bestScore === 'number') localStorage.setItem('g9in_best_score', String(payload.bestScore));
+                if (typeof payload.flightKm === 'number') {
+                    totalFlightKm = payload.flightKm;
+                    localStorage.setItem('g9in_total_flight_km', String(totalFlightKm));
+                    updateFlightMileageUI();
                 }
-                if (typeof data.bestScore === 'number') {
-                    localStorage.setItem('g9in_best_score', String(data.bestScore));
+                if (payload.title) {
+                    localStorage.setItem('g9in_equipped_title', payload.title);
+                    applyEquippedTitleUI();
                 }
-                if (typeof data.flightKm === 'number') {
-                    totalFlightKm = data.flightKm;
-                    localStorage.setItem('g9in_total_flight_km', String(Math.round(totalFlightKm)));
-                }
-                if (typeof data.title === 'string') {
-                    localStorage.setItem('g9in_equipped_title', data.title);
-                }
-                if (typeof data.vehicle === 'string') {
-                    selectedVehicleSkin = data.vehicle;
-                    localStorage.setItem('g9in_vehicle_skin', data.vehicle);
-                }
-                if (typeof data.routeColor === 'string') {
-                    selectedRouteColor = data.routeColor;
-                    localStorage.setItem('g9in_route_color', data.routeColor);
-                }
-                if (Array.isArray(data.mistakes)) {
-                    localStorage.setItem('g9in_mistakes', JSON.stringify(data.mistakes));
-                }
-
-                updateUnlockedCountUI();
-                applyEquippedTitleUI();
-                updateFlightMileageUI();
-                updateMistakeBadge();
+                if (Array.isArray(payload.mistakes)) saveMistakePassportList(payload.mistakes);
                 renderEncyclopediaGrid();
                 closeBackupModal();
-                playSound('win');
-                showToast(currentLang === 'en'
-                    ? '✅ Explorer save data restored successfully!'
-                    : '✅ 탐험 도감 및 세이브 데이터가 성공적으로 복원되었습니다!');
-            } catch (err) {
-                showToast(currentLang === 'en'
-                    ? 'Failed to decode backup code. Please check the text.'
-                    : '백업 코드 해석에 실패했습니다. 전체 코드가 누락 없이 복사되었는지 확인해 주세요.');
+                showToast('✅ 세이브 데이터가 성공적으로 복원되었습니다!');
+            } catch (e) {
+                showToast('백업 코드 해석에 실패했습니다. 코드가 손상되었는지 확인해 주세요.');
             }
         }
 
         // =========================================================================
-        // 9. 랭킹 · 데일리 미션 · 오답 여권 · 비행기 스킨 · 카드 미리보기 · 문의
+        // 11. 비행기 스킨 모달 · 1:1 문의 모달 · 조작 가이드 모달
         // =========================================================================
-        let activeRankingTab = 'daily';
-
-        function openRankingModal() {
+        function openVehicleSkinModal() {
             playSound('click');
-            switchRankingTab(activeRankingTab);
-            document.getElementById('ranking-modal')?.classList.remove('hidden');
-        }
-        function closeRankingModal() { document.getElementById('ranking-modal')?.classList.add('hidden'); }
-
-        function switchRankingTab(tab) {
-            activeRankingTab = tab;
-            const dBtn = document.getElementById('rank-tab-daily');
-            const wBtn = document.getElementById('rank-tab-weekly');
-            if (dBtn && wBtn) {
-                dBtn.className = tab === 'daily' ? 'py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer' : 'py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer';
-                wBtn.className = tab === 'weekly' ? 'py-1.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer' : 'py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer';
-            }
-
-            const myBest = parseInt(localStorage.getItem('g9in_best_score') || '0', 10);
-            const unlockedCnt = Object.keys(getUnlockedCitiesMap()).length;
-            setTextSafe('my-rank-score-val', `${myBest.toLocaleString()} PTS`);
-            setTextSafe('my-rank-sub-meta', `도감 ${unlockedCnt}개국 · 누적 ${Math.round(totalFlightKm).toLocaleString()} km`);
-
-            const mockRows = tab === 'daily'
-                ? [
-                    { name: '🇰🇷 한강파일럿', score: Math.max(myBest, 4850), meta: '5연속 콤보 · 12개국' },
-                    { name: '🇯🇵 도쿄익스플로러', score: 4420, meta: '4연속 콤보 · 10개국' },
-                    { name: '🇫🇷 루브르여행자', score: 4100, meta: '4연속 콤보 · 9개국' },
-                    { name: '🇺🇸 뉴욕스카우트', score: 3790, meta: '3연속 콤보 · 8개국' }
-                ]
-                : [
-                    { name: '🌍 지구마스터_K', score: Math.max(myBest, 6120), meta: '서바이벌 9라운드 · 22개국' },
-                    { name: '🇬🇧 런던아틀라스', score: 5680, meta: '서바이벌 8라운드 · 19개국' },
-                    { name: '🇰🇷 한강파일럿', score: 4850, meta: '5연속 콤보 · 12개국' },
-                    { name: '🇧🇷 리우카니발', score: 4510, meta: '4연속 콤보 · 11개국' }
-                ];
-
-            const listEl = document.getElementById('ranking-list-container');
-            if (listEl) {
-                listEl.innerHTML = mockRows.map((r, i) => `
-                    <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-6 h-6 rounded-full ${i === 0 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-200'} font-black text-xs flex items-center justify-center">${i + 1}</span>
-                            <div>
-                                <div class="text-xs font-black text-white">${r.name}</div>
-                                <div class="text-[10px] text-slate-400">${r.meta}</div>
-                            </div>
-                        </div>
-                        <span class="text-xs font-black text-amber-300">${r.score.toLocaleString()} PTS</span>
-                    </div>
-                `).join('');
-            }
+            renderVehicleSkinOptions();
+            document.getElementById('vehicle-skin-modal')?.classList.remove('hidden');
         }
 
-        function getDailyMissionState() {
-            const today = new Date().toISOString().slice(0, 10);
-            try {
-                const saved = JSON.parse(localStorage.getItem('g9in_daily_missions') || '{}');
-                if (saved.date === today) return saved;
-            } catch (e) {}
-            return { date: today, solved: 0, asiaSolved: 0, streak3: false };
+        function closeVehicleSkinModal() {
+            document.getElementById('vehicle-skin-modal')?.classList.add('hidden');
         }
 
-        function updateDailyMissionProgress(q) {
-            const st = getDailyMissionState();
-            st.solved = (st.solved || 0) + 1;
-            if (q.continent === '아시아') st.asiaSolved = (st.asiaSolved || 0) + 1;
-            if (currentStreak >= 3) st.streak3 = true;
-            localStorage.setItem('g9in_daily_missions', JSON.stringify(st));
-            updateDailyMissionBadge();
-        }
-
-        function updateDailyMissionBadge() {
-            const st = getDailyMissionState();
-            let done = 0;
-            if (st.solved >= 3) done++;
-            if (st.asiaSolved >= 1) done++;
-            if (st.streak3) done++;
-            setTextSafe('mission-badge-count', `${done}/3`);
-        }
-
-        function openDailyMissionModal() {
-            playSound('click');
-            const st = getDailyMissionState();
-            const missions = [
-                { title: '세계 도시 퀴즈 3문제 정답 돌파', cur: Math.min(3, st.solved), max: 3, reward: '+500 보너스 포인트' },
-                { title: '아시아 대륙 국가 1회 이상 탐험 성공', cur: Math.min(1, st.asiaSolved), max: 1, reward: '아시아 탐험가 배지' },
-                { title: '3연속 콤보(Combo) 달성하기', cur: st.streak3 ? 1 : 0, max: 1, reward: '피버 부스터 인증' }
-            ];
-            const listEl = document.getElementById('daily-mission-list');
-            if (listEl) {
-                listEl.innerHTML = missions.map(m => {
-                    const ok = m.cur >= m.max;
+        function renderVehicleSkinOptions() {
+            const vGrid = document.getElementById('vehicle-skin-grid');
+            if (vGrid) {
+                vGrid.innerHTML = VEHICLE_SKINS.map(v => {
+                    const sel = v.id === selectedVehicleSkin;
                     return `
-                        <div class="p-3 rounded-xl border ${ok ? 'bg-emerald-500/15 border-emerald-400' : 'bg-slate-900/90 border-slate-800'} flex items-center justify-between gap-2">
-                            <div>
-                                <div class="text-xs font-black text-white">${m.title}</div>
-                                <div class="text-[10px] text-slate-400">보상: ${m.reward}</div>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-full text-[10px] font-black ${ok ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-300'}">
-                                ${ok ? '✅ 완료' : `${m.cur}/${m.max}`}
-                            </span>
-                        </div>
+                        <button type="button" onclick="selectVehicleSkin('${v.id}')" class="p-2.5 rounded-xl border ${sel ? 'bg-amber-500/25 border-amber-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'} text-center cursor-pointer transition">
+                            <div class="text-xl">${v.icon}</div>
+                            <div class="text-[10px] font-black mt-1">${v.name}</div>
+                        </button>
                     `;
                 }).join('');
             }
-            document.getElementById('daily-mission-modal')?.classList.remove('hidden');
-        }
-        function closeDailyMissionModal() { document.getElementById('daily-mission-modal')?.classList.add('hidden'); }
-
-        function getMistakePassportList() {
-            try {
-                return JSON.parse(localStorage.getItem('g9in_mistakes') || '[]');
-            } catch (e) {
-                return [];
+            const rGrid = document.getElementById('route-color-grid');
+            if (rGrid) {
+                rGrid.innerHTML = ROUTE_COLORS.map(r => {
+                    const sel = r.color === selectedRouteColor;
+                    return `
+                        <button type="button" onclick="selectRouteColor('${r.color}')" class="p-2 rounded-xl border ${sel ? 'bg-slate-800 border-amber-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'} flex items-center justify-center gap-1.5 cursor-pointer transition">
+                            <span class="w-3 h-3 rounded-full" style="background:${r.color}"></span>
+                            <span class="text-[10px] font-black">${r.name}</span>
+                        </button>
+                    `;
+                }).join('');
             }
         }
-
-        function addMistakeToPassport(q) {
-            const list = getMistakePassportList();
-            if (!list.some(x => x.city === q.city && x.country === q.country)) {
-                list.unshift({ country: q.country, city: q.city, flag: q.flag, era: q.era });
-                localStorage.setItem('g9in_mistakes', JSON.stringify(list.slice(0, 30)));
-            }
-            updateMistakeBadge();
-        }
-
-        function removeMistakeFromPassport(q) {
-            const list = getMistakePassportList().filter(x => !(x.city === q.city && x.country === q.country));
-            localStorage.setItem('g9in_mistakes', JSON.stringify(list));
-            updateMistakeBadge();
-        }
-
-        function updateMistakeBadge() {
-            setTextSafe('mistake-badge-count', String(getMistakePassportList().length));
-        }
-
-        function openMistakePassportModal() {
-            playSound('click');
-            const list = getMistakePassportList();
-            const box = document.getElementById('mistake-passport-list');
-            if (box) {
-                if (list.length === 0) {
-                    box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">🎉 현재 오답 여권에 기록된 도시가 없습니다!</div>`;
-                } else {
-                    box.innerHTML = list.map(m => `
-                        <div class="p-2.5 rounded-xl bg-slate-900/90 border border-rose-500/30 flex items-center justify-between">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xl">${m.flag}</span>
-                                <div>
-                                    <div class="text-xs font-black text-white">${m.country} · ${m.city}</div>
-                                    <div class="text-[10px] text-slate-400">${m.era}</div>
-                                </div>
-                            </div>
-                            <span class="text-[10px] font-bold text-rose-300">복습 대기</span>
-                        </div>
-                    `).join('');
-                }
-            }
-            document.getElementById('mistake-passport-modal')?.classList.remove('hidden');
-        }
-        function closeMistakePassportModal() { document.getElementById('mistake-passport-modal')?.classList.add('hidden'); }
-
-        function startMistakeReviewGame() {
-            closeMistakePassportModal();
-            startGame({ playType: 'mistakeReview' });
-        }
-
-        function openVehicleSkinModal() {
-            playSound('click');
-            const vGrid = document.getElementById('vehicle-skin-grid');
-            const cGrid = document.getElementById('route-color-grid');
-            if (vGrid) {
-                vGrid.innerHTML = VEHICLE_SKINS.map(v => `
-                    <button type="button" onclick="selectVehicleSkin('${v.id}')" class="p-2.5 rounded-xl border ${selectedVehicleSkin === v.id ? 'bg-amber-500/20 border-amber-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'} text-center cursor-pointer">
-                        <div class="text-xl">${v.icon}</div>
-                        <div class="text-[10px] font-black mt-1">${v.name}</div>
-                    </button>
-                `).join('');
-            }
-            if (cGrid) {
-                cGrid.innerHTML = ROUTE_COLORS.map(c => `
-                    <button type="button" onclick="selectRouteColor('${c.color}')" class="p-2 rounded-xl border ${selectedRouteColor === c.color ? 'bg-slate-800 border-amber-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'} text-center cursor-pointer">
-                        <div class="w-4 h-4 rounded-full mx-auto mb-1" style="background:${c.color}"></div>
-                        <div class="text-[10px] font-bold">${c.name}</div>
-                    </button>
-                `).join('');
-            }
-            document.getElementById('vehicle-skin-modal')?.classList.remove('hidden');
-        }
-        function closeVehicleSkinModal() { document.getElementById('vehicle-skin-modal')?.classList.add('hidden'); }
 
         function selectVehicleSkin(id) {
+            playSound('click');
             selectedVehicleSkin = id;
             localStorage.setItem('g9in_vehicle_skin', id);
             updateFlightMileageUI();
-            openVehicleSkinModal();
-        }
-        function selectRouteColor(hex) {
-            selectedRouteColor = hex;
-            localStorage.setItem('g9in_route_color', hex);
-            openVehicleSkinModal();
+            renderVehicleSkinOptions();
         }
 
-        let currentPreviewDataUrl = '';
-        let currentPreviewText = '';
-
-        function openCardPreview(cardType) {
+        function selectRouteColor(color) {
             playSound('click');
-            const canvas = document.createElement('canvas');
-            canvas.width = 800;
-            canvas.height = 440;
-            const ctx = canvas.getContext('2d');
-
-            const grad = ctx.createLinearGradient(0, 0, 800, 440);
-            grad.addColorStop(0, '#091122');
-            grad.addColorStop(0.5, '#0c2d4d');
-            grad.addColorStop(1, '#091122');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 800, 440);
-
-            ctx.strokeStyle = '#fbbf24';
-            ctx.lineWidth = 6;
-            ctx.strokeRect(18, 18, 764, 404);
-
-            ctx.fillStyle = '#38bdf8';
-            ctx.font = 'bold 22px Inter, sans-serif';
-            ctx.fillText('🌍 지구안에서 · WWW.G9IN.COM', 48, 68);
-
-            if (cardType === 'country' && selectedDetailCountry) {
-                const c = selectedDetailCountry;
-                const m = getCountryProfileMetrics(c);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 42px Inter, sans-serif';
-                ctx.fillText(`${c.flag} ${c.country} (${c.countryEn})`, 48, 135);
-                ctx.fillStyle = '#fbbf24';
-                ctx.font = 'bold 26px Inter, sans-serif';
-                ctx.fillText(`수도: ${c.capital} · 대륙: ${c.continent}`, 48, 185);
-                ctx.fillStyle = '#cbd5e1';
-                ctx.font = '22px Inter, sans-serif';
-                ctx.fillText(`2026 IMF 명목 GDP: ${m.gdp} | 1인당 GDP: ${m.gdppc}`, 48, 240);
-                ctx.fillText(`인구: ${m.pop} | 영토 면적: ${m.area}`, 48, 282);
-                ctx.fillText(`대표 인사말: ${c.greeting}`, 48, 326);
-                currentPreviewText = `[지구안에서 국가 도감] ${c.flag} ${c.country} (수도: ${c.capital}) | GDP ${m.gdp} | WWW.G9IN.COM`;
-            } else {
-                const unlockedCnt = Object.keys(getUnlockedCitiesMap()).length;
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 40px Inter, sans-serif';
-                ctx.fillText(cardType === 'ranking' ? '🏆 글로벌 탐험 랭킹 인증카드' : '🎖️ 세계 역사·도시 탐험 인증서', 48, 138);
-                ctx.fillStyle = '#fbbf24';
-                ctx.font = 'bold 48px Inter, sans-serif';
-                ctx.fillText(`${totalScore.toLocaleString()} PTS`, 48, 212);
-                ctx.fillStyle = '#e2e8f0';
-                ctx.font = '24px Inter, sans-serif';
-                ctx.fillText(`도감 해금: ${unlockedCnt}개국 | 누적 비행: ${Math.round(totalFlightKm).toLocaleString()} km`, 48, 272);
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '20px Inter, sans-serif';
-                ctx.fillText(`발급일: ${new Date().toISOString().slice(0, 10)} · 배틀코드: ${activeBattleSeedCode || 'G9-GLOBAL'}`, 48, 365);
-                currentPreviewText = `[지구안에서 탐험 인증] 점수 ${totalScore.toLocaleString()} PTS | 도감 ${unlockedCnt}개국 | WWW.G9IN.COM`;
-            }
-
-            currentPreviewDataUrl = canvas.toDataURL('image/png');
-            const imgEl = document.getElementById('card-preview-img');
-            if (imgEl) imgEl.src = currentPreviewDataUrl;
-            document.getElementById('card-preview-modal')?.classList.remove('hidden');
-        }
-
-        function closeCardPreviewModal() {
-            document.getElementById('card-preview-modal')?.classList.add('hidden');
-        }
-
-        function executePreviewCopy() {
-            copyTextToClipboard(currentPreviewText);
-            showToast('📋 인증 카드 요약 텍스트가 클립보드에 복사되었습니다!');
-        }
-
-        function executePreviewDownload() {
-            if (!currentPreviewDataUrl) return;
-            const a = document.createElement('a');
-            a.href = currentPreviewDataUrl;
-            a.download = `G9IN_CARD_${Date.now()}.png`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast('🖼️ 탐험 인증 카드 PNG 이미지가 저장되었습니다!');
-        }
-
-        function copyTextToClipboard(text) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(ta);
-        }
-
-        function copyFooterEmail(email) {
-            copyTextToClipboard(email);
-            showToast(`📧 공식 이메일(${email})이 복사되었습니다!`);
+            selectedRouteColor = color;
+            localStorage.setItem('g9in_route_color', color);
+            renderVehicleSkinOptions();
         }
 
         function openContactInquiryModal() {
             playSound('click');
             document.getElementById('contact-inquiry-modal')?.classList.remove('hidden');
         }
-        function closeContactInquiryModal() { document.getElementById('contact-inquiry-modal')?.classList.add('hidden'); }
+
+        function closeContactInquiryModal() {
+            document.getElementById('contact-inquiry-modal')?.classList.add('hidden');
+        }
 
         function submitContactInquiry() {
             const email = (document.getElementById('inquiry-email')?.value || '').trim();
             const body = (document.getElementById('inquiry-body')?.value || '').trim();
             if (!email || !body) {
-                showToast('회신받을 이메일과 문의 내용을 입력해 주세요.');
+                showToast('이메일 주소와 문의 내용을 모두 입력해 주세요.');
                 return;
             }
             closeContactInquiryModal();
-            showToast('✅ 문의가 정상 접수되었습니다. 빠른 시일 내에 답변드리겠습니다!');
+            showToast('📬 문의가 정상 접수되었습니다! 빠른 시일 내에 회신드리겠습니다.');
         }
 
         function openControlGuideModal() {
             playSound('click');
             document.getElementById('control-guide-modal')?.classList.remove('hidden');
         }
-        function closeControlGuideModal() { document.getElementById('control-guide-modal')?.classList.add('hidden'); }
+
+        function closeControlGuideModal() {
+            document.getElementById('control-guide-modal')?.classList.add('hidden');
+        }
 
         // =========================================================================
-        // 10. 초기 구동 (Window Onload)
+        // 12. 애플리케이션 부트스트랩 초기화
         // =========================================================================
-        window.onload = function () {
+        window.addEventListener('DOMContentLoaded', () => {
             rebuildGlobalDatabase();
             setLanguage(currentLang);
             updateSoundToggleUI();
             updateFlightMileageUI();
             updateDailyMissionBadge();
-            updateMistakeBadge();
-            detectUserHomeLocation();
+            saveMistakePassportList(getMistakePassportList());
             initWorldHeroMap();
-            setupAutocompleteAndKeyboard();
-        };
+            detectUserHomeLocation();
+            setupAutocompleteEvents();
+        });
     </script>
 </body>
 </html>
