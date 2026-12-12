@@ -41,8 +41,8 @@
         /* 상단 전세계 지도 컨테이너 (PC · 모바일 반응형 최적화) */
         #world-hero-map {
             width: 100%;
-            height: 36vh;
-            min-height: 240px;
+            height: 38vh;
+            min-height: 265px;
             max-height: 680px;
             z-index: 10;
             background: radial-gradient(circle at 50% 42%, #0c3559 0%, #07213d 55%, #041326 100%);
@@ -51,13 +51,37 @@
         @media (min-width: 768px) {
             #world-hero-map {
                 height: 56vh;
-                min-height: 410px;
+                min-height: 430px;
             }
         }
+        /* 유명지 아이콘 오버레이 (수도/도시 마커와 겹침 방지 컴팩트 크기) */
+        .landmark-pin-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            border-radius: 9999px;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(30, 41, 59, 0.92));
+            border: 1.5px solid rgba(251, 191, 36, 0.92);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75), 0 0 6px rgba(251, 191, 36, 0.35);
+            font-size: 11px;
+            line-height: 1;
+            z-index: 750;
+            transition: transform 0.2s ease;
+        }
+        .landmark-pin-badge:hover {
+            transform: scale(1.35);
+            border-color: #38bdf8;
+        }
 
-        /* 다크 오션 모드 지도 타일 스타일 */
-        .dark-ocean-tiles {
-            filter: hue-rotate(192deg) saturate(1.45) brightness(0.92) contrast(1.12);
+        /* 스크롤바 숨김 유틸리티 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
 
         .leaflet-container {
@@ -190,143 +214,226 @@
         <div id="world-hero-map"></div>
 
         <!-- 상단 슬림 네비게이션 바 -->
-        <header class="absolute top-0 left-0 right-0 z-[1000] px-2.5 sm:px-4 pt-2.5 sm:pt-3 flex items-center justify-between gap-2 pointer-events-none">
+        <header class="absolute top-0 left-0 right-0 z-[1000] px-2 sm:px-4 pt-2 sm:pt-3 flex items-center justify-between gap-1.5 pointer-events-none">
             <!-- 좌측 브랜드 & 장착 칭호 배지 -->
-            <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <button onclick="resetToMenu()" class="glass-pill hover:bg-slate-800/95 active:scale-95 px-2.5 sm:px-3 h-8 rounded-full flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-lg">
+            <div class="pointer-events-auto flex items-center gap-1.5 min-w-0 shrink">
+                <button onclick="resetToMenu()" class="glass-pill hover:bg-slate-800/95 active:scale-95 px-2.5 sm:px-3 h-8 rounded-full flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-lg whitespace-nowrap">
                     <span class="text-sm sm:text-base leading-none">🌍</span>
                     <span id="brand-title-text" class="font-black text-xs sm:text-sm tracking-tight text-white whitespace-nowrap">지구안에서</span>
-                    <span class="hidden lg:inline text-[10px] font-bold text-sky-400 whitespace-nowrap">WWW.G9IN.COM</span>
+                    <span class="hidden xl:inline text-[10px] font-bold text-sky-400 whitespace-nowrap">WWW.G9IN.COM</span>
                 </button>
-                <button type="button" onclick="openEncyclopedia(); switchEncyclopediaTab('titles');" id="equipped-title-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-full bg-slate-950/90 hover:bg-slate-900 border border-amber-400/75 text-amber-300 font-black text-[11px] leading-none shadow-lg whitespace-nowrap shrink-0 cursor-pointer transition" title="클릭하여 대륙 정복 칭호 변경">
-                    <span>🧭 초보 세계여행자</span>
+                <button type="button" onclick="openEncyclopedia(); switchEncyclopediaTab('titles');" id="equipped-title-badge" class="hidden md:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-full bg-slate-950/90 hover:bg-slate-900 border border-amber-400/75 text-amber-300 font-black text-[11px] leading-none shadow-lg whitespace-nowrap max-w-[170px] lg:max-w-none truncate cursor-pointer transition" title="클릭하여 대륙 정복 칭호 변경">
+                    <span class="truncate">🧭 초보 세계여행자</span>
                 </button>
             </div>
 
             <!-- 우측 슬림 기능 버튼 그룹 -->
-            <div class="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <div class="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0 overflow-x-auto no-scrollbar max-w-[74vw] sm:max-w-none">
                 <!-- 소리 ON/OFF + BGM 5종 선택기 -->
-                <div class="flex items-center gap-0.5">
-                    <button id="sound-toggle-btn" onclick="toggleSound()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-l-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer" title="배경음악 및 효과음 ON/OFF">
+                <div class="flex items-center shrink-0">
+                    <button id="sound-toggle-btn" onclick="toggleSound()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-l-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0" title="배경음악 및 효과음 ON/OFF">
                         <i id="sound-toggle-icon" class="fa-solid fa-volume-high text-sky-400 text-[10px]"></i>
                         <span id="sound-toggle-label" class="hidden md:inline">소리 ON</span>
                     </button>
-                    <button onclick="openBgmSelectorModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-amber-300 px-2 h-7 sm:h-8 rounded-r-full font-black text-[10px] flex items-center gap-1 transition cursor-pointer border-l-0" title="배경음악 5종 샘플 듣기 및 선택">
+                    <button onclick="openBgmSelectorModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-amber-300 px-2 h-7 sm:h-8 rounded-r-full font-black text-[10px] flex items-center gap-1 transition cursor-pointer border-l-0 whitespace-nowrap shrink-0" title="배경음악 5종 샘플 듣기 및 선택">
                         <i class="fa-solid fa-music text-[10px]"></i>
                         <span class="hidden lg:inline">BGM</span>
                     </button>
                 </div>
 
                 <!-- 조작 가이드 안내 버튼 -->
-                <button onclick="openControlGuideModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-sky-300 px-2 h-7 sm:h-8 rounded-full font-black text-[10px] flex items-center gap-1 transition cursor-pointer" title="PC · 모바일 게임 조작 안내">
+                <button onclick="openControlGuideModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-sky-300 px-2 h-7 sm:h-8 rounded-full font-black text-[10px] flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0" title="PC · 모바일 게임 조작 안내">
                     <i class="fa-solid fa-circle-question text-[10px]"></i>
                     <span class="hidden lg:inline">안내</span>
                 </button>
 
                 <!-- 한/영 언어 전환 -->
-                <button onclick="toggleLanguage()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 h-7 sm:h-8 rounded-full font-black text-[10px] flex items-center gap-1 transition cursor-pointer" title="언어 전환 (KO / EN)">
+                <button onclick="toggleLanguage()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 h-7 sm:h-8 rounded-full font-black text-[10px] flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0" title="언어 전환 (KO / EN)">
                     <i class="fa-solid fa-globe text-emerald-400 text-[10px]"></i>
                     <span id="lang-label">KO</span>
                 </button>
 
                 <!-- 일일/주간 랭킹 -->
-                <button onclick="openRankingModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer" title="일일 · 주간 랭킹">
+                <button onclick="openRankingModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0" title="일일 · 주간 랭킹">
                     <i class="fa-solid fa-trophy text-amber-400 text-[10px]"></i>
                     <span id="btn-ranking-label" class="hidden md:inline">랭킹</span>
                 </button>
 
                 <!-- 오늘의 데일리 미션 -->
-                <button onclick="openDailyMissionModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer" title="오늘의 데일리 미션">
+                <button onclick="openDailyMissionModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0" title="오늘의 데일리 미션">
                     <i class="fa-solid fa-scroll text-emerald-400 text-[10px]"></i>
                     <span id="btn-mission-label" class="hidden md:inline">미션</span>
-                    <span id="mission-badge-count" class="bg-emerald-500 text-slate-950 font-black text-[9px] px-1.5 py-0.2 rounded-full">0/3</span>
+                    <span id="mission-badge-count" class="bg-emerald-500 text-slate-950 font-black text-[9px] px-1.5 py-0.2 rounded-full leading-tight">0/3</span>
                 </button>
 
                 <!-- 오답 여권(복습) -->
-                <button onclick="openMistakePassportModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer" title="오답 여권 복습">
+                <button onclick="openMistakePassportModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-slate-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full font-bold text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0" title="오답 여권 복습">
                     <i class="fa-solid fa-passport text-rose-400 text-[10px]"></i>
                     <span id="btn-mistake-label" class="hidden md:inline">오답</span>
-                    <span id="mistake-badge-count" class="bg-rose-500 text-white font-black text-[9px] px-1.5 py-0.2 rounded-full">0</span>
+                    <span id="mistake-badge-count" class="bg-rose-500 text-white font-black text-[9px] px-1.5 py-0.2 rounded-full leading-tight">0</span>
                 </button>
 
                 <!-- 탐험 도감 -->
-                <button onclick="openEncyclopedia()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-amber-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full font-black text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer border border-amber-400/40" title="세계 탐험 도감">
+                <button onclick="openEncyclopedia()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-amber-200 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full font-black text-[10px] sm:text-[11px] flex items-center gap-1 transition cursor-pointer border border-amber-400/40 whitespace-nowrap shrink-0" title="세계 탐험 도감">
                     <i class="fa-solid fa-book-atlas text-amber-400 text-[10px]"></i>
                     <span id="btn-encyclopedia-label" class="hidden sm:inline">도감</span>
-                    <span id="unlocked-count-badge" class="bg-amber-400 text-slate-950 font-black text-[9px] px-1.5 py-0.2 rounded-full">0</span>
+                    <span id="unlocked-count-badge" class="bg-amber-400 text-slate-950 font-black text-[9px] px-1.5 py-0.2 rounded-full leading-tight">0</span>
                 </button>
 
                 <!-- 세이브 데이터 백업 & 복원 버튼 -->
-                <button onclick="openBackupModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-sky-300 px-2 h-7 sm:h-8 rounded-full font-black text-[10px] flex items-center gap-1 transition cursor-pointer" title="탐험 데이터 백업 및 복원">
+                <button onclick="openBackupModal()" class="glass-pill hover:bg-slate-800/95 active:scale-95 text-sky-300 px-2 h-7 sm:h-8 rounded-full font-black text-[10px] flex items-center gap-1 transition cursor-pointer whitespace-nowrap shrink-0" title="탐험 데이터 백업 및 복원">
                     <i class="fa-solid fa-cloud-arrow-up text-[10px]"></i>
                     <span id="btn-backup-label" class="hidden lg:inline">백업</span>
                 </button>
             </div>
         </header>
 
-        <!-- 지도 좌측 하단: 내 출발지 · 수도/도시 범례 · 비행기 스킨 커스텀 · 누적 마일리지 배지 -->
-        <div class="absolute bottom-2.5 left-2.5 sm:left-4 z-[1000] flex flex-wrap items-center gap-1.5 pointer-events-none">
-            <div class="glass-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span id="home-origin-text">출발: 🇰🇷 대한민국 서울</span>
+        <!-- 지도 하단 통합 컨트롤 바 (좌측 정보 배지 + 우측 지도 테마 버튼 비겹침 배치) -->
+        <div class="absolute bottom-4 sm:bottom-5 left-2 sm:left-4 right-2 sm:right-4 z-[1000] flex items-end justify-between gap-2 pointer-events-none">
+            <!-- 좌측 하단: 내 출발지 · 수도/도시 범례 · 비행기 스킨 커스텀 · 누적 마일리지 배지 -->
+            <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 min-w-0 max-w-[66%] sm:max-w-[72%]">
+                <div class="glass-pill px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 flex items-center gap-1.5 max-w-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+                    <span id="home-origin-text" class="truncate">출발: 🇰🇷 대한민국 서울</span>
+                </div>
+                <div class="hidden md:flex glass-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black text-slate-100 items-center gap-2 border border-slate-600/70 shrink-0 whitespace-nowrap" title="지도 마커 범례: 빨간 네모=수도, 노란 동그라미=주요 도시">
+                    <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-red-500 border border-white rounded-[2px]"></span>수도</span>
+                    <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-yellow-400 border border-slate-900 rounded-full"></span>도시</span>
+                </div>
+                <button type="button" onclick="openGeoapifySampleModal()" class="hidden xl:flex pointer-events-auto glass-pill hover:bg-slate-800/95 active:scale-95 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black text-emerald-300 border border-emerald-400/40 items-center gap-1 cursor-pointer transition shrink-0 whitespace-nowrap" title="오픈 지도 타일 + Geoapify 지오코딩 설정">
+                    <i class="fa-solid fa-map text-[9px]"></i>
+                    <span id="geoapify-active-badge">Open Map + Geoapify</span>
+                </button>
+                <button type="button" onclick="openVehicleSkinModal()" class="pointer-events-auto glass-pill hover:bg-slate-800/95 active:scale-95 px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black text-amber-300 flex items-center gap-1 cursor-pointer transition max-w-full" title="비행기 스킨 & 항로 컬러 커스터마이징">
+                    <span id="active-vehicle-icon" class="shrink-0">✈️</span>
+                    <span id="flight-mileage-text" class="truncate">누적 0 km · 0.00바퀴</span>
+                    <i class="fa-solid fa-sliders text-[9px] text-sky-400 ml-0.5 shrink-0"></i>
+                </button>
             </div>
-            <div class="hidden sm:flex glass-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black text-slate-100 items-center gap-2 border border-slate-600/70" title="지도 마커 범례: 빨간 네모=수도, 노란 동그라미=주요 도시">
-                <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-red-500 border border-white rounded-[2px]"></span>수도</span>
-                <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-yellow-400 border border-slate-900 rounded-full"></span>도시</span>
-            </div>
-            <button type="button" onclick="openGeoapifySampleModal()" class="hidden md:flex pointer-events-auto glass-pill hover:bg-slate-800/95 active:scale-95 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black text-emerald-300 border border-emerald-400/40 items-center gap-1 cursor-pointer transition" title="오픈 지도 타일 + Geoapify 지오코딩 설정">
-                <i class="fa-solid fa-map text-[9px]"></i>
-                <span id="geoapify-active-badge">Open Map + Geoapify</span>
-            </button>
-            <button type="button" onclick="openVehicleSkinModal()" class="pointer-events-auto glass-pill hover:bg-slate-800/95 active:scale-95 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black text-amber-300 flex items-center gap-1 cursor-pointer transition" title="비행기 스킨 & 항로 컬러 커스터마이징">
-                <span id="active-vehicle-icon">✈️</span>
-                <span id="flight-mileage-text">누적 비행 0 km (지구 0.00바퀴)</span>
-                <i class="fa-solid fa-sliders text-[9px] text-sky-400 ml-0.5"></i>
-            </button>
-        </div>
 
-        <!-- 지도 우측 하단: 무인증 오픈 지도 스타일 전환 & Geoapify 지오코딩 설정 -->
-        <div class="absolute bottom-2.5 right-2.5 sm:right-4 z-[1000] flex items-center gap-1">
-            <button id="tile-btn-dark" onclick="switchMapTile('dark')" class="px-2 py-1 rounded-full text-[10px] font-black bg-sky-500 text-slate-950 transition cursor-pointer">다크오션</button>
-            <button id="tile-btn-matter" onclick="switchMapTile('matter')" class="hidden sm:inline-block glass-pill px-2 py-1 rounded-full text-[10px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">다크매터</button>
-            <button id="tile-btn-street" onclick="switchMapTile('street')" class="hidden sm:inline-block glass-pill px-2 py-1 rounded-full text-[10px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer">지명</button>
-            <button onclick="openGeoapifySampleModal()" class="glass-pill px-2 py-1 rounded-full text-[10px] font-bold text-emerald-300 hover:bg-slate-800 transition cursor-pointer flex items-center gap-1" title="지도 스타일 + Geoapify 지오코딩 설정">
-                <i class="fa-solid fa-layer-group text-[9px]"></i>
-                <span class="hidden sm:inline">지도·지오코딩</span>
-            </button>
+            <!-- 우측 하단: 무인증 오픈 지도 스타일 전환 & Geoapify 지오코딩 설정 -->
+            <div class="pointer-events-auto flex items-center gap-1 shrink-0">
+                <button id="tile-btn-dark" onclick="switchMapTile('dark')" class="px-2 py-1 rounded-full text-[10px] font-black bg-sky-500 text-slate-950 transition cursor-pointer whitespace-nowrap">다크오션</button>
+                <button id="tile-btn-matter" onclick="switchMapTile('matter')" class="hidden sm:inline-block glass-pill px-2 py-1 rounded-full text-[10px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap">다크매터</button>
+                <button id="tile-btn-street" onclick="switchMapTile('street')" class="hidden md:inline-block glass-pill px-2 py-1 rounded-full text-[10px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap">지명</button>
+                <button onclick="openGeoapifySampleModal()" class="glass-pill px-2 py-1 rounded-full text-[10px] font-bold text-emerald-300 hover:bg-slate-800 transition cursor-pointer flex items-center gap-1 whitespace-nowrap" title="지도 스타일 + Geoapify 지오코딩 설정">
+                    <i class="fa-solid fa-layer-group text-[9px]"></i>
+                    <span class="hidden sm:inline">지도설정</span>
+                </button>
+            </div>
         </div>
 
         <!-- 게임 진행 중 상단 중앙 실시간 상태 HUD -->
-        <div id="header-stats" class="hidden absolute top-12 sm:top-13 left-1/2 -translate-x-1/2 z-[1000] glass-pill px-3.5 py-1 rounded-full flex items-center gap-3 text-xs font-black shadow-xl whitespace-nowrap">
-            <span id="header-round" class="text-sky-300">1/5</span>
-            <span class="text-slate-600">|</span>
-            <span id="header-score" class="text-amber-300">0 PTS</span>
-            <span id="header-combo-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300 text-[10px]">🔥 2 COMBO (x1.5)</span>
-            <span id="header-hearts-pill" class="hidden text-rose-400 text-xs">❤️❤️❤️</span>
+        <div id="header-stats" class="hidden absolute top-11 sm:top-13 left-1/2 -translate-x-1/2 z-[1000] glass-pill px-3 py-1 rounded-full flex items-center gap-2 sm:gap-3 text-[11px] sm:text-xs font-black shadow-xl whitespace-nowrap max-w-[94vw] overflow-x-auto no-scrollbar">
+            <span id="header-round" class="text-sky-300 shrink-0">1/5</span>
+            <span class="text-slate-600 shrink-0">|</span>
+            <span id="header-score" class="text-amber-300 shrink-0">0 PTS</span>
+            <span id="header-combo-pill" class="hidden px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400 text-amber-300 text-[10px] shrink-0">🔥 2 COMBO (x1.5)</span>
+            <span id="header-hearts-pill" class="hidden text-rose-400 text-xs shrink-0">❤️❤️❤️</span>
         </div>
     </section>
 
     <!-- 중하단 메인 인터랙티브 카드 컨테이너 -->
-    <main class="w-full max-w-3xl mx-auto px-3 sm:px-4 -mt-4 relative z-[1010] pb-6 space-y-3">
+    <main class="w-full max-w-3xl mx-auto px-3 sm:px-4 -mt-3 relative z-[1010] pb-6 space-y-3">
 
         <!-- [화면 A] 메인 시작 메뉴 -->
         <div id="menu-screen" class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/90 pb-2.5">
-                <div>
+                <div class="min-w-0">
                     <h1 id="hero-main-title" class="text-base sm:text-lg font-black text-white tracking-tight">
                         지구로 떠나는 세계 역사·도시 탐험
                     </h1>
                     <p id="hero-sub-desc" class="text-[11px] sm:text-xs text-slate-300 mt-0.5">
-                        지구 대표 도시에 대한 퀴즈를 15초 안에 추리하고 도감을 완성하세요!
+                        지구 대표 도시에 대한 퀴즈를 맞추고 도감을 완성하세요!
                     </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0 self-start">
-                    <button type="button" onclick="openControlGuideModal()" class="text-[10px] font-black text-sky-200 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 px-2.5 py-1 rounded-lg cursor-pointer transition">
+                    <button type="button" onclick="openControlGuideModal()" class="text-[10px] font-black text-sky-200 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 px-2.5 py-1 rounded-lg cursor-pointer transition whitespace-nowrap">
                         🎮 조작법 안내
                     </button>
-                    <button type="button" onclick="openBgmSelectorModal()" class="text-[10px] font-black text-amber-200 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 px-2.5 py-1 rounded-lg cursor-pointer transition">
+                    <button type="button" onclick="openBgmSelectorModal()" class="text-[10px] font-black text-amber-200 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 px-2.5 py-1 rounded-lg cursor-pointer transition whitespace-nowrap">
                         🎵 BGM 5종
                     </button>
+                </div>
+            </div>
+
+            <!-- 플레이 방식 선택: 5문제 챌린지 vs 세계일주 서바이벌(하트) -->
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="playtype-challenge" onclick="selectPlayType('challenge')" class="py-2.5 px-2.5 sm:px-3 rounded-xl bg-sky-500/20 border-2 border-sky-400 text-left transition cursor-pointer flex items-center justify-between gap-1.5 min-w-0">
+                    <div class="text-xs font-black text-white flex items-center gap-1.5 min-w-0">
+                        <span class="shrink-0">🎯</span>
+                        <span id="pt-challenge-title" class="truncate">5문제 챌린지</span>
+                    </div>
+                    <span class="hidden sm:inline text-[10px] font-black px-2 py-0.5 rounded-full bg-sky-400 text-slate-950 shrink-0 whitespace-nowrap">CLASSIC</span>
+                </button>
+                <button type="button" id="playtype-survival" onclick="selectPlayType('survival')" class="py-2.5 px-2.5 sm:px-3 rounded-xl bg-slate-800/70 border-2 border-slate-700 hover:border-rose-400/60 text-left transition cursor-pointer flex items-center justify-between gap-1.5 min-w-0">
+                    <div class="text-xs font-black text-white flex items-center gap-1.5 min-w-0">
+                        <span class="shrink-0">❤️</span>
+                        <span id="pt-survival-title" class="truncate">세계일주 서바이벌</span>
+                    </div>
+                    <span class="hidden sm:inline text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-500 text-white shrink-0 whitespace-nowrap">ENDLESS</span>
+                </button>
+            </div>
+
+            <!-- 오늘의 세계 일주 공통 챌린지 & 친구 배틀 코드 바 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="startDailyGlobeChallenge()" class="py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500/20 to-teal-500/20 hover:from-emerald-500/30 hover:to-teal-500/30 border border-emerald-400/50 text-left transition cursor-pointer flex items-center justify-between gap-2 min-w-0">
+                    <div class="min-w-0">
+                        <div class="text-xs font-black text-emerald-200 flex items-center gap-1.5 truncate">🌐 오늘의 세계 일주 (공통 5문제)</div>
+                        <div id="daily-globe-status-text" class="text-[10px] text-slate-300 truncate">전세계 동일 문제 · 오늘의 공정 랭킹전</div>
+                    </div>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950 shrink-0 whitespace-nowrap">DAILY</span>
+                </button>
+                <div class="py-1.5 px-2.5 rounded-xl bg-slate-900/90 border border-indigo-400/40 flex items-center justify-between gap-1.5 min-w-0">
+                    <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                        <span class="text-sm shrink-0">⚔️</span>
+                        <input type="text" id="battle-seed-input" placeholder="배틀 코드 (예: G9-4821)" class="w-full min-w-0 bg-transparent text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none uppercase" />
+                    </div>
+                    <button type="button" onclick="startSeedBattleFromInput()" class="px-2.5 py-1 rounded-lg bg-indigo-500 hover:bg-indigo-400 text-white font-black text-[10px] shrink-0 whitespace-nowrap cursor-pointer">
+                        코드 도전
+                    </button>
+                </div>
+            </div>
+
+            <!-- 퀴즈 카테고리 선택 (4종) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" id="mode-mixed" onclick="selectMode('mixed')" class="py-2 px-2 rounded-xl bg-sky-500/20 border border-sky-400 text-center transition cursor-pointer">
+                    <div class="text-sm leading-tight">🧭</div>
+                    <div id="mode-mixed-title" class="text-[11px] font-black text-white whitespace-nowrap mt-0.5">랜덤 통합</div>
+                </button>
+                <button type="button" id="mode-history" onclick="selectMode('history')" class="py-2 px-2 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-center transition cursor-pointer">
+                    <div class="text-sm leading-tight">🏛️</div>
+                    <div id="mode-history-title" class="text-[11px] font-black text-slate-200 whitespace-nowrap mt-0.5">세계사·인물</div>
+                </button>
+                <button type="button" id="mode-city" onclick="selectMode('city')" class="py-2 px-2 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-center transition cursor-pointer">
+                    <div class="text-sm leading-tight">🏙️</div>
+                    <div id="mode-city-title" class="text-[11px] font-black text-slate-200 whitespace-nowrap mt-0.5">세계 도시</div>
+                </button>
+                <button type="button" id="mode-sports" onclick="selectMode('sports')" class="py-2 px-2 rounded-xl bg-slate-800/70 border border-slate-700 hover:border-slate-500 text-center transition cursor-pointer">
+                    <div class="text-sm leading-tight">🏅</div>
+                    <div id="mode-sports-title" class="text-[11px] font-black text-slate-200 whitespace-nowrap mt-0.5">스포츠</div>
+                </button>
+            </div>
+
+            <!-- 챌린지 시작 메인 CTA -->
+            <button id="start-game-btn" onclick="startGame()" class="w-full py-3 px-3 rounded-xl bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 active:scale-[0.99] text-white font-black text-xs sm:text-base shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-plane-departure shrink-0"></i>
+                <span id="btn-start-label" class="truncate">대륙별 안배 랜덤 5문제 챌린지 시작</span>
+            </button>
+        </div>
+
+        <!-- [화면 B] 라운드 문제 풀이 화면 (주관식 / O·X / 국기 스피드 라운드 + 15초 타이머) -->
+        <div id="game-screen" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+            <!-- 상단 라운드 정보 & 15초 타이머 -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <span id="round-pill" class="px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 font-black text-[11px] whitespace-nowrap">ROUND 1 / 5</span>
+                    <span id="category-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold text-[10px] whitespace-nowrap">세계사·인물</span>
+                    <span id="qtype-badge" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-black text-[10px] whitespace-nowrap">주관식 추리</span>
+                </div>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <span id="attempts-text" class="text-[11px] font-bold text-slate-300 whitespace-nowrap">기회 3회</span>
+                    <span id="round-timer-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-black text-xs tabular-nums whitespace-nowrap">15.0s</span>
                 </div>
             </div>
 
@@ -423,9 +530,9 @@
 
             <!-- 문제 본문 카드 -->
             <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
-                <div class="flex items-center justify-between text-[11px] text-amber-300 font-bold">
-                    <span id="era-badge">시대 / 키워드</span>
-                    <button type="button" id="hint-btn" onclick="revealExtraHint()" class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-black text-[10px] cursor-pointer transition">
+                <div class="flex items-center justify-between gap-2 text-[11px] text-amber-300 font-bold">
+                    <span id="era-badge" class="truncate min-w-0">시대 / 키워드</span>
+                    <button type="button" id="hint-btn" onclick="revealExtraHint()" class="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-black text-[10px] cursor-pointer transition shrink-0 whitespace-nowrap">
                         💡 힌트 보기 (-150점)
                     </button>
                 </div>
@@ -437,18 +544,18 @@
 
             <!-- [입력 UI 1] 주관식 국가/도시 입력 폼 -->
             <div id="subjective-input-area" class="space-y-2">
-                <div class="relative flex gap-2">
-                    <input type="text" id="country-input" autocomplete="off" placeholder="국가명 또는 도시명을 입력하세요 (예: 대한민국, 서울, 파리)" class="flex-1 bg-slate-900 border-2 border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none" />
-                    <button type="button" id="submit-guess-btn" onclick="submitCountryGuess()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-black text-xs sm:text-sm shrink-0 transition cursor-pointer">
+                <div class="relative flex items-center gap-1.5 sm:gap-2">
+                    <input type="text" id="country-input" autocomplete="off" placeholder="국가명 또는 도시명을 입력하세요 (예: 대한민국, 서울, 파리)" class="min-w-0 flex-1 bg-slate-900 border-2 border-slate-700 focus:border-sky-400 rounded-xl px-3 sm:px-3.5 py-2.5 text-base sm:text-sm font-bold text-white placeholder:text-slate-500 focus:outline-none" />
+                    <button type="button" id="submit-guess-btn" onclick="submitCountryGuess()" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-black text-xs sm:text-sm shrink-0 whitespace-nowrap transition cursor-pointer">
                         정답 제출
                     </button>
                     <!-- 자동완성 드롭다운 -->
                     <div id="autocomplete-list" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-slate-950 border-2 border-sky-400/70 rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.92)] overflow-y-auto max-h-48 z-[1200] divide-y divide-slate-800"></div>
                 </div>
                 <div id="guess-history-pills" class="flex flex-wrap gap-1.5"></div>
-                <div class="text-[10px] text-slate-400 flex items-center justify-between px-1">
-                    <span>💡 추천 목록 터치 또는 <strong class="text-sky-300">Enter</strong> 키로 즉시 제출</span>
-                    <span>오답 시 지도 위 <strong class="text-amber-300">HOT/COLD</strong> 레이더 표시</span>
+                <div class="text-[10px] text-slate-400 flex items-center justify-between gap-2 px-1">
+                    <span class="truncate">💡 추천 목록 터치 또는 <strong class="text-sky-300">Enter</strong> 키로 즉시 제출</span>
+                    <span class="shrink-0 whitespace-nowrap">오답 시 <strong class="text-amber-300">HOT/COLD</strong> 레이더</span>
                 </div>
             </div>
 
@@ -473,17 +580,17 @@
         <!-- [화면 C] 라운드 결과 & 해설 + AI 현지 가이드 화면 -->
         <div id="round-result-screen" class="hidden glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-                <div class="flex items-center gap-2.5">
-                    <span id="res-flag" class="text-4xl">🇰🇷</span>
-                    <div>
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span id="res-flag" class="text-3xl sm:text-4xl shrink-0">🇰🇷</span>
+                    <div class="min-w-0 flex-1">
                         <span id="res-status-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">정답 돌파!</span>
-                        <h3 id="res-country-title" class="text-base sm:text-lg font-black text-white mt-0.5">대한민국 · 서울</h3>
-                        <div id="res-distance-summary" class="text-[11px] text-sky-300 font-bold">출발지 기준 거리: 0 km</div>
+                        <h3 id="res-country-title" class="text-sm sm:text-lg font-black text-white mt-0.5 truncate">대한민국 · 서울</h3>
+                        <div id="res-distance-summary" class="text-[11px] text-sky-300 font-bold truncate">출발지 기준 거리: 0 km</div>
                     </div>
                 </div>
-                <div class="text-right">
-                    <div class="text-[10px] text-slate-400">획득 점수</div>
-                    <div id="res-earned-score" class="text-base sm:text-lg font-black text-amber-400">+1,000 PTS</div>
+                <div class="text-right shrink-0">
+                    <div class="text-[10px] text-slate-400 whitespace-nowrap">획득 점수</div>
+                    <div id="res-earned-score" class="text-sm sm:text-lg font-black text-amber-400 whitespace-nowrap">+1,000 PTS</div>
                 </div>
             </div>
 
@@ -525,26 +632,26 @@
 
             <!-- 발급된 공유 인증 카드 프리뷰 -->
             <div id="share-certificate-card" class="glow-card rounded-2xl bg-gradient-to-br from-slate-900 via-sky-950 to-slate-900 border-2 border-amber-400/70 p-4 space-y-3">
-                <div class="flex items-center justify-between border-b border-white/10 pb-2">
-                    <div class="flex items-center gap-2">
-                        <span class="text-lg">🌍</span>
-                        <div>
-                            <div class="text-xs font-black text-amber-300 tracking-wide">지구안에서 · WWW.G9IN.COM</div>
-                            <div id="cert-rank-title" class="text-sm font-black text-white">그랜드 월드 탐험가</div>
+                <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-lg shrink-0">🌍</span>
+                        <div class="min-w-0">
+                            <div class="text-[10px] sm:text-xs font-black text-amber-300 tracking-wide truncate">지구안에서 · WWW.G9IN.COM</div>
+                            <div id="cert-rank-title" class="text-xs sm:text-sm font-black text-white truncate">그랜드 월드 탐험가</div>
                         </div>
                     </div>
-                    <div class="text-right">
-                        <div class="text-[10px] text-slate-400">TOTAL SCORE</div>
-                        <div id="cert-total-score" class="text-base font-black text-amber-400">5,000 PTS</div>
+                    <div class="text-right shrink-0">
+                        <div class="text-[10px] text-slate-400 whitespace-nowrap">TOTAL SCORE</div>
+                        <div id="cert-total-score" class="text-sm sm:text-base font-black text-amber-400 whitespace-nowrap">5,000 PTS</div>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap gap-1.5 justify-center" id="cert-flags-row"></div>
 
-                <div class="flex items-center justify-between text-[11px] text-slate-300 pt-1 border-t border-white/10">
-                    <span id="cert-solved-summary">정답률: 5 / 5</span>
-                    <span id="cert-battle-code-label" class="font-black text-indigo-300">배틀코드: G9-0000</span>
-                    <span id="cert-date">2026-12-11</span>
+                <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-300 pt-1 border-t border-white/10">
+                    <span id="cert-solved-summary" class="whitespace-nowrap">정답률: 5 / 5</span>
+                    <span id="cert-battle-code-label" class="font-black text-indigo-300 truncate">배틀코드: G9-0000</span>
+                    <span id="cert-date" class="whitespace-nowrap shrink-0">2026-12-11</span>
                 </div>
             </div>
 
@@ -578,7 +685,7 @@
                     <span>🌍 지구안에서 (WWW.G9IN.COM)</span>
                     <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">GLOBAL EDITION</span>
                 </div>
-                <p class="text-[11px] text-slate-400">전 세계 모든 국가와 도시의 역사·문화·지리를 하나로 연결하는 글로벌 에듀테인먼트 웹앱</p>
+                <p class="text-[11px] text-slate-400">전 세계 모든 국가와 도시를 하나로 연결하는 글로벌 에듀테인먼트 웹앱</p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2">
                 <button onclick="copyFooterEmail('info@g9in.com')" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold flex items-center gap-1.5 transition cursor-pointer">
@@ -1105,7 +1212,7 @@
                 encyclopedia: '도감',
                 backup: '백업',
                 heroTitle: '지구로 떠나는 세계 역사·도시 탐험',
-                heroDesc: '지구 대표 도시에 대한 퀴즈를 15초 안에 추리하고 도감을 완성하세요!',
+                heroDesc: '지구 대표 도시에 대한 퀴즈를 맞추고 도감을 완성하세요!',
                 startBtn: '대륙별 안배 랜덤 5문제 챌린지 시작',
                 challengeTitle: '5문제 챌린지',
                 challengeDesc: '5라운드 완주 & 탐험 인증서 발급',
@@ -1755,7 +1862,7 @@
             const iconObj = VEHICLE_SKINS.find(v => v.id === selectedVehicleSkin) || VEHICLE_SKINS[0];
             setTextSafe('active-vehicle-icon', iconObj.icon);
             const laps = (totalFlightKm / 40075).toFixed(2);
-            setTextSafe('flight-mileage-text', `누적 비행 ${Math.round(totalFlightKm).toLocaleString()} km (지구 ${laps}바퀴)`);
+            setTextSafe('flight-mileage-text', `누적 ${Math.round(totalFlightKm).toLocaleString()} km · ${laps}바퀴`);
         }
 
         const CARTO_TILE_STYLES = [
@@ -2057,8 +2164,8 @@
                 const icon = L.divIcon({
                     className: '',
                     html: `<div class="landmark-pin-badge" title="${lm.name}${lm.country ? ' (' + lm.country + ')' : ''}">${lm.icon}</div>`,
-                    iconSize: [26, 26],
-                    iconAnchor: [13, 13]
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 22]
                 });
                 const marker = L.marker([lm.lat, lm.lng], {
                     icon,
