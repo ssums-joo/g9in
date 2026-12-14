@@ -6,9 +6,9 @@
     <title>지구안에서 | WWW.G9IN.COM - 세계 지도 기반 역사·도시 탐험</title>
     <meta name="description" content="3D 입체 지구본과 위성 지도를 탐험하며 전 세계 80개국 200개 도시, 역사, 문화, 올림픽 개최지, 2026 글로벌 지표를 마스터하는 웹 에듀테인먼트 플랫폼">
 
-    <!-- Fonts: Pretendard & Inter -->
+    <!-- Fonts: Pretendard & Plus Jakarta Sans -->
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -20,21 +20,20 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- Three.js & Globe.gl (상단 3D 입체 지구본 엔진) -->
-    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-    <script src="https://unpkg.com/globe.gl@2.32.1/dist/globe.gl.min.js"></script>
+    <!-- Three.js r128 (3D 입체 지구본 엔진) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <style>
         :root {
-            --bg-space: #060A14;
-            --bg-card: #0B1222;
+            --bg-space: #060913;
+            --bg-card: #0D1425;
             --accent-cyan: #38BDF8;
-            --accent-gold: #FBBF24;
-            --accent-emerald: #34D399;
+            --accent-gold: #F59E0B;
+            --accent-emerald: #10B981;
         }
 
         body {
-            font-family: 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Pretendard', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: var(--bg-space);
             color: #F8FAFC;
             overflow-x: hidden;
@@ -44,8 +43,8 @@
         #hero-viewport {
             position: relative;
             width: 100%;
-            height: 34vh;
-            min-height: 235px;
+            height: 35vh;
+            min-height: 240px;
             max-height: 460px;
             background: radial-gradient(circle at 50% 45%, #0c2747 0%, #060e20 62%, #030712 100%);
             overflow: hidden;
@@ -75,7 +74,7 @@
 
         #satellite-map-container {
             z-index: 15;
-            background: #060A14;
+            background: #060913;
         }
 
         .hero-vignette-bottom {
@@ -83,35 +82,35 @@
             bottom: 0;
             left: 0;
             right: 0;
-            height: 48px;
-            background: linear-gradient(to top, rgba(6, 10, 20, 0.96) 0%, rgba(6, 10, 20, 0.3) 65%, transparent 100%);
+            height: 52px;
+            background: linear-gradient(to top, rgba(6, 9, 19, 0.96) 0%, rgba(6, 9, 19, 0.35) 65%, transparent 100%);
             pointer-events: none;
             z-index: 30;
         }
 
         .hud-pill {
-            background: rgba(11, 18, 34, 0.88);
+            background: rgba(13, 20, 37, 0.88);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(56, 189, 248, 0.32);
+            border: 1px solid rgba(56, 189, 248, 0.34);
             box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
         }
 
         .glass-card {
-            background: rgba(11, 18, 34, 0.94);
+            background: rgba(13, 20, 37, 0.94);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border: 1px solid rgba(148, 163, 184, 0.16);
         }
 
         .leaflet-popup-content-wrapper {
-            background: rgba(11, 18, 34, 0.96);
+            background: rgba(13, 20, 37, 0.96);
             color: #f8fafc;
             border: 1px solid rgba(56, 189, 248, 0.45);
             border-radius: 14px;
         }
         .leaflet-popup-tip {
-            background: rgba(11, 18, 34, 0.96);
+            background: rgba(13, 20, 37, 0.96);
         }
         .leaflet-control-attribution {
             display: none !important;
@@ -121,7 +120,7 @@
             to { stroke-dashoffset: -32; }
         }
         .flight-arc-line {
-            animation: dashFlow 1s linear infinite;
+            animation: dashFlow 0.9s linear infinite;
         }
 
         @keyframes popFade {
@@ -156,16 +155,19 @@
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
 
     <!-- =====================================================================
-         1. 상단 히어로 뷰포트 (3D 입체 지구본 + 2D 위성 지도 + 좌/우 HUD + 단일 지구 언어 드롭다운)
+         1. 상단 히어로 뷰포트 (3D 입체 지구본 + 2D 위성 지도 + 좌/우 HUD)
     ====================================================================== -->
     <section id="hero-viewport" class="border-b border-slate-800/80">
         <div id="globe-container"></div>
         <div id="satellite-map-container" class="hidden"></div>
         <div class="hero-vignette-bottom"></div>
 
-        <!-- 상단 HUD 바 -->
+        <!-- 3D 지구본 핀 호버 툴팁 -->
+        <div id="globe-tooltip" class="hidden fixed z-[1400] px-2.5 py-1 rounded-xl bg-slate-950/95 border border-sky-400/60 text-white text-xs font-extrabold pointer-events-none shadow-xl"></div>
+
+        <!-- 상단 HUD 바 (중복 태그 제거 및 단일 지구 언어 드롭다운) -->
         <header class="absolute top-0 left-0 right-0 z-[1100] px-2.5 sm:px-5 pt-2.5 sm:pt-3.5 flex items-center justify-between gap-2 pointer-events-none">
-            <!-- 좌측 HUD: 출발지 & 비행 거리 -->
+            <!-- 좌측 HUD: 출발지 & 누적 비행 거리 -->
             <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <button type="button" onclick="openCountryDetailModal(userHomeLocation.countryId)" class="hud-pill hover:bg-slate-800/95 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-extrabold text-white transition cursor-pointer min-w-0">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse"></span>
@@ -178,11 +180,8 @@
                 </div>
             </div>
 
-            <!-- 우측 HUD: 3D 지구본 / 위성 지도 전환 + 단일 지구 언어 드롭다운 -->
-            <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
-            <!-- 우측 HUD: 단일 지구 언어 드롭다운 -->
-            <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
-                <!-- 단일 지구 아이콘 언어 드롭다운 -->
+            <!-- 우측 HUD: 단일 지구 아이콘 7개 국어 드롭다운 -->
+            <div class="pointer-events-auto flex items-center shrink-0">
                 <div class="relative" id="lang-dropdown-box">
                     <button type="button" onclick="toggleLangDropdown(event)" id="lang-globe-trigger" class="hud-pill hover:bg-slate-800 px-2.5 sm:px-3 h-8 sm:h-9 rounded-full flex items-center gap-1 text-white font-black text-[11px] sm:text-xs transition cursor-pointer" title="Select Language">
                         <span class="text-xs sm:text-sm">🌐</span>
@@ -196,19 +195,19 @@
                         <button type="button" onclick="changeLanguage('zh')" class="lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between text-slate-200 cursor-pointer" data-lang="zh"><span>🇨🇳 中文</span><span class="text-[10px]">ZH</span></button>
                         <button type="button" onclick="changeLanguage('ja')" class="lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between text-slate-200 cursor-pointer" data-lang="ja"><span>🇯🇵 日本語</span><span class="text-[10px]">JA</span></button>
                         <button type="button" onclick="changeLanguage('vi')" class="lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between text-slate-200 cursor-pointer" data-lang="vi"><span>🇻🇳 Tiếng Việt</span><span class="text-[10px]">VI</span></button>
-                        <button type="button" onclick="changeLanguage('id')" class="lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between text-slate-200 cursor-pointer" data-lang="id"><span>🇮🇩 Bahasa ID</span><span class="text-[10px]">ID</span></button>
+                        <button type="button" onclick="changeLanguage('id')" class="lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between text-slate-200 cursor-pointer" data-lang="id"><span>🇮🇩 Bahasa Indonesia</span><span class="text-[10px]">ID</span></button>
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- 히어로 하단 안내 뱃지 (좌측) & 3D 지구본 / 위성 지도 전환 버튼 (우측 하단) -->
+        <!-- 히어로 하단 안내 배지 (좌측) & 3D 지구본 / 위성 지도 전환 버튼 (우측 하단) -->
         <div class="absolute bottom-2.5 left-3 right-3 z-[1050] flex items-center justify-between gap-2 pointer-events-none text-[10px] sm:text-[11px]">
-            <span class="px-2.5 py-1 rounded-full bg-slate-950/75 border border-slate-800 text-slate-300 font-bold truncate">
-                🌍 <span id="hero-brand-badge">지구안에서 · WWW.G9IN.COM</span>
+            <span class="px-2.5 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-slate-700/90 text-slate-200 font-bold truncate shadow-lg">
+                🌐 <span id="hero-brand-badge">지구안에서 · WWW.G9IN.COM</span>
             </span>
             <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
-                <button type="button" id="btn-mode-globe" onclick="setHeroMapMode('globe')" class="px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-500 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap">
+                <button type="button" id="btn-mode-globe" onclick="setHeroMapMode('globe')" class="px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap">
                     🌐 3D 지구본
                 </button>
                 <button type="button" id="btn-mode-satellite" onclick="setHeroMapMode('satellite')" class="hud-pill hover:bg-slate-800 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full text-slate-200 font-bold text-[11px] sm:text-xs transition cursor-pointer whitespace-nowrap">
@@ -228,7 +227,7 @@
                 <span id="lbl-region-title">탐험 구역</span>
             </div>
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-                <button type="button" onclick="selectContinentFilter('ALL')" id="cont-pill-ALL" class="px-3 py-1 rounded-full text-[11px] font-black bg-sky-500 text-slate-950 transition cursor-pointer shrink-0 shadow">🌐 전체 세계</button>
+                <button type="button" onclick="selectContinentFilter('ALL')" id="cont-pill-ALL" class="px-3 py-1 rounded-full text-[11px] font-black bg-sky-400 text-slate-950 transition cursor-pointer shrink-0 shadow">🌐 전체 세계</button>
                 <button type="button" onclick="selectContinentFilter('ASIA')" id="cont-pill-ASIA" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition cursor-pointer shrink-0">🌏 아시아</button>
                 <button type="button" onclick="selectContinentFilter('EUROPE')" id="cont-pill-EUROPE" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition cursor-pointer shrink-0">🏰 유럽</button>
                 <button type="button" onclick="selectContinentFilter('AMERICAS')" id="cont-pill-AMERICAS" class="px-3 py-1 rounded-full text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition cursor-pointer shrink-0">🗽 아메리카</button>
@@ -248,7 +247,7 @@
             <!-- 유틸리티 액션 바 -->
             <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
                 <button type="button" onclick="openAtlasModal()" class="px-3 sm:px-3.5 h-8 sm:h-9 rounded-full bg-slate-900/95 hover:bg-slate-800 border border-sky-400/50 text-sky-200 flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow">
-                    <span>📖</span>
+                    <span>📘</span>
                     <span id="btn-atlas-txt">탐험 도감</span>
                     <span id="atlas-count-pill" class="px-1.5 sm:px-2 py-0.5 rounded-full bg-sky-400 text-slate-950 font-black text-[10px]">8/80</span>
                 </button>
@@ -301,16 +300,16 @@
                         </button>
 
                         <button type="button" onclick="selectQuizType('flag')" id="qtype-flag" class="p-2.5 sm:p-4 rounded-xl min-h-[88px] sm:min-h-[104px] border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-left transition cursor-pointer flex flex-col justify-between items-start">
-                            <div class="text-lg sm:text-2xl">🏳️</div>
+                            <div class="text-lg sm:text-2xl">🚩</div>
                             <div class="w-full mt-1.5 sm:mt-2">
                                 <div id="txt-qtype-flag-title" class="font-black text-[11px] sm:text-[15px] text-white leading-tight break-keep">국기 챌린지</div>
-                                <div id="txt-qtype-flag-desc" class="text-[9.5px] sm:text-[11px] text-slate-400 mt-0.5 leading-snug break-keep">국기 보고 나라 맞히기</div>
+                                <div id="txt-qtype-flag-desc" class="text-[9.5px] sm:text-[11px] text-slate-400 mt-0.5 leading-snug break-keep">국기 보고 나라 맞추기</div>
                             </div>
                         </button>
                     </div>
                 </div>
 
-                <!-- 2. 비행 여정 길이 & 3. 탐험 난이도 설정 (데스크톱/태블릿 1줄 나란히 배치, 모바일 자동 스택) -->
+                <!-- 2. 비행 여정 길이 & 3. 탐험 난이도 설정 (데스크톱/태블릿 1줄 병렬, 모바일 스택) -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
                     <!-- 좌측 열: 2. 비행 여정 길이 -->
                     <div>
@@ -318,15 +317,15 @@
                             <span id="lbl-step2" class="text-xs font-bold text-amber-400 tracking-wide">2. 비행 여정 길이</span>
                         </div>
                         <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
-                            <button type="button" onclick="selectJourneyLength('5')" id="len-btn-5" class="min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border-2 border-amber-400 bg-amber-950/30 text-center transition cursor-pointer flex flex-col items-center justify-center">
+                            <button type="button" onclick="selectJourneyLength('5')" id="len-btn-5" class="min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border-2 border-amber-400 bg-amber-950/30 text-center transition cursor-pointer flex flex-col items-center justify-center">
                                 <div id="txt-len-5-title" class="font-bold text-[11px] sm:text-sm text-white">⚡ 5문제</div>
                                 <div id="txt-len-5-desc" class="text-[9.5px] sm:text-[11px] text-slate-300 mt-0.5">퀵 비행</div>
                             </button>
-                            <button type="button" onclick="selectJourneyLength('10')" id="len-btn-10" class="min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center">
+                            <button type="button" onclick="selectJourneyLength('10')" id="len-btn-10" class="min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center">
                                 <div id="txt-len-10-title" class="font-bold text-[11px] sm:text-sm text-white">✈️ 10문제</div>
                                 <div id="txt-len-10-desc" class="text-[9.5px] sm:text-[11px] text-slate-400 mt-0.5">대륙 투어</div>
                             </button>
-                            <button type="button" onclick="selectJourneyLength('survival')" id="len-btn-survival" class="min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center">
+                            <button type="button" onclick="selectJourneyLength('survival')" id="len-btn-survival" class="min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center">
                                 <div id="txt-len-surv-title" class="font-bold text-[11px] sm:text-sm text-white">♾️ 서바이벌</div>
                                 <div id="txt-len-surv-desc" class="text-[9.5px] sm:text-[11px] text-slate-400 mt-0.5">3하트 도전</div>
                             </button>
@@ -339,15 +338,15 @@
                             <span id="lbl-step3" class="text-xs font-bold text-emerald-400 tracking-wide">3. 탐험 난이도 설정</span>
                         </div>
                         <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
-                            <button type="button" onclick="selectDifficultyLevel('easy')" id="diff-btn-easy" class="min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center">
+                            <button type="button" onclick="selectDifficultyLevel('easy')" id="diff-btn-easy" class="min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center">
                                 <div id="txt-diff-easy-title" class="font-bold text-[11px] sm:text-sm text-white">🌱 입문</div>
                                 <div id="txt-diff-easy-desc" class="text-[9.5px] sm:text-[11px] text-slate-400 mt-0.5">20초 여유</div>
                             </button>
-                            <button type="button" onclick="selectDifficultyLevel('normal')" id="diff-btn-normal" class="min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border-2 border-emerald-400 bg-emerald-950/30 text-center transition cursor-pointer flex flex-col items-center justify-center">
-                                <div id="txt-diff-norm-title" class="font-bold text-[11px] sm:text-sm text-white">🧭 표준</div>
+                            <button type="button" onclick="selectDifficultyLevel('normal')" id="diff-btn-normal" class="min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border-2 border-emerald-400 bg-emerald-950/30 text-center transition cursor-pointer flex flex-col items-center justify-center">
+                                <div id="txt-diff-norm-title" class="font-bold text-[11px] sm:text-sm text-white">🎯 표준</div>
                                 <div id="txt-diff-norm-desc" class="text-[9.5px] sm:text-[11px] text-slate-300 mt-0.5">15초 밸런스</div>
                             </button>
-                            <button type="button" onclick="selectDifficultyLevel('hard')" id="diff-btn-hard" class="min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center">
+                            <button type="button" onclick="selectDifficultyLevel('hard')" id="diff-btn-hard" class="min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center">
                                 <div id="txt-diff-hard-title" class="font-bold text-[11px] sm:text-sm text-white">🔥 마스터</div>
                                 <div id="txt-diff-hard-desc" class="text-[9.5px] sm:text-[11px] text-slate-400 mt-0.5">10초·1.5배점</div>
                             </button>
@@ -363,7 +362,7 @@
             </div>
         </div>
 
-        <!-- [VIEW B] 퀴즈 플레이 화면 -->
+        <!-- [VIEW B] 퀴즈 플레이 화면 (4지선다 & O/X 문제 지문에 국가명·국기 노출 원천 차단) -->
         <div id="quiz-view" class="hidden space-y-3.5 animate-pop">
             <!-- 1:1 라이벌 실시간 진행 바 -->
             <div id="battle-rival-bar" class="hidden px-4 py-2.5 rounded-2xl bg-purple-950/60 border border-purple-400/40 space-y-1.5 text-xs">
@@ -382,7 +381,7 @@
                 <span id="survival-hearts" class="text-sm tracking-widest">❤️❤️❤️</span>
             </div>
 
-            <!-- 퀴즈 카드 (상단 HUD + 우측 상단 종료 X 버튼) -->
+            <!-- 퀴즈 카드 -->
             <div class="glass-card rounded-3xl p-4 sm:p-6 shadow-2xl space-y-3.5">
                 <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
                     <div class="flex items-center gap-2 flex-wrap text-xs font-black">
@@ -401,7 +400,7 @@
                         <span id="quiz-timer-badge" class="px-2.5 py-1 rounded-full bg-slate-900 border border-emerald-400/40 text-emerald-300 font-black text-xs">
                             ⏱️ 15s
                         </span>
-                        <button type="button" onclick="toggleExitConfirm(true)" id="btn-quiz-exit-x" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-rose-600 border border-slate-700 hover:border-rose-400 text-slate-300 hover:text-white flex items-center justify-center font-black text-sm transition cursor-pointer">
+                        <button type="button" onclick="toggleExitConfirm(true)" id="btn-quiz-exit-x" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-rose-600 border border-slate-700 hover:border-rose-400 text-slate-300 hover:text-white flex items-center justify-center font-black text-sm transition cursor-pointer" title="Exit to Lobby">
                             ✕
                         </button>
                     </div>
@@ -432,12 +431,12 @@
                     </button>
                 </div>
 
-                <!-- 국기 챌린지 전용 대형 국기 영역 -->
+                <!-- 국기 챌린지 전용 대형 국기 영역 (Flag Challenge 모드에서만 활성화) -->
                 <div id="flag-challenge-box" class="hidden py-3 px-4 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col items-center justify-center">
                     <img id="flag-challenge-img" src="" alt="Country Flag" class="w-36 sm:w-44 h-24 sm:h-28 object-cover rounded-xl border-2 border-white/25 shadow-xl">
                 </div>
 
-                <!-- 문제 질문 -->
+                <!-- 문제 질문 (국가명·국기 비노출) -->
                 <div class="space-y-1.5">
                     <h2 id="quiz-question-text" class="text-sm sm:text-lg font-extrabold text-white leading-snug"></h2>
                     <p id="quiz-hint-text" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-400/30 px-3 py-2 rounded-xl font-semibold"></p>
@@ -487,7 +486,7 @@
                     </div>
                 </div>
 
-                <!-- AI 현지 가이드 (Gemini) 8개 항목 네모칸 체크 UI -->
+                <!-- AI 현지 가이드 브리핑 (8개 항목 네모칸 체크 UI) -->
                 <div class="bg-indigo-950/35 border border-indigo-500/35 rounded-2xl p-3.5 space-y-2.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span id="lbl-ai-guide-title" class="text-xs font-extrabold text-indigo-300">✨ AI 현지 가이드 브리핑</span>
@@ -577,7 +576,7 @@
         <div class="bg-slate-950 border border-slate-800 rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-pop">
             <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="text-2xl shrink-0">📖</span>
+                    <span class="text-2xl shrink-0">📘</span>
                     <div class="min-w-0">
                         <h3 id="atlas-header-title" class="font-black text-base sm:text-lg text-white truncate">세계 탐험 도감 (80개국 · 200도시)</h3>
                         <p id="atlas-header-sub" class="text-xs text-sky-400 font-bold">8 / 80 Countries · 200 Cities</p>
@@ -768,6 +767,7 @@
     <script>
         /* =========================================================================
            1. 7개 국어 다국어 사전 (KO · EN · ES · ZH · JA · VI · ID)
+           * 퀴즈 출제 문구(qChoicePrompt, qOxPrompt)에서 국가명 노출 완전 제거
         ========================================================================= */
         let currentLang = localStorage.getItem('g9in_lang') || 'ko';
 
@@ -796,7 +796,7 @@
                 qOxTitle: '스피드 O/X',
                 qOxDesc: '직관적 진위 판별',
                 qFlagTitle: '국기 챌린지',
-                qFlagDesc: '국기 보고 나라 맞히기',
+                qFlagDesc: '국기 보고 나라 맞추기',
                 len5Title: '⚡ 5문제',
                 len5Desc: '퀵 비행',
                 len10Title: '✈️ 10문제',
@@ -805,7 +805,7 @@
                 lenSurvDesc: '3하트 도전',
                 diffEasyTitle: '🌱 입문',
                 diffEasyDesc: '20초 여유',
-                diffNormTitle: '🧭 표준',
+                diffNormTitle: '🎯 표준',
                 diffNormDesc: '15초 밸런스',
                 diffHardTitle: '🔥 마스터',
                 diffHardDesc: '10초·1.5배점',
@@ -815,12 +815,12 @@
                 exitConfirm: '탐험을 종료하고 메인으로 돌아갈까요?',
                 exitYes: '종료하기',
                 exitNo: '계속하기',
-                qChoicePrompt: (country, clue) => `${country}의 대표 도시 중 "${clue}" 특징을 지닌 도시는 어디일까요?`,
-                qOxPrompt: (city, country) => `[O/X] "${city}"은(는) ${country}에 위치한 주요 도시이다.`,
+                qChoicePrompt: (clue) => `다음 설명에 해당하는 세계의 주요 도시는 어디일까요?\n"${clue}"`,
+                qOxPrompt: (city, clue) => `[O/X] "${city}"은(는) "${clue}"의 특징을 지닌 도시이다.`,
                 qFlagPrompt: (city) => `도시 "${city}" 등이 위치한 위 국기의 국가는 어디일까요?`,
                 oxTrue: '⭕ O (맞다)',
                 oxFalse: '❌ X (아니다)',
-                hintTemplate: (country, firstChar, gdp) => `💡 힌트: ${country} · 첫 글자 "${firstChar}..." · 2026 IMF ${gdp}`,
+                hintTemplate: (cont, firstChar, gdp) => `💡 힌트: ${cont} 대륙 · 도시 첫 글자 "${firstChar}..." · 2026 IMF ${gdp}`,
                 fbCorrect: '정답입니다!',
                 fbWrong: '아쉽습니다! 다음 도시에 도전하세요',
                 fbTimeout: '시간 초과!',
@@ -883,8 +883,8 @@
                 footerInq: '🤝 1:1 문의 · 제휴접수'
             },
             en: {
-                brandName: 'IN THE EARTH',
-                brandBadge: 'IN THE EARTH · WWW.G9IN.COM',
+                brandName: 'IN EARTH',
+                brandBadge: 'IN EARTH · WWW.G9IN.COM',
                 modeGlobe: '🌐 3D Globe',
                 modeSat: '🛰️ Satellite',
                 regionTitle: 'Region',
@@ -915,7 +915,7 @@
                 lenSurvDesc: '3 Hearts Mode',
                 diffEasyTitle: '🌱 Rookie',
                 diffEasyDesc: '20s Relaxed',
-                diffNormTitle: '🧭 Standard',
+                diffNormTitle: '🎯 Standard',
                 diffNormDesc: '15s Balanced',
                 diffHardTitle: '🔥 Master',
                 diffHardDesc: '10s · 1.5x Pts',
@@ -925,12 +925,12 @@
                 exitConfirm: 'End current expedition and return to the main menu?',
                 exitYes: 'End Flight',
                 exitNo: 'Continue',
-                qChoicePrompt: (country, clue) => `Which major city in ${country} is known as "${clue}"?`,
-                qOxPrompt: (city, country) => `[O/X] "${city}" is a major city located in ${country}.`,
+                qChoicePrompt: (clue) => `Which major world city matches the following description?\n"${clue}"`,
+                qOxPrompt: (city, clue) => `[O/X] "${city}" is renowned as "${clue}".`,
                 qFlagPrompt: (city) => `Which country does this flag belong to (home to ${city})?`,
                 oxTrue: '⭕ O (True)',
                 oxFalse: '❌ X (False)',
-                hintTemplate: (country, firstChar, gdp) => `💡 Hint: ${country} · Starts with "${firstChar}..." · 2026 IMF ${gdp}`,
+                hintTemplate: (cont, firstChar, gdp) => `💡 Hint: ${cont} · Starts with "${firstChar}..." · 2026 IMF ${gdp}`,
                 fbCorrect: 'Correct!',
                 fbWrong: 'Nice try! Let’s fly to the next city',
                 fbTimeout: 'Time’s Up!',
@@ -1025,7 +1025,7 @@
                 lenSurvDesc: '3 Vidas',
                 diffEasyTitle: '🌱 Novato',
                 diffEasyDesc: '20s Calma',
-                diffNormTitle: '🧭 Estándar',
+                diffNormTitle: '🎯 Estándar',
                 diffNormDesc: '15s Equilibrio',
                 diffHardTitle: '🔥 Maestro',
                 diffHardDesc: '10s · 1.5x Pts',
@@ -1035,12 +1035,12 @@
                 exitConfirm: '¿Terminar la expedición actual y volver al inicio?',
                 exitYes: 'Salir',
                 exitNo: 'Seguir',
-                qChoicePrompt: (country, clue) => `¿Qué ciudad principal de ${country} se conoce como "${clue}"?`,
-                qOxPrompt: (city, country) => `[O/X] "${city}" es una ciudad principal ubicada en ${country}.`,
+                qChoicePrompt: (clue) => `¿Qué ciudad principal del mundo corresponde a esta descripción?\n"${clue}"`,
+                qOxPrompt: (city, clue) => `[O/X] "${city}" es conocida como "${clue}".`,
                 qFlagPrompt: (city) => `¿A qué país pertenece esta bandera (donde se ubica ${city})?`,
                 oxTrue: '⭕ O (Verdadero)',
                 oxFalse: '❌ X (Falso)',
-                hintTemplate: (country, firstChar, gdp) => `💡 Pista: ${country} · Empieza con "${firstChar}..." · 2026 IMF ${gdp}`,
+                hintTemplate: (cont, firstChar, gdp) => `💡 Pista: ${cont} · Empieza con "${firstChar}..." · 2026 IMF ${gdp}`,
                 fbCorrect: '¡Correcto!',
                 fbWrong: '¡Buen intento! Volemos a la siguiente ciudad',
                 fbTimeout: '¡Tiempo agotado!',
@@ -1048,7 +1048,7 @@
                 fbOrgsLbl: '🌐 Org. Int.',
                 fbOlyLbl: '🏅 Olímpicos',
                 nextRoundBtn: 'Volar a la Siguiente Ciudad',
-                aiGuideTitle: '✨ Guía Local IA (Gemini)',
+                aiGuideTitle: '✨ Guía Local IA',
                 aiBriefBtn: 'Generar Informe',
                 aiPlaceholder: 'Marca las casillas de interés y pulsa [Generar Informe] para ver datos locales.',
                 aiTopics: {
@@ -1135,7 +1135,7 @@
                 lenSurvDesc: '3颗心挑战',
                 diffEasyTitle: '🌱 入门',
                 diffEasyDesc: '20秒充裕',
-                diffNormTitle: '🧭 标准',
+                diffNormTitle: '🎯 标准',
                 diffNormDesc: '15秒平衡',
                 diffHardTitle: '🔥 大师',
                 diffHardDesc: '10秒·1.5倍分',
@@ -1145,12 +1145,12 @@
                 exitConfirm: '确定要结束当前探索并返回主界面吗？',
                 exitYes: '结束',
                 exitNo: '继续',
-                qChoicePrompt: (country, clue) => `${country}的著名城市中，被称为“${clue}”的是哪座城市？`,
-                qOxPrompt: (city, country) => `[O/X] “${city}”是位于${country}的主要城市。`,
+                qChoicePrompt: (clue) => `以下描述指的是世界上的哪座著名城市？\n“${clue}”`,
+                qOxPrompt: (city, clue) => `[O/X] “${city}”是以“${clue}”而闻名的城市。`,
                 qFlagPrompt: (city) => `拥有城市“${city}”的上述国旗属于哪个国家？`,
                 oxTrue: '⭕ O (正确)',
                 oxFalse: '❌ X (错误)',
-                hintTemplate: (country, firstChar, gdp) => `💡 提示：${country} · 首字母 “${firstChar}...” · 2026 IMF ${gdp}`,
+                hintTemplate: (cont, firstChar, gdp) => `💡 提示：${cont} · 首字母 “${firstChar}...” · 2026 IMF ${gdp}`,
                 fbCorrect: '回答正确！',
                 fbWrong: '可惜！继续飞往下一座城市吧',
                 fbTimeout: '时间到！',
@@ -1245,7 +1245,7 @@
                 lenSurvDesc: 'ライフ3つ挑戦',
                 diffEasyTitle: '🌱 入門',
                 diffEasyDesc: '20秒余裕',
-                diffNormTitle: '🧭 標準',
+                diffNormTitle: '🎯 標準',
                 diffNormDesc: '15秒バランス',
                 diffHardTitle: '🔥 マスター',
                 diffHardDesc: '10秒·1.5倍点',
@@ -1255,12 +1255,12 @@
                 exitConfirm: '現在の探検を終了してメイン画面に戻りますか？',
                 exitYes: '終了する',
                 exitNo: '続ける',
-                qChoicePrompt: (country, clue) => `${country}の主要都市のうち、「${clue}」として知られる都市はどこでしょうか？`,
-                qOxPrompt: (city, country) => `[O/X] 「${city}」は${country}にある主要都市である。`,
+                qChoicePrompt: (clue) => `次の説明に当てはまる世界の主要都市はどこでしょうか？\n「${clue}」`,
+                qOxPrompt: (city, clue) => `[O/X] 「${city}」は「${clue}」という特徴を持つ都市である。`,
                 qFlagPrompt: (city) => `都市「${city}」などがある上の国旗の国はどこでしょうか？`,
                 oxTrue: '⭕ O (正しい)',
                 oxFalse: '❌ X (誤り)',
-                hintTemplate: (country, firstChar, gdp) => `💡 ヒント: ${country} · 頭文字「${firstChar}...」 · 2026 IMF ${gdp}`,
+                hintTemplate: (cont, firstChar, gdp) => `💡 ヒント: ${cont} · 頭文字「${firstChar}...」 · 2026 IMF ${gdp}`,
                 fbCorrect: '正解です！',
                 fbWrong: '惜しい！次の都市へ飛びましょう',
                 fbTimeout: '時間切れ！',
@@ -1355,7 +1355,7 @@
                 lenSurvDesc: '3 mạng sống',
                 diffEasyTitle: '🌱 Nhập môn',
                 diffEasyDesc: '20s thoải mái',
-                diffNormTitle: '🧭 Tiêu chuẩn',
+                diffNormTitle: '🎯 Tiêu chuẩn',
                 diffNormDesc: '15s cân bằng',
                 diffHardTitle: '🔥 Bậc thầy',
                 diffHardDesc: '10s · 1.5x điểm',
@@ -1365,12 +1365,12 @@
                 exitConfirm: 'Kết thúc chuyến khám phá và quay lại màn hình chính?',
                 exitYes: 'Kết thúc',
                 exitNo: 'Tiếp tục',
-                qChoicePrompt: (country, clue) => `Thành phố lớn nào của ${country} được biết đến là "${clue}"?`,
-                qOxPrompt: (city, country) => `[O/X] "${city}" là một thành phố lớn nằm ở ${country}.`,
+                qChoicePrompt: (clue) => `Thành phố lớn nào trên thế giới phù hợp với mô tả sau?\n"${clue}"`,
+                qOxPrompt: (city, clue) => `[O/X] "${city}" nổi tiếng là "${clue}".`,
                 qFlagPrompt: (city) => `Quốc kỳ trên thuộc về quốc gia nào (nơi có thành phố ${city})?`,
                 oxTrue: '⭕ O (Đúng)',
                 oxFalse: '❌ X (Sai)',
-                hintTemplate: (country, firstChar, gdp) => `💡 Gợi ý: ${country} · Bắt đầu bằng "${firstChar}..." · 2026 IMF ${gdp}`,
+                hintTemplate: (cont, firstChar, gdp) => `💡 Gợi ý: ${cont} · Bắt đầu bằng "${firstChar}..." · 2026 IMF ${gdp}`,
                 fbCorrect: 'Chính xác!',
                 fbWrong: 'Tiếc quá! Hãy bay tới thành phố tiếp theo',
                 fbTimeout: 'Hết giờ!',
@@ -1465,7 +1465,7 @@
                 lenSurvDesc: '3 Nyawa',
                 diffEasyTitle: '🌱 Pemula',
                 diffEasyDesc: '20d Santai',
-                diffNormTitle: '🧭 Standar',
+                diffNormTitle: '🎯 Standar',
                 diffNormDesc: '15d Seimbang',
                 diffHardTitle: '🔥 Master',
                 diffHardDesc: '10d · 1.5x Poin',
@@ -1475,12 +1475,12 @@
                 exitConfirm: 'Akhiri eksplorasi saat ini dan kembali ke menu utama?',
                 exitYes: 'Keluar',
                 exitNo: 'Lanjut',
-                qChoicePrompt: (country, clue) => `Kota besar mana di ${country} yang dikenal sebagai "${clue}"?`,
-                qOxPrompt: (city, country) => `[O/X] "${city}" adalah kota utama yang terletak di ${country}.`,
+                qChoicePrompt: (clue) => `Kota besar mana di dunia yang sesuai dengan deskripsi berikut?\n"${clue}"`,
+                qOxPrompt: (city, clue) => `[O/X] "${city}" dikenal sebagai "${clue}".`,
                 qFlagPrompt: (city) => `Bendera di atas milik negara mana (tempat kota ${city} berada)?`,
                 oxTrue: '⭕ O (Benar)',
                 oxFalse: '❌ X (Salah)',
-                hintTemplate: (country, firstChar, gdp) => `💡 Petunjuk: ${country} · Awalan "${firstChar}..." · 2026 IMF ${gdp}`,
+                hintTemplate: (cont, firstChar, gdp) => `💡 Petunjuk: ${cont} · Awalan "${firstChar}..." · 2026 IMF ${gdp}`,
                 fbCorrect: 'Benar!',
                 fbWrong: 'Hampir tepat! Mari terbang ke kota berikutnya',
                 fbTimeout: 'Waktu Habis!',
@@ -1488,7 +1488,7 @@
                 fbOrgsLbl: '🌐 Org. Int.',
                 fbOlyLbl: '🏅 Olimpiade',
                 nextRoundBtn: 'Terbang ke Kota Berikutnya',
-                aiGuideTitle: '✨ Panduan Lokal AI (Gemini)',
+                aiGuideTitle: '✨ Panduan Lokal AI',
                 aiBriefBtn: 'Buat Ringkasan',
                 aiPlaceholder: 'Centang kotak topik pilihan Anda lalu klik [Buat Ringkasan] untuk wawasan lokal.',
                 aiTopics: {
@@ -1546,204 +1546,204 @@
 
         /* =========================================================================
            2. 80개국 · 200개 도시 글로벌 데이터베이스 + 동계·하계 올림픽 개최 정보
-           (다국어 전환 시 한국어/영문 명칭 및 지표가 자동 현지화되도록 구성)
+           (국가 단서 clue에 국가명이 직접 노출되지 않도록 정제)
         ========================================================================= */
         const RAW_WORLD_DB = [
             // 아시아 (23개국 · 60도시)
             ['KR', '대한민국', 'South Korea', 'ASIA', '$1.92T (#12)', 'Tier-1 (#5)', 'UN, G20, OECD, APEC', '한반도 남부의 첨단 IT·반도체·문화 강국으로 궁궐 유산과 국제 항만·동계스포츠 도시를 보유합니다.', [
-                ['서울', 'Seoul', 37.5665, 126.9780, 1, '경복궁과 한강, 남산서울타워가 어우러진 수도', 'Capital with Gyeongbokgung Palace & Han River'],
-                ['인천', 'Incheon', 37.4563, 126.7052, 0, '인천국제공항과 송도국제도시가 위치한 관문 항구', 'Global gateway airport & Songdo smart port city'],
-                ['부산', 'Busan', 35.1796, 129.0756, 0, '해운대와 광안대교, 국제영화제로 유명한 해양 도시', 'Largest port city famous for Haeundae & BIFF'],
+                ['서울', 'Seoul', 37.5665, 126.9780, 1, '경복궁과 한강, 남산서울타워가 어우러진 동아시아의 수도', 'Capital blending Gyeongbokgung Palace & Han River'],
+                ['인천', 'Incheon', 37.4563, 126.7052, 0, '동북아 허브 국제공항과 송도국제도시가 위치한 관문 항구', 'Global hub airport & Songdo smart port city'],
+                ['부산', 'Busan', 35.1796, 129.0756, 0, '해운대와 광안대교, 아시아 최대 국제영화제로 유명한 해양 도시', 'Port metropolis famous for Haeundae & BIFF'],
                 ['제주', 'Jeju', 33.4996, 126.5312, 0, '한라산과 성산일출봉 유네스코 세계자연유산 화산섬', 'UNESCO volcanic island with Mt. Hallasan'],
                 ['경주', 'Gyeongju', 35.8562, 129.2247, 0, '천년 신라의 수도로 불국사와 석굴암이 보존된 역사 도시', 'Ancient Silla capital with Bulguksa Temple'],
                 ['평창', 'PyeongChang', 37.3705, 128.3902, 0, '2018 동계올림픽이 개최된 태백산맥 고원 설원 도시', 'Host city of the 2018 Winter Olympics']
             ]],
             ['JP', '일본', 'Japan', 'ASIA', '$4.35T (#4)', 'Tier-1 (#7)', 'UN, G7, G20, OECD, APEC', '전통 사찰과 장인 문화, 고속철도와 첨단 제조업이 공존하는 동아시아 섬나라입니다.', [
-                ['도쿄', 'Tokyo', 35.6762, 139.6503, 1, '아사쿠사 센소지와 시부야가 공존하는 일본의 수도', 'Capital blending Senso-ji Temple & Shibuya'],
-                ['오사카', 'Osaka', 34.6937, 135.5023, 0, '오사카성과 도톤보리 미식 문화로 유명한 간사이 중심지', 'Kansai commercial hub famous for Dotonbori'],
+                ['도쿄', 'Tokyo', 35.6762, 139.6503, 1, '아사쿠사 센소지와 시부야 스크램블 교차로가 공존하는 수도', 'Metropolis blending Senso-ji Temple & Shibuya'],
+                ['오사카', 'Osaka', 34.6937, 135.5023, 0, '천수각 성과 도톤보리 길거리 미식 문화로 유명한 간사이 중심지', 'Kansai commercial hub famous for Dotonbori'],
                 ['교토', 'Kyoto', 35.0116, 135.7681, 0, '금각사와 후시미 이나리 신사가 보존된 천년 고도', 'Millennium imperial capital with Kinkaku-ji'],
-                ['삿포로', 'Sapporo', 43.0618, 141.3545, 0, '오도리 공원 눈축제와 1972 동계올림픽의 홋카이도 도시', 'Hokkaido capital & 1972 Winter Olympics host']
+                ['삿포로', 'Sapporo', 43.0618, 141.3545, 0, '오도리 공원 눈축제와 1972 동계올림픽이 열린 북방 도시', 'Northern snow festival & 1972 Winter Olympics host']
             ]],
             ['TW', '대만', 'Taiwan', 'ASIA', '$825B (#21)', 'Tier-2 (#22)', 'APEC, WTO, ADB', '글로벌 반도체 파운드리 허브이자 국립고궁박물원 유산과 야시장 문화를 간직한 섬입니다.', [
-                ['타이베이', 'Taipei', 25.0330, 121.5654, 1, '타이베이 101 빌딩과 국립고궁박물원이 있는 수도', 'Capital famous for Taipei 101 & National Palace Museum'],
-                ['가오슝', 'Kaohsiung', 22.6273, 120.3014, 0, '보얼예술특구와 용호탑이 있는 대만 남부 최대 항구 도시', 'Major southern port with Pier-2 Art Center'],
-                ['타이중', 'Taichung', 24.1477, 120.6736, 0, '일월담 관문이자 예술 건축과 미식이 발달한 중부 핵심 도시', 'Central cultural hub & gateway to Sun Moon Lake']
+                ['타이베이', 'Taipei', 25.0330, 121.5654, 1, '대나무 모양의 101 초고층 빌딩과 국립고궁박물원이 있는 수도', 'Capital famous for 101 skyscraper & Palace Museum'],
+                ['가오슝', 'Kaohsiung', 22.6273, 120.3014, 0, '보얼예술특구와 용호탑이 있는 남부 최대 항구 도시', 'Major southern port with Pier-2 Art Center'],
+                ['타이중', 'Taichung', 24.1477, 120.6736, 0, '일월담 관문이자 현대 건축 미술관과 버블티 발상지로 유명한 도시', 'Cultural hub & gateway to Sun Moon Lake']
             ]],
             ['CN', '중국', 'China', 'ASIA', '$19.8T (#2)', 'Tier-1 (#3)', 'UNSC, G20, BRICS, APEC', '만리장성과 자금성, 병마용의 고대 문명과 초현대적 메가시티가 공존하는 대국입니다.', [
-                ['베이징', 'Beijing', 39.9042, 116.4074, 1, '자금성과 천안문 광장, 만리장성이 있는 중국의 수도', 'Capital home to the Forbidden City & Great Wall'],
-                ['상하이', 'Shanghai', 31.2304, 121.4737, 0, '와이탄과 푸둥 동방명주가 마주 보는 국제 금융 도시', 'Global financial hub featuring The Bund & Pudong'],
-                ['청두', 'Chengdu', 30.5728, 104.0668, 0, '자이언트 판다 기지와 쓰촨 미식으로 유명한 서남부 중심지', 'Home of Giant Panda Base & Sichuan cuisine'],
-                ['시안', 'Xi’an', 34.3416, 108.9398, 0, '실크로드 출발점이자 진시황 병마용갱이 위치한 옛 장안', 'Eastern terminus of Silk Road & Terracotta Army']
+                ['베이징', 'Beijing', 39.9042, 116.4074, 1, '자금성과 천안문 광장, 만리장성이 인근에 자리한 수도', 'Capital home to the Forbidden City & Great Wall'],
+                ['상하이', 'Shanghai', 31.2304, 121.4737, 0, '와이탄 근대 건축물과 푸둥 동방명주가 마주 보는 국제 금융 도시', 'Global financial hub featuring The Bund & Pudong'],
+                ['청두', 'Chengdu', 30.5728, 104.0668, 0, '자이언트 판다 번식 연구 기지와 매운 쓰촨 미식으로 유명한 도시', 'Home of Giant Panda Base & Sichuan cuisine'],
+                ['시안', 'Xi’an', 34.3416, 108.9398, 0, '고대 실크로드의 출발점이자 진시황 병마용갱이 위치한 옛 장안', 'Eastern terminus of Silk Road & Terracotta Army']
             ]],
             ['VN', '베트남', 'Vietnam', 'ASIA', '$490B (#33)', 'Tier-2 (#23)', 'UN, ASEAN, APEC, WTO', '천년 고도 하노이와 하롱베이 비경, 역동적인 제조·IT 성장을 이끄는 동남아 국가입니다.', [
-                ['하노이', 'Hanoi', 21.0285, 105.8542, 1, '호안끼엠 호수와 문묘, 구시가지가 있는 베트남의 수도', 'Capital with Hoan Kiem Lake & Old Quarter'],
-                ['호찌민', 'Ho Chi Minh City', 10.8231, 106.6297, 0, '벤탄 시장과 노트르담 성당이 자리한 남부 최대 경제 중심지', 'Southern economic powerhouse & historic Saigon'],
-                ['다낭', 'Da Nang', 16.0544, 108.2022, 0, '미케 비치와 바나힐 골든 브리지로 유명한 중부 항구 휴양 도시', 'Central coastal resort with Golden Bridge']
+                ['하노이', 'Hanoi', 21.0285, 105.8542, 1, '호안끼엠 호수와 문묘, 36거리 구시가지가 있는 천년 수도', 'Capital with Hoan Kiem Lake & Old Quarter'],
+                ['호찌민', 'Ho Chi Minh City', 10.8231, 106.6297, 0, '벤탄 시장과 노트르담 대성당이 자리한 남부 최대 경제 중심지', 'Southern economic powerhouse & historic Saigon'],
+                ['다낭', 'Da Nang', 16.0544, 108.2022, 0, '미케 비치와 거대한 두 손이 받치는 골든 브리지로 유명한 항구 도시', 'Central coastal resort with Golden Bridge']
             ]],
             ['TH', '태국', 'Thailand', 'ASIA', '$565B (#29)', 'Tier-2 (#25)', 'UN, ASEAN, APEC, WTO', '화려한 황금 불교 사원과 왕궁, 세계인이 사랑하는 미식과 관광 산업을 갖춘 나라입니다.', [
-                ['방콕', 'Bangkok', 13.7563, 100.5018, 1, '왕궁과 왓 아룬 새벽 사원이 빛나는 태국의 수도', 'Capital with Grand Palace & Wat Arun'],
-                ['치앙마이', 'Chiang Mai', 18.7883, 98.9853, 0, '도이수텝 사원과 란나 왕국 성벽이 남아 있는 북부 문화 도시', 'Northern Lanna cultural capital with Doi Suthep'],
-                ['푸껫', 'Phuket', 7.8804, 98.3923, 0, '안다만해의 에메랄드 바다와 기암괴석으로 유명한 최대 섬 휴양지', 'Andaman Sea island paradise']
+                ['방콕', 'Bangkok', 13.7563, 100.5018, 1, '차오프라야강변 왕궁과 왓 아룬 새벽 사원이 빛나는 수도', 'Capital with Grand Palace & Wat Arun'],
+                ['치앙마이', 'Chiang Mai', 18.7883, 98.9853, 0, '도이수텝 사원과 란나 왕국 고대 성벽이 남아 있는 북부 문화 도시', 'Northern Lanna cultural capital with Doi Suthep'],
+                ['푸껫', 'Phuket', 7.8804, 98.3923, 0, '안다만해의 에메랄드 바다와 석회암 기암괴석으로 유명한 최대 섬 휴양지', 'Andaman Sea island paradise']
             ]],
             ['ID', '인도네시아', 'Indonesia', 'ASIA', '$1.54T (#16)', 'Tier-1 (#13)', 'UN, G20, ASEAN, APEC', '1만 7천여 개 섬으로 이루어진 세계 최대 군도 국가이자 동남아 최대 경제국입니다.', [
-                ['자카르타', 'Jakarta', -6.2088, 106.8456, 1, '독립기념탑 모나스와 코타 투아 구시가지가 있는 수도', 'Capital city on Java with Monas monument'],
+                ['자카르타', 'Jakarta', -6.2088, 106.8456, 1, '독립기념탑 모나스와 코타 투아 구시가지가 있는 자바섬의 수도', 'Capital city on Java with Monas monument'],
                 ['발리', 'Bali', -8.4095, 115.1889, 0, '울루와뚜 절벽 사원과 계단식 논으로 유명한 신들의 섬', 'Island of the Gods famous for Uluwatu & rice terraces'],
-                ['수라바야', 'Surabaya', -7.2575, 112.7521, 0, '브로모 화산 탐험의 관문이자 영웅의 도시로 불리는 동자바 항구', 'City of Heroes & gateway to Mount Bromo']
+                ['수라바야', 'Surabaya', -7.2575, 112.7521, 0, '브로모 활화산 탐험의 관문이자 영웅의 도시로 불리는 동자바 항구', 'City of Heroes & gateway to Mount Bromo']
             ]],
             ['IN', '인도', 'India', 'ASIA', '$4.45T (#3)', 'Tier-1 (#4)', 'UN, G20, BRICS, QUAD', '인더스 문명의 발상지이자 타지마할, 첨단 우주·IT 산업을 보유한 세계 최대 인구 대국입니다.', [
-                ['뉴델리', 'New Delhi', 28.6139, 77.2090, 1, '인디아 게이트와 붉은 요새, 꾸뜹 미나르가 있는 인도의 수도', 'Capital featuring India Gate & Red Fort'],
-                ['뭄바이', 'Mumbai', 19.0760, 72.8777, 0, '게이트웨이 오브 인디아와 발리우드 영화 산업의 중심지', 'Financial capital & home of Bollywood'],
-                ['벵갈루루', 'Bengaluru', 12.9716, 77.5946, 0, '인도의 실리콘밸리라 불리는 첨단 IT·우주 산업 허브', 'Silicon Valley of India & aerospace tech hub']
+                ['뉴델리', 'New Delhi', 28.6139, 77.2090, 1, '인디아 게이트와 붉은 요새, 꾸뜹 미나르가 있는 남아시아 대국의 수도', 'Capital featuring India Gate & Red Fort'],
+                ['뭄바이', 'Mumbai', 19.0760, 72.8777, 0, '아라비아해 관문 아치와 발리우드 영화 산업의 중심지', 'Financial capital & home of Bollywood'],
+                ['벵갈루루', 'Bengaluru', 12.9716, 77.5946, 0, '남아시아의 실리콘밸리라 불리는 첨단 IT·우주 산업 허브', 'Silicon Valley of South Asia & aerospace hub']
             ]],
             ['TR', '튀르키예', 'Turkey', 'ASIA', '$1.38T (#17)', 'Tier-1 (#9)', 'UN, G20, NATO, OECD', '아시아와 유럽을 잇는 보스포루스 해협의 나라로 동로마·오스만 제국 유산을 품고 있습니다.', [
-                ['이스탄불', 'Istanbul', 41.0082, 28.9784, 0, '아야 소피아와 블루 모스크가 마주 보는 유럽·아시아 교차 도시', 'Transcontinental metropolis with Hagia Sophia'],
-                ['앙카라', 'Ankara', 39.9334, 32.8597, 1, '아타튀르크 영묘와 아나톨리아 문명 박물관이 있는 수도', 'Capital city in central Anatolia'],
-                ['카파도키아', 'Cappadocia', 38.6431, 34.8289, 0, '요정의 굴뚝 응회암 지형과 열기구 비행으로 유명한 고원', 'Famous for fairy chimneys & hot air balloons']
+                ['이스탄불', 'Istanbul', 41.0082, 28.9784, 0, '아야 소피아와 블루 모스크가 보스포루스 해협을 사이에 둔 도시', 'Transcontinental metropolis with Hagia Sophia'],
+                ['앙카라', 'Ankara', 39.9334, 32.8597, 1, '아타튀르크 영묘와 아나톨리아 문명 박물관이 있는 내륙 수도', 'Capital city in central Anatolia'],
+                ['카파도키아', 'Cappadocia', 38.6431, 34.8289, 0, '요정의 굴뚝 응회암 지형과 새벽 열기구 비행으로 유명한 고원', 'Famous for fairy chimneys & hot air balloons']
             ]],
             ['SG', '싱가포르', 'Singapore', 'ASIA', '$545B (#30)', 'Tier-2 (#29)', 'UN, ASEAN, APEC, WTO', '말레이반도 남단의 금융·해운 허브이자 정원 속의 도시로 불리는 도시국가입니다.', [
-                ['싱가포르', 'Singapore', 1.3521, 103.8198, 1, '머라이언 공원과 가든스 바이 더 베이가 있는 도시국가 수도', 'Garden City-State & global maritime hub'],
-                ['마리나베이', 'Marina Bay', 1.2834, 103.8607, 0, '스카이파크 인피니티 풀과 미래형 워터프론트 스카이라인 구역', 'Iconic waterfront skyline & SkyPark district']
+                ['싱가포르', 'Singapore', 1.3521, 103.8198, 1, '사자 머리에 물고기 몸통의 머라이언 공원이 있는 정원 도시국가', 'Garden City-State & global maritime hub'],
+                ['마리나베이', 'Marina Bay', 1.2834, 103.8607, 0, '세 개 타워 위의 스카이파크와 슈퍼트리 정원이 빛나는 워터프론트', 'Iconic waterfront skyline & SkyPark district']
             ]],
             ['MY', '말레이시아', 'Malaysia', 'ASIA', '$465B (#35)', 'Tier-2 (#42)', 'UN, ASEAN, APEC, OIC', '말레이·중국·인도 문화가 조화를 이루는 동남아의 다문화 자원·반도체 거점입니다.', [
-                ['쿠알라룸푸르', 'Kuala Lumpur', 3.1390, 101.6869, 1, '페트로나스 트윈 타워와 바투 동굴이 상징인 말레이시아의 수도', 'Capital famous for Petronas Twin Towers'],
+                ['쿠알라룸푸르', 'Kuala Lumpur', 3.1390, 101.6869, 1, '88층 페트로나스 트윈 타워와 바투 동굴이 상징인 수도', 'Capital famous for Petronas Twin Towers'],
                 ['페낭', 'Penang', 5.4141, 100.3288, 0, '조지타운 유네스코 유산 건축과 벽화 거리로 유명한 미식의 섬', 'UNESCO George Town heritage & culinary island']
             ]],
             ['PH', '필리핀', 'Philippines', 'ASIA', '$495B (#32)', 'Tier-2 (#34)', 'UN, ASEAN, APEC, WTO', '7,600여 개의 섬으로 이루어진 해양 국가로 인트라무로스 유산과 휴양지를 품고 있습니다.', [
-                ['마닐라', 'Manila', 14.5995, 120.9842, 1, '성벽 도시 인트라무로스와 리잘 공원이 자리한 필리핀의 수도', 'Capital with historic walled city Intramuros'],
-                ['세부', 'Cebu', 10.3157, 123.8854, 0, '마젤란의 십자가와 산토니뇨 성당이 있는 해양 휴양 도시', 'Queen City of the South & coral island hub']
+                ['마닐라', 'Manila', 14.5995, 120.9842, 1, '스페인 시대 성벽 도시 인트라무로스와 리잘 공원이 자리한 수도', 'Capital with historic walled city Intramuros'],
+                ['세부', 'Cebu', 10.3157, 123.8854, 0, '마젤란의 십자가와 산토니뇨 성당이 있는 산호섬 해양 휴양 도시', 'Queen City of the South & coral island hub']
             ]],
             ['AE', '아랍에미리트', 'UAE', 'ASIA', '$560B (#28)', 'Tier-2 (#51)', 'UN, OPEC, GCC, BRICS', '페르시아만 연안의 첨단 미래 도시국가 연합으로 세계 최고층 빌딩을 보유하고 있습니다.', [
-                ['두바이', 'Dubai', 25.2048, 55.2708, 0, '세계 최고층 마천루 부르즈 할리파와 팜 주메이라가 있는 허브', 'Home to Burj Khalifa & Palm Jumeirah'],
-                ['아부다비', 'Abu Dhabi', 24.4539, 54.3773, 1, '셰이크 자이드 그랜드 모스크와 루브르 아부다비가 있는 연방 수도', 'Federal capital with Sheikh Zayed Grand Mosque']
+                ['두바이', 'Dubai', 25.2048, 55.2708, 0, '높이 828m 세계 최고층 마천루 부르즈 할리파와 인공섬이 있는 허브', 'Home to Burj Khalifa & Palm Jumeirah'],
+                ['아부다비', 'Abu Dhabi', 24.4539, 54.3773, 1, '순백의 셰이크 자이드 그랜드 모스크와 루브르 분관이 있는 연방 수도', 'Federal capital with Sheikh Zayed Grand Mosque']
             ]],
             ['SA', '사우디아라비아', 'Saudi Arabia', 'ASIA', '$1.18T (#19)', 'Tier-2 (#24)', 'UN, G20, OPEC, GCC, BRICS', '아라비아반도의 중심국으로 비전 2030 미래 도시와 고대 나바테아 유적을 품고 있습니다.', [
-                ['리야드', 'Riyadh', 24.7136, 46.6753, 1, '킹덤 센터 스카이브리지와 마스막 요새가 있는 내륙 수도', 'Capital featuring Kingdom Centre Skybridge'],
-                ['제다', 'Jeddah', 21.4858, 39.1925, 0, '홍해 연안 산호석 구시가지 알발라드가 보존된 항구 도시', 'Red Sea port & UNESCO Al-Balad historic district']
+                ['리야드', 'Riyadh', 24.7136, 46.6753, 1, '킹덤 센터 스카이브리지와 마스막 요새가 있는 아라비아 내륙 수도', 'Capital featuring Kingdom Centre Skybridge'],
+                ['제다', 'Jeddah', 21.4858, 39.1925, 0, '홍해 연안 산호석 구시가지 알발라드가 보존된 유네스코 항구 도시', 'Red Sea port & UNESCO Al-Balad historic district']
             ]],
             ['MN', '몽골', 'Mongolia', 'ASIA', '$24B (#112)', 'Tier-3 (#106)', 'UN, WTO, ASEM', '광활한 초원과 게르 유목 전통, 칭기즈 칸의 역사가 살아 있는 중앙아시아 국가입니다.', [
-                ['울란바토르', 'Ulaanbaatar', 47.8864, 106.9057, 1, '수흐바타르 광장과 테를지 국립공원의 관문이 되는 수도', 'Capital & gateway to Gorkhi-Terelj National Park'],
-                ['카라코룸', 'Kharkhorin', 47.1975, 102.8136, 0, '13세기 몽골 제국의 옛 수도이자 에르데네 조 사원이 있는 도시', '13th-century Mongol Empire capital & Erdene Zuu']
+                ['울란바토르', 'Ulaanbaatar', 47.8864, 106.9057, 1, '수흐바타르 광장과 테를지 국립공원의 관문이 되는 유목 문화 수도', 'Capital & gateway to Gorkhi-Terelj National Park'],
+                ['카라코룸', 'Kharkhorin', 47.1975, 102.8136, 0, '13세기 칭기즈 칸 제국의 옛 수도이자 에르데네 조 사원이 있는 도시', '13th-century Mongol Empire capital & Erdene Zuu']
             ]],
             ['UZ', '우즈베키스탄', 'Uzbekistan', 'ASIA', '$115B (#63)', 'Tier-2 (#65)', 'UN, SCO, CIS', '실크로드 교역로의 중심지였던 중앙아시아 국가로 푸른 타일 모스크 건축이 장관입니다.', [
-                ['타슈켄트', 'Tashkent', 41.2995, 69.2401, 1, '초르수 바자르와 예술적인 지하철역으로 유명한 수도', 'Capital famous for Chorsu Bazaar & ornate metro'],
+                ['타슈켄트', 'Tashkent', 41.2995, 69.2401, 1, '초르수 바자르와 궁전처럼 화려한 지하철역으로 유명한 중앙아시아 수도', 'Capital famous for Chorsu Bazaar & ornate metro'],
                 ['사마르칸트', 'Samarkand', 39.6270, 66.9750, 0, '푸른 돔의 레기스탄 광장과 실크로드 유적이 남은 오아시스 도시', 'Silk Road jewel with turquoise Registan Square']
             ]],
             ['KZ', '카자흐스탄', 'Kazakhstan', 'ASIA', '$295B (#48)', 'Tier-2 (#58)', 'UN, SCO, CIS, OSCE', '세계 최대 내륙국으로 광활한 스텝 초원과 미래지향적 건축물 바이테레크 타워를 보유합니다.', [
-                ['아스타나', 'Astana', 51.1694, 71.4491, 1, '황금 구체 전망대 바이테레크 타워가 상징인 계획 수도', 'Futuristic capital symbolized by Baiterek Tower'],
-                ['알마티', 'Almaty', 43.2220, 76.8512, 0, '천산산맥 침불락 설산과 젠코프 대성당이 있는 문화 중심 도시', 'Cultural hub beneath Tian Shan snow peaks']
+                ['아스타나', 'Astana', 51.1694, 71.4491, 1, '생명의 나무 형상의 황금 구체 바이테레크 타워가 상징인 계획 수도', 'Futuristic capital symbolized by Baiterek Tower'],
+                ['알마티', 'Almaty', 43.2220, 76.8512, 0, '천산산맥 침불락 설산과 목조 젠코프 대성당이 있는 옛 수도', 'Cultural hub beneath Tian Shan snow peaks']
             ]],
             ['KH', '캄보디아', 'Cambodia', 'ASIA', '$48B (#94)', 'Tier-3 (#111)', 'UN, ASEAN, WTO', '크메르 제국의 찬란한 석조 유산 앙코르 와트를 품은 메콩강 유역의 국가입니다.', [
-                ['프놈펜', 'Phnom Penh', 11.5564, 104.9282, 1, '메콩강과 톤레삽강 합류 지점에 왕궁이 자리한 수도', 'Capital at the confluence of Mekong & Tonle Sap'],
-                ['시엠립', 'Siem Reap', 13.3633, 103.8564, 0, '세계 최대 석조 사원 단지 앙코르 와트의 관문 도시', 'Gateway city to the Angkor Wat temple complex']
+                ['프놈펜', 'Phnom Penh', 11.5564, 104.9282, 1, '메콩강과 톤레삽강 합류 지점에 황금 지붕 왕궁이 자리한 수도', 'Capital at the confluence of Mekong & Tonle Sap'],
+                ['시엠립', 'Siem Reap', 13.3633, 103.8564, 0, '크메르 제국의 세계 최대 석조 사원 단지 앙코르 와트의 관문 도시', 'Gateway city to the Angkor Wat temple complex']
             ]],
             ['LA', '라오스', 'Laos', 'ASIA', '$16.5B (#124)', 'Tier-3 (#112)', 'UN, ASEAN, WTO', '동남아 유일의 내륙국으로 고요한 불교 사원과 새벽 탁발, 꽝시 폭포 자연을 간직합니다.', [
                 ['비엔티안', 'Vientiane', 17.9757, 102.6331, 1, '황금 불탑 탓 루앙과 빠뚜사이 기념문이 있는 메콩강변 수도', 'Mekong capital home to golden Pha That Luang'],
-                ['루앙프라방', 'Luang Prabang', 19.8833, 102.1387, 0, '새벽 탁발 행렬과 꽝시 폭포로 도시 전체가 세계유산인 고도', 'UNESCO royal town famous for alms giving & Kuang Si Falls']
+                ['루앙프라방', 'Luang Prabang', 19.8833, 102.1387, 0, '승려들의 새벽 탁발 행렬과 에메랄드빛 꽝시 폭포로 유명한 세계유산 도시', 'UNESCO royal town famous for alms giving & Kuang Si Falls']
             ]],
             ['NP', '네팔', 'Nepal', 'ASIA', '$46B (#96)', 'Tier-3 (#128)', 'UN, SAARC, WTO', '세계 최고봉 에베레스트를 포함한 히말라야 산맥과 룸비니를 품은 산악 국가입니다.', [
-                ['카트만두', 'Kathmandu', 27.7172, 85.3240, 1, '스와얌부나트 사원과 더르바르 광장이 있는 히말라야 관문 수도', 'Himalayan gateway capital with Durbar Square'],
-                ['포카라', 'Pokhara', 28.2096, 83.9856, 0, '페와 호수 위로 안나푸르나 설산이 비치는 대표 휴양 도시', 'Lakeside resort reflecting the Annapurna range']
+                ['카트만두', 'Kathmandu', 27.7172, 85.3240, 1, '지혜의 눈 스와얌부나트 사원과 더르바르 광장이 있는 히말라야 관문 수도', 'Himalayan gateway capital with Durbar Square'],
+                ['포카라', 'Pokhara', 28.2096, 83.9856, 0, '잔잔한 페와 호수 위로 안나푸르나 설산이 비치는 대표 트레킹 도시', 'Lakeside resort reflecting the Annapurna range']
             ]],
             ['LK', '스리랑카', 'Sri Lanka', 'ASIA', '$89B (#72)', 'Tier-3 (#75)', 'UN, SAARC, Commonwealth', '인도양의 진주라 불리며 실론 홍차와 시기리야 바위 요새, 고대 불교 유산을 품고 있습니다.', [
-                ['콜롬보', 'Colombo', 6.9271, 79.8612, 1, '갈레 페이스 그린 해변과 연꽃 타워가 있는 인도양 항구 수도', 'Indian Ocean port capital with Lotus Tower'],
-                ['캔디', 'Kandy', 7.2906, 80.6337, 0, '부처의 치아 사리를 모신 불치사와 호수가 있는 고원 왕도', 'Highland royal city housing Temple of the Tooth']
+                ['콜롬보', 'Colombo', 6.9271, 79.8612, 1, '갈레 페이스 그린 해변과 연꽃 모양 타워가 있는 인도양 항구 수도', 'Indian Ocean port capital with Lotus Tower'],
+                ['캔디', 'Kandy', 7.2906, 80.6337, 0, '부처의 치아 사리를 모신 불치사와 산중 호수가 있는 고원 왕도', 'Highland royal city housing Temple of the Tooth']
             ]],
             ['QA', '카타르', 'Qatar', 'ASIA', '$235B (#53)', 'Tier-2 (#63)', 'UN, GCC, WTO', '페르시아만의 에너지·항공 허브이자 이슬람 예술 박물관이 빛나는 국가입니다.', [
-                ['도하', 'Doha', 25.2854, 51.5310, 1, '이슬람 예술 박물관과 코르니쉬 해변 산책로가 아름다운 수도', 'Capital featuring Museum of Islamic Art'],
+                ['도하', 'Doha', 25.2854, 51.5310, 1, '이슬람 예술 박물관과 코르니쉬 해변 산책로가 아름다운 걸프만 수도', 'Capital featuring Museum of Islamic Art'],
                 ['루사일', 'Lusail', 25.4195, 51.4904, 0, '초승달 모양의 카타라 타워와 2022 월드컵 결승 경기장의 미래 도시', 'Smart city & 2022 World Cup Final stadium host']
             ]],
             ['JO', '요르단', 'Jordan', 'ASIA', '$54B (#88)', 'Tier-3 (#81)', 'UN, Arab League, WTO', '붉은 사암 절벽 도시 페트라와 사해, 붉은 사막 와디 럼을 간직한 중동의 역사국입니다.', [
-                ['암만', 'Amman', 31.9454, 35.9284, 1, '고대 로마 원형극장과 시타델 언덕이 도심에 공존하는 수도', 'Capital blending Roman Theater & Citadel hill'],
-                ['페트라', 'Petra', 30.3285, 35.4444, 0, '붉은 바위 절벽을 깎아 만든 나바테아 왕국의 신전 유적 도시', 'Rose-red rock-cut Nabataean city Al-Khazneh']
+                ['암만', 'Amman', 31.9454, 35.9284, 1, '고대 로마 원형극장과 시타델 언덕이 도심에 공존하는 중동 수도', 'Capital blending Roman Theater & Citadel hill'],
+                ['페트라', 'Petra', 30.3285, 35.4444, 0, '붉은 바위 절벽을 깎아 만든 고대 나바테아 왕국의 신전 유적 도시', 'Rose-red rock-cut Nabataean city Al-Khazneh']
             ]],
 
             // 유럽 (24개국 · 56도시)
             ['IT', '이탈리아', 'Italy', 'EUROPE', '$2.42T (#8)', 'Tier-1 (#10)', 'UN, G7, G20, EU, NATO, OECD', '고대 로마 제국과 르네상스의 발상지이며 2026 밀라노-코르티나 동계올림픽 개최국입니다.', [
                 ['로마', 'Rome', 41.9028, 12.4964, 1, '콜로세움과 트레비 분수, 판테온이 살아 숨 쉬는 영원의 수도', 'Eternal City home to Colosseum & Pantheon'],
-                ['밀라노', 'Milan', 45.4642, 9.1900, 0, '두오모 성당과 패션 산업, 2026 동계올림픽 개회식이 열리는 도시', 'Fashion capital & 2026 Winter Olympics co-host'],
+                ['밀라노', 'Milan', 45.4642, 9.1900, 0, '고딕 두오모 성당과 패션 산업, 2026 동계올림픽 개회식이 열리는 도시', 'Fashion capital & 2026 Winter Olympics co-host'],
                 ['베네치아', 'Venice', 45.4408, 12.3155, 0, '산마르코 광장과 곤돌라 운하가 어우러진 118개 섬의 물의 도시', 'Floating city of canals & St. Mark’s Square'],
-                ['피렌체', 'Florence', 43.7696, 11.2558, 0, '두오모와 우피치 미술관 등 르네상스 예술이 꽃핀 토스카나 중심지', 'Cradle of the Renaissance & Uffizi Gallery']
+                ['피렌체', 'Florence', 43.7696, 11.2558, 0, '우피치 미술관과 브루넬레스키 돔 등 르네상스 예술이 꽃핀 도시', 'Cradle of the Renaissance & Uffizi Gallery']
             ]],
             ['FR', '프랑스', 'France', 'EUROPE', '$3.22T (#7)', 'Tier-1 (#11)', 'UNSC, G7, G20, EU, NATO', '예술과 미식, 계몽주의의 본고장이자 2024 파리 올림픽을 개최한 유럽 문화 강국입니다.', [
-                ['파리', 'Paris', 48.8566, 2.3522, 1, '에펠탑과 루브르 박물관, 개선문이 센강변을 수놓는 수도', 'City of Light with Eiffel Tower & Louvre'],
-                ['리옹', 'Lyon', 45.7640, 4.8357, 0, '론강과 손강이 만나며 프랑스 미식의 수도로 불리는 역사 도시', 'Gastronomic capital at Rhone & Saone rivers'],
-                ['니스', 'Nice', 43.7102, 7.2620, 0, '코트다쥐르 지중해 해변과 영국인의 산책로로 유명한 휴양지', 'French Riviera jewel on the Mediterranean']
+                ['파리', 'Paris', 48.8566, 2.3522, 1, '에펠탑과 루브르 박물관, 개선문이 센강변을 수놓는 예술의 수도', 'City of Light with Eiffel Tower & Louvre'],
+                ['리옹', 'Lyon', 45.7640, 4.8357, 0, '론강과 손강이 만나며 미식의 수도로 불리는 역사 도시', 'Gastronomic capital at Rhone & Saone rivers'],
+                ['니스', 'Nice', 43.7102, 7.2620, 0, '코트다쥐르 지중해 해변과 영국인의 산책로로 유명한 휴양지', 'Riviera jewel on the Mediterranean coast']
             ]],
             ['GB', '영국', 'United Kingdom', 'EUROPE', '$3.65T (#6)', 'Tier-1 (#6)', 'UNSC, G7, G20, NATO, OECD', '산업혁명과 의회민주주의의 발상지이자 글로벌 금융·문화 허브를 보유한 섬나라입니다.', [
                 ['런던', 'London', 51.5074, -0.1278, 1, '빅벤과 타워 브리지, 대영박물관이 있는 템스강변의 수도', 'Thames capital with Big Ben & British Museum'],
-                ['에든버러', 'Edinburgh', 55.9533, -3.1883, 0, '절벽 위 에든버러 성과 로열 마일로 유명한 스코틀랜드 수도', 'Scottish capital crowned by Edinburgh Castle'],
+                ['에든버러', 'Edinburgh', 55.9533, -3.1883, 0, '화산암 절벽 위 성채와 로열 마일로 유명한 북부 왕국의 옛 수도', 'Historic northern capital crowned by castle'],
                 ['맨체스터', 'Manchester', 53.4808, -2.2426, 0, '근대 산업혁명의 중심지이자 세계적인 축구·음악 문화 도시', 'Birthplace of Industrial Revolution & football']
             ]],
             ['ES', '스페인', 'Spain', 'EUROPE', '$1.78T (#15)', 'Tier-1 (#20)', 'UN, EU, NATO, OECD', '가우디 건축과 알람브라 궁전, 플라멩코와 타파스 미식 문화를 자랑하는 태양의 나라입니다.', [
-                ['마드리드', 'Madrid', 40.4168, -3.7038, 1, '프라도 미술관과 솔 광장, 왕궁이 자리한 스페인의 수도', 'Capital home to Prado Museum & Royal Palace'],
-                ['바르셀로나', 'Barcelona', 41.3851, 2.1734, 0, '가우디의 사그라다 파밀리아 성당과 구엘 공원이 빛나는 항구 도시', 'Catalan port famed for Gaudi’s Sagrada Familia'],
-                ['세비야', 'Seville', 37.3891, -5.9845, 0, '스페인 광장과 플라멩코 예술의 본고장인 안달루시아 중심지', 'Andalusian heartland of Flamenco & Plaza de Espana']
+                ['마드리드', 'Madrid', 40.4168, -3.7038, 1, '프라도 미술관과 솔 광장, 왕궁이 자리한 이베리아반도 중앙 수도', 'Capital home to Prado Museum & Royal Palace'],
+                ['바르셀로나', 'Barcelona', 41.3851, 2.1734, 0, '가우디의 사그라다 파밀리아 성당과 구엘 공원이 빛나는 지중해 항구', 'Mediterranean port famed for Gaudi’s Sagrada Familia'],
+                ['세비야', 'Seville', 37.3891, -5.9845, 0, '반달 모양의 광장과 플라멩코 예술의 본고장인 안달루시아 중심지', 'Andalusian heartland of Flamenco & Plaza de Espana']
             ]],
             ['DE', '독일', 'Germany', 'EUROPE', '$4.75T (#3)', 'Tier-1 (#19)', 'UN, G7, G20, EU, NATO, OECD', '유럽 최대 경제·제조 강국이자 통일의 상징 브란덴부르크 문이 자리한 나라입니다.', [
-                ['베를린', 'Berlin', 52.5200, 13.4050, 1, '브란덴부르크 문과 베를린 장벽 기념공원이 있는 독일의 수도', 'Reunified capital with Brandenburg Gate'],
-                ['뮌헨', 'Munich', 48.1351, 11.5820, 0, '마리엔 광장과 옥토버페스트로 유명한 바이에른 중심 도시', 'Bavarian capital famous for Marienplatz & Oktoberfest'],
+                ['베를린', 'Berlin', 52.5200, 13.4050, 1, '브란덴부르크 문과 냉전 시대 분단 장벽 기념공원이 있는 수도', 'Reunified capital with Brandenburg Gate'],
+                ['뮌헨', 'Munich', 48.1351, 11.5820, 0, '마리엔 광장과 세계 최대 맥주 축제 옥토버페스트로 유명한 도시', 'Bavarian capital famous for Marienplatz & Oktoberfest'],
                 ['프랑크푸르트', 'Frankfurt', 50.1109, 8.6821, 0, '유럽중앙은행과 뢰머 광장이 공존하는 최대 금융·항공 허브', 'European Central Bank & major aviation hub']
             ]],
             ['CH', '스위스', 'Switzerland', 'EUROPE', '$960B (#20)', 'Tier-2 (#44)', 'UN, OECD, EFTA, Schengen', '알프스 설산과 에메랄드 호수, 정밀 시계 산업과 산악 철도로 유명한 영세중립국입니다.', [
-                ['취리히', 'Zurich', 47.3769, 8.5417, 0, '취리히 호수와 반호프 거리로 유명한 스위스 최대 금융 도시', 'Largest financial hub on Lake Zurich'],
+                ['취리히', 'Zurich', 47.3769, 8.5417, 0, '알프스 호수와 반호프 거리로 유명한 중립국 최대 금융 도시', 'Largest financial hub on Alpine lake'],
                 ['제네바', 'Geneva', 46.2044, 6.1432, 0, 'UN 유럽본부와 국제적십자위원회, 레만호 대분수가 있는 외교 도시', 'Global diplomacy hub on Lake Geneva'],
-                ['인터라켄', 'Interlaken', 46.6863, 7.8632, 0, '융프라우요흐 설산과 두 호수 사이에 자리한 알프스 관문', 'Alpine resort gateway to Jungfraujoch']
+                ['인터라켄', 'Interlaken', 46.6863, 7.8632, 0, '융프라우요흐 설산과 두 호수 사이에 자리한 알프스 관문 휴양지', 'Alpine resort gateway to Jungfraujoch']
             ]],
             ['GR', '그리스', 'Greece', 'EUROPE', '$265B (#50)', 'Tier-2 (#32)', 'UN, EU, NATO, OECD', '서양 민주주의와 철학, 근대 올림픽의 발상지이자 에게해의 섬들을 품은 문명국입니다.', [
-                ['아테네', 'Athens', 37.9838, 23.7275, 1, '아크로폴리스 파르테논 신전과 근대 올림픽 경기장이 있는 수도', 'Birthplace of democracy & 1896 Modern Olympics'],
+                ['아테네', 'Athens', 37.9838, 23.7275, 1, '아크로폴리스 파르테논 신전과 1896 근대 올림픽 경기장이 있는 수도', 'Birthplace of democracy & 1896 Modern Olympics'],
                 ['산토리니', 'Santorini', 36.3932, 25.4615, 0, '하얀 벽과 파란 돔 지붕의 이아 마을 절벽 일몰로 유명한 화산섬', 'Aegean caldera island with whitewashed Oia'],
                 ['테살로니키', 'Thessaloniki', 40.6401, 22.9444, 0, '비잔틴 유적과 화이트 타워가 빛나는 북부 에게해 항구 도시', 'Northern Aegean port famed for White Tower']
             ]],
             ['NL', '네덜란드', 'Netherlands', 'EUROPE', '$1.21T (#18)', 'Tier-2 (#37)', 'UN, EU, NATO, OECD', '풍차와 튤립, 운하의 나라로 반 고흐와 렘브란트의 예술 유산을 간직하고 있습니다.', [
-                ['암스테르담', 'Amsterdam', 52.3676, 4.9041, 1, '반 고흐 미술관과 17세기 환상 운하가 어우러진 네덜란드 수도', 'Canal-ring capital home to Van Gogh Museum'],
-                ['로테르담', 'Rotterdam', 51.9244, 4.4777, 0, '큐브 하우스와 유럽 최대 물동량 항만을 보유한 현대 건축 도시', 'Europe’s largest seaport & modern Cube Houses']
+                ['암스테르담', 'Amsterdam', 52.3676, 4.9041, 1, '반 고흐 미술관과 17세기 환상 운하가 어우러진 풍차의 나라 수도', 'Canal-ring capital home to Van Gogh Museum'],
+                ['로테르담', 'Rotterdam', 51.9244, 4.4777, 0, '기울어진 큐브 하우스와 유럽 최대 물동량 항만을 보유한 항구 도시', 'Europe’s largest seaport & modern Cube Houses']
             ]],
             ['BE', '벨기에', 'Belgium', 'EUROPE', '$675B (#24)', 'Tier-2 (#70)', 'UN, EU, NATO, OECD', '유럽연합(EU)과 NATO 본부가 자리하며 초콜릿과 와플, 중세 운하 도시가 매력적인 나라입니다.', [
                 ['브뤼셀', 'Brussels', 50.8503, 4.3517, 1, '그랑플라스 광장과 오줌싸개 동상, EU 본부가 자리한 수도', 'De facto EU capital with Grand-Place'],
                 ['브뤼헤', 'Bruges', 51.2093, 3.2247, 0, '북방의 베네치아라 불리는 중세 석조 건물과 운하의 세계유산 도시', 'Venice of the North with medieval canals']
             ]],
             ['AT', '오스트리아', 'Austria', 'EUROPE', '$555B (#27)', 'Tier-2 (#68)', 'UN, EU, OECD, OSCE', '모차르트와 베토벤이 활동한 클래식 음악의 본고장이자 알프스 동계 스포츠 강국입니다.', [
-                ['빈', 'Vienna', 48.2082, 16.3738, 1, '쇤브룬 궁전과 빈 국립 오페라 극장이 빛나는 음악의 수도', 'Classical music capital with Schonbrunn Palace'],
-                ['잘츠부르크', 'Salzburg', 47.8095, 13.0550, 0, '모차르트의 생가와 호엔잘츠부르크 성채가 있는 알프스 도시', 'Mozart’s birthplace beneath Hohensalzburg Fortress']
+                ['빈', 'Vienna', 48.2082, 16.3738, 1, '쇤브룬 궁전과 국립 오페라 극장이 빛나는 클래식 음악의 수도', 'Classical music capital with Schonbrunn Palace'],
+                ['잘츠부르크', 'Salzburg', 47.8095, 13.0550, 0, '모차르트의 생가와 호엔잘츠부르크 성채가 있는 알프스 음악 도시', 'Mozart’s birthplace beneath Hohensalzburg Fortress']
             ]],
             ['CZ', '체코', 'Czechia', 'EUROPE', '$360B (#45)', 'Tier-2 (#48)', 'UN, EU, NATO, OECD', '보헤미아의 심장부로 붉은 지붕의 중세 건축물과 카를교가 원형 그대로 보존되어 있습니다.', [
-                ['프라하', 'Prague', 50.0755, 14.4378, 1, '프라하 성과 카를교, 천문시계가 있는 백탑의 수도', 'City of a Hundred Spires with Charles Bridge'],
+                ['프라하', 'Prague', 50.0755, 14.4378, 1, '카를교와 중세 천문시계가 있는 백탑의 보헤미아 수도', 'City of a Hundred Spires with Charles Bridge'],
                 ['브르노', 'Brno', 49.1951, 16.6068, 0, '슈필베르크 성과 유네스코 유산 투겐트하트 빌라가 있는 모라비아 중심지', 'Moravian capital home to Villa Tugendhat']
             ]],
             ['PL', '폴란드', 'Poland', 'EUROPE', '$910B (#22)', 'Tier-1 (#21)', 'UN, EU, NATO, OECD', '쇼팽과 코페르니쿠스의 고향으로 구시가지를 완벽히 복원한 중유럽 핵심 경제국입니다.', [
-                ['바르샤바', 'Warsaw', 52.2297, 21.0122, 1, '복원된 구시가지 광장과 쇼팽 박물관이 자리한 비스와강변 수도', 'Vistula capital with restored UNESCO Old Town'],
-                ['크라쿠프', 'Krakow', 50.0647, 19.9450, 0, '바벨 성채와 중앙 시장 광장이 보존된 폴란드 옛 왕국의 문화 수도', 'Former royal capital with Wawel Castle']
+                ['바르샤바', 'Warsaw', 52.2297, 21.0122, 1, '전쟁 후 완벽히 복원된 구시가지와 쇼팽 박물관이 자리한 비스와강변 수도', 'Vistula capital with restored UNESCO Old Town'],
+                ['크라쿠프', 'Krakow', 50.0647, 19.9450, 0, '바벨 성채와 중앙 시장 광장이 보존된 옛 왕국의 문화 수도', 'Former royal capital with Wawel Castle']
             ]],
             ['HU', '헝가리', 'Hungary', 'EUROPE', '$235B (#54)', 'Tier-2 (#54)', 'UN, EU, NATO, OECD', '다뉴브강의 진주라 불리는 황금빛 야경과 온천 문화를 간직한 중부 유럽 국가입니다.', [
-                ['부다페스트', 'Budapest', 47.4979, 19.0402, 1, '세체니 다리와 국회의사당 야경이 다뉴브강을 비추는 수도', 'Pearl of the Danube with Parliament & thermal baths'],
-                ['데브레첸', 'Debrecen', 47.5316, 21.6273, 0, '대개혁교회와 호르토바지 국립공원으로 유명한 헝가리 동부 중심 도시', 'Eastern cultural hub near Hortobagy National Park']
+                ['부다페스트', 'Budapest', 47.4979, 19.0402, 1, '세체니 다리와 국회의사당 야경, 온천으로 유명한 다뉴브강의 진주', 'Pearl of the Danube with Parliament & thermal baths'],
+                ['데브레첸', 'Debrecen', 47.5316, 21.6273, 0, '대개혁교회와 호르토바지 초원 국립공원으로 유명한 동부 중심 도시', 'Eastern cultural hub near Hortobagy National Park']
             ]],
             ['PT', '포르투갈', 'Portugal', 'EUROPE', '$315B (#47)', 'Tier-2 (#38)', 'UN, EU, NATO, OECD', '15세기 대항해시대를 연 해양 강국으로 아줄레주 타일과 파두 음악이 유명합니다.', [
-                ['리스본', 'Lisbon', 38.7223, -9.1393, 1, '벨렝탑과 제로니무스 수도원, 노란 트램이 언덕을 오르는 수도', 'Atlantic hillside capital with Belem Tower'],
-                ['포르투', 'Porto', 41.1579, -8.6291, 0, '동 루이스 1세 철교와 포트 와인 저장고가 도루강변을 수놓은 도시', 'Douro riverside city famed for Port wine & Dom Luis I']
+                ['리스본', 'Lisbon', 38.7223, -9.1393, 1, '벨렝탑과 제로니무스 수도원, 노란 트램이 언덕을 오르는 대서양 수도', 'Atlantic hillside capital with Belem Tower'],
+                ['포르투', 'Porto', 41.1579, -8.6291, 0, '동 루이스 1세 철교와 주정강화 와인 저장고가 도루강변을 수놓은 도시', 'Douro riverside city famed for Port wine & Dom Luis I']
             ]],
             ['SE', '스웨덴', 'Sweden', 'EUROPE', '$645B (#25)', 'Tier-2 (#27)', 'UN, EU, NATO, OECD', '노벨상 시상식이 열리는 북유럽 혁신·디자인 강국입니다.', [
                 ['스톡홀름', 'Stockholm', 59.3293, 18.0686, 1, '감라스탄 구시가지와 노벨상 연회 시청사가 있는 14개 섬의 수도', '14-island capital hosting Nobel Prize banquet'],
-                ['예테보리', 'Gothenburg', 57.7089, 11.9746, 0, '북해 연안 운하와 친환경 해양 산업으로 유명한 스웨덴 제2의 항구', 'West coast port famed for canals & green tech']
+                ['예테보리', 'Gothenburg', 57.7089, 11.9746, 0, '북해 연안 운하와 친환경 해양 산업으로 유명한 스칸디나비아 항구', 'West coast port famed for canals & green tech']
             ]],
             ['NO', '노르웨이', 'Norway', 'EUROPE', '$525B (#31)', 'Tier-2 (#35)', 'UN, NATO, OECD, EFTA', '웅장한 피오르 해안과 백야·오로라, 동계 스포츠 강국으로 유명한 스칸디나비아 국가입니다.', [
-                ['오슬로', 'Oslo', 59.9139, 10.7522, 1, '노벨 평화상 시상식과 뭉크 미술관, 오페라 하우스가 있는 수도', 'Capital hosting Nobel Peace Prize & Munch Museum'],
+                ['오슬로', 'Oslo', 59.9139, 10.7522, 1, '노벨 평화상 시상식과 뭉크 미술관, 빙하 모양 오페라 하우스가 있는 수도', 'Capital hosting Nobel Peace Prize & Munch Museum'],
                 ['베르겐', 'Bergen', 60.3913, 5.3221, 0, '알록달록한 목조 건물 브뤼겐과 송네 피오르 관문 항구 도시', 'Gateway to Sognefjord & UNESCO Bryggen wharf']
             ]],
             ['FI', '핀란드', 'Finland', 'EUROPE', '$318B (#46)', 'Tier-2 (#50)', 'UN, EU, NATO, OECD', '수만 개의 호수와 자작나무 숲, 사우나와 산타클로스 마을로 유명한 북유럽 국가입니다.', [
-                ['헬싱키', 'Helsinki', 60.1699, 24.9384, 1, '헬싱키 대성당과 수오멘린나 해상 요새가 있는 발트해의 백색 수도', 'White City of the North with Suomenlinna fortress'],
+                ['헬싱키', 'Helsinki', 60.1699, 24.9384, 1, '백색 대성당과 수오멘린나 해상 요새가 있는 발트해의 수도', 'White City of the North with Suomenlinna fortress'],
                 ['로바니에미', 'Rovaniemi', 66.5039, 25.7294, 0, '북극권 경계선 위에 자리한 공식 산타클로스 마을과 오로라 명소', 'Official Santa Claus Village on the Arctic Circle']
             ]],
             ['DK', '덴마크', 'Denmark', 'EUROPE', '$425B (#38)', 'Tier-2 (#47)', 'UN, EU, NATO, OECD', '안데르센 동화와 레고, 친환경 풍력 에너지와 휘게 라이프스타일로 유명한 나라입니다.', [
-                ['코펜하겐', 'Copenhagen', 55.6761, 12.5683, 1, '뉘하운 운하의 컬러풀한 건물과 인어공주 동상이 있는 수도', 'Capital with Nyhavn harbor & Little Mermaid'],
+                ['코펜하겐', 'Copenhagen', 55.6761, 12.5683, 1, '뉘하운 운하의 컬러풀한 건물과 인어공주 동상이 있는 북유럽 수도', 'Capital with Nyhavn harbor & Little Mermaid'],
                 ['오르후스', 'Aarhus', 56.1629, 10.2039, 0, '무지개 파노라마 전망대 ARoS 미술관과 바이킹 역사가 살아 있는 항구', 'Viking-founded port home to ARoS Rainbow Panorama']
             ]],
             ['IS', '아이슬란드', 'Iceland', 'EUROPE', '$34B (#103)', 'Tier-3 (#135)', 'UN, NATO, OECD, EFTA', '불과 얼음의 나라로 불리며 간헐천과 빙하, 지열 온천 블루라군과 오로라를 품고 있습니다.', [
-                ['레이캬비크', 'Reykjavik', 64.1466, -21.9426, 1, '할그림스키르캬 교회와 블루라군 온천의 관문인 세계 최북단 수도', 'World’s northernmost capital near Blue Lagoon'],
-                ['아쿠레이리', 'Akureyri', 65.6885, -18.1262, 0, '아이슬란드 북부 피오르 해안에 자리한 예술·고래관찰 도시', 'Capital of North Iceland on Eyjafjordur']
+                ['레이캬비크', 'Reykjavik', 64.1466, -21.9426, 1, '주상절리 모양 교회와 블루라군 온천의 관문인 세계 최북단 수도', 'World’s northernmost capital near Blue Lagoon'],
+                ['아쿠레이리', 'Akureyri', 65.6885, -18.1262, 0, '북극권 인근 피오르 해안에 자리한 예술·고래관찰 항구 도시', 'Capital of North on Eyjafjordur']
             ]],
             ['IE', '아일랜드', 'Ireland', 'EUROPE', '$585B (#26)', 'Tier-3 (#94)', 'UN, EU, OECD', '에메랄드섬이라 불리며 켈트 문학 유산과 글로벌 빅테크 유럽 본부가 모인 섬나라입니다.', [
-                ['더블린', 'Dublin', 53.3498, -6.2603, 1, '트리니티 칼리지 켈스의 서와 리피강 하페니 다리가 있는 수도', 'Capital home to Trinity College & Book of Kells'],
+                ['더블린', 'Dublin', 53.3498, -6.2603, 1, '트리니티 칼리지 켈스의 서와 리피강 하페니 다리가 있는 에메랄드섬 수도', 'Capital home to Trinity College & Book of Kells'],
                 ['골웨이', 'Galway', 53.2707, -9.0568, 0, '대서양 모허 절벽의 관문이자 전통 켈트 음악 축제로 유명한 항구', 'Wild Atlantic Way hub & gateway to Cliffs of Moher']
             ]],
             ['HR', '크로아티아', 'Croatia', 'EUROPE', '$92B (#70)', 'Tier-2 (#66)', 'UN, EU, NATO, Schengen', '아드리아해의 보석이라 불리는 두브로브니크 성벽과 플리트비체 호수 국립공원을 보유합니다.', [
@@ -1752,7 +1752,7 @@
             ]],
             ['RO', '루마니아', 'Romania', 'EUROPE', '$385B (#41)', 'Tier-2 (#46)', 'UN, EU, NATO', '카르파티아산맥과 트란실바니아의 브란 성, 흑해 연안을 품은 동유럽 국가입니다.', [
                 ['부쿠레슈티', 'Bucharest', 44.4268, 26.1025, 1, '거대한 인민궁전과 개선문이 자리해 동유럽의 작은 파리라 불리는 수도', 'Capital home to monumental Palace of the Parliament'],
-                ['브라쇼브', 'Brasov', 45.6427, 25.5887, 0, '트란실바니아 산맥 속 검은 교회와 브란 성이 인접한 중세 도시', 'Transylvanian Saxon city near Bran Castle']
+                ['브라쇼브', 'Brasov', 45.6427, 25.5887, 0, '트란실바니아 산맥 속 검은 교회와 드라큘라 전설 브란 성 인근 도시', 'Transylvanian Saxon city near Bran Castle']
             ]],
             ['UA', '우크라이나', 'Ukraine', 'EUROPE', '$195B (#57)', 'Tier-1 (#18)', 'UN, WTO, Council of Europe', '광활한 흑토 지대와 황금 돔의 성 소피아 대성당 유산을 간직한 동유럽 국가입니다.', [
                 ['키이우', 'Kyiv', 50.4501, 30.5234, 1, '성 소피아 대성당과 독립 광장이 드니프로강변을 굽어보는 수도', 'Dnieper capital with golden-domed Saint Sophia'],
@@ -1766,10 +1766,10 @@
             // 아메리카 (15개국 · 36도시)
             ['US', '미국', 'United States', 'AMERICAS', '$30.2T (#1)', 'Tier-1 (#1)', 'UNSC, G7, G20, NATO, APEC', '세계 최대 경제·첨단 기술·문화 초강대국이며 2026 월드컵·2028 LA 올림픽 개최국입니다.', [
                 ['뉴욕', 'New York', 40.7128, -74.0060, 0, '자유의 여신상과 타임스 스퀘어, 월스트리트가 있는 세계 경제 중심지', 'Global financial hub with Statue of Liberty & Wall St'],
-                ['워싱턴 D.C.', 'Washington D.C.', 38.9072, -77.0369, 1, '백악관과 국회의사당, 스미스소니언 박물관이 모인 미국의 수도', 'US capital home to White House & Capitol Hill'],
+                ['워싱턴 D.C.', 'Washington D.C.', 38.9072, -77.0369, 1, '백악관과 국회의사당, 스미스소니언 박물관이 모인 연방 수도', 'Federal capital home to White House & Capitol Hill'],
                 ['로스앤젤레스', 'Los Angeles', 34.0522, -118.2437, 0, '할리우드 영화 산업과 산타모니카 해변, 2028 하계올림픽 개최 도시', 'Entertainment capital & 2028 Summer Olympics host'],
-                ['시카고', 'Chicago', 41.8781, -87.6298, 0, '미시간호 연안의 마천루 스카이라인과 클라우드 게이트로 유명한 도시', 'Windy City on Lake Michigan with Cloud Gate'],
-                ['샌프란시스코', 'San Francisco', 37.7749, -122.4194, 0, '금문교와 케이블카, 실리콘밸리의 관문으로 유명한 태평양 연안 도시', 'Bay city famous for Golden Gate Bridge & Silicon Valley']
+                ['시카고', 'Chicago', 41.8781, -87.6298, 0, '미시간호 연안의 마천루 스카이라인과 강낭콩 모양 조각상으로 유명한 도시', 'Windy City on Lake Michigan with Cloud Gate'],
+                ['샌프란시스코', 'San Francisco', 37.7749, -122.4194, 0, '붉은 현수교 금문교와 케이블카, 실리콘밸리의 관문인 태평양 연안 도시', 'Bay city famous for Golden Gate Bridge & Silicon Valley']
             ]],
             ['CA', '캐나다', 'Canada', 'AMERICAS', '$2.28T (#9)', 'Tier-2 (#28)', 'UN, G7, G20, NATO, APEC, OECD', '단풍잎 국기와 로키산맥, 나이아가라 폭포의 대자연을 간직한 북아메리카의 국가입니다.', [
                 ['토론토', 'Toronto', 43.6532, -79.3832, 0, 'CN 타워와 온타리오호 연안, 나이아가라 폭포의 관문인 최대 경제 도시', 'Largest economic hub featuring the CN Tower'],
@@ -1777,9 +1777,9 @@
                 ['몬트리올', 'Montreal', 45.5017, -73.5673, 0, '북미 속 작은 파리로 불리며 노트르담 대성당과 재즈 축제가 유명한 도시', 'Bilingual cultural hub & 1976 Summer Olympics host']
             ]],
             ['MX', '멕시코', 'Mexico', 'AMERICAS', '$1.95T (#13)', 'Tier-2 (#31)', 'UN, G20, OECD, APEC, USMCA', '아즈텍과 마야 고대 문명의 유산, 열정적인 마리아치 음악과 타코 미식을 자랑합니다.', [
-                ['멕시코시티', 'Mexico City', 19.4326, -99.1332, 1, '소칼로 광장과 테오티우아칸 피라미드가 있는 고원 수도', 'Highland capital with Zocalo & Teotihuacan'],
+                ['멕시코시티', 'Mexico City', 19.4326, -99.1332, 1, '소칼로 광장과 아즈텍 유적, 테오티우아칸 피라미드가 있는 고원 수도', 'Highland capital with Zocalo & Teotihuacan'],
                 ['칸쿤', 'Cancun', 21.1619, -86.8515, 0, '카리브해 산호빛 해변과 마야 유적 치첸이트사의 관문 휴양 도시', 'Caribbean resort gateway to Chichen Itza'],
-                ['과달라하라', 'Guadalajara', 20.6597, -103.3496, 0, '마리아치 음악과 테킬라의 본고장으로 불리는 멕시코 서부 중심지', 'Birthplace of Mariachi music & tequila']
+                ['과달라하라', 'Guadalajara', 20.6597, -103.3496, 0, '마리아치 음악과 전통 아가베 증류주의 본고장으로 불리는 서부 중심지', 'Birthplace of Mariachi music & tequila']
             ]],
             ['BR', '브라질', 'Brazil', 'AMERICAS', '$2.32T (#10)', 'Tier-1 (#12)', 'UN, G20, BRICS, MERCOSUR', '남미 최대 국가로 아마존 열대우림과 이구아수 폭포, 삼바 카니발과 축구를 품고 있습니다.', [
                 ['상파울루', 'Sao Paulo', -23.5505, -46.6333, 0, '파울리스타 대로를 중심으로 남미 최대 경제 규모를 자랑하는 메가시티', 'South America’s largest financial metropolis'],
@@ -1800,52 +1800,52 @@
             ]],
             ['CO', '콜롬비아', 'Colombia', 'AMERICAS', '$415B (#39)', 'Tier-2 (#43)', 'UN, OECD, Pacific Alliance', '세계적인 아라비카 커피 생산국이자 황금 박물관, 안데스 예술 도시를 품고 있습니다.', [
                 ['보고타', 'Bogota', 4.7110, -74.0721, 1, '해발 2,640m 안데스 고원에 자리하며 황금 박물관이 유명한 수도', 'High-altitude Andean capital home to Gold Museum'],
-                ['메데인', 'Medellin', 6.2442, -75.5812, 0, '연중 온화한 기후로 영원한 봄의 도시라 불리는 혁신 문화 도시', 'City of Eternal Spring & urban innovation hub']
+                ['메데인', 'Medellin', 6.2442, -75.5812, 0, '연중 온화한 기후로 영원한 봄의 도시라 불리는 안데스 혁신 문화 도시', 'City of Eternal Spring & urban innovation hub']
             ]],
             ['CU', '쿠바', 'Cuba', 'AMERICAS', '$110B (#65)', 'Tier-2 (#67)', 'UN, CELAC, ACS', '카리브해 최대의 섬나라로 클래식 올드카가 달리는 올드 아바나와 살사 음악이 매력적입니다.', [
-                ['아바나', 'Havana', 23.1136, -82.3666, 1, '말레콘 해변 도로와 컬러풀한 식민 건축물, 올드카로 유명한 수도', 'Capital famous for Old Havana, Malecon & classic cars'],
-                ['바라데로', 'Varadero', 23.1568, -81.2444, 0, '에메랄드빛 카리브해 백사장이 20km 이어지는 쿠바 대표 휴양 반도', 'Caribbean white-sand resort peninsula']
+                ['아바나', 'Havana', 23.1136, -82.3666, 1, '말레콘 해변 도로와 컬러풀한 식민 건축물, 1950년대 올드카로 유명한 수도', 'Capital famous for Old Havana, Malecon & classic cars'],
+                ['바라데로', 'Varadero', 23.1568, -81.2444, 0, '에메랄드빛 카리브해 백사장이 20km 이어지는 대표 휴양 반도', 'Caribbean white-sand resort peninsula']
             ]],
             ['CR', '코스타리카', 'Costa Rica', 'AMERICAS', '$96B (#69)', 'Tier-3 (#138)', 'UN, OECD, SICA', '군대를 폐지하고 국토의 4분의 1 이상을 국립공원으로 보호하는 중미의 생태관광 선도국입니다.', [
-                ['산호세', 'San Jose', 9.9281, -84.0907, 1, '국립극장과 선콜럼버스 황금 박물관이 있는 중앙 고원의 수도', 'Central Valley capital with Pre-Columbian Gold Museum'],
+                ['산호세', 'San Jose', 9.9281, -84.0907, 1, '국립극장과 선콜럼버스 황금 박물관이 있는 중미 중앙 고원의 수도', 'Central Valley capital with Pre-Columbian Gold Museum'],
                 ['리베리아', 'Liberia', 10.6346, -85.4407, 0, '과나카스테 화산 국립공원과 태평양 서핑 해변의 관문 도시', 'White City & gateway to Guanacaste volcanoes']
             ]],
             ['PA', '파나마', 'Panama', 'AMERICAS', '$91B (#71)', 'Tier-3 (#136)', 'UN, OAS, SICA', '태평양과 대서양을 잇는 인류 공학의 걸작 파나마 운하가 관통하는 아메리카의 가교 국가입니다.', [
-                ['파나마시티', 'Panama City', 8.9824, -79.5199, 1, '파나마 운하 미라플로레스 갑문과 카스코 비에호가 공존하는 수도', 'Capital linking Pacific & Atlantic via Panama Canal'],
-                ['콜론', 'Colon', 9.3545, -79.9001, 0, '파나마 운하의 카리브해 쪽 입구이자 자유무역지대로 유명한 항구', 'Caribbean entrance to the Panama Canal']
+                ['파나마시티', 'Panama City', 8.9824, -79.5199, 1, '태평양과 대서양을 잇는 대운하 갑문과 카스코 비에호가 공존하는 수도', 'Capital linking Pacific & Atlantic via grand canal'],
+                ['콜론', 'Colon', 9.3545, -79.9001, 0, '아메리카 대륙 관통 운하의 카리브해 쪽 입구이자 자유무역지대 항구', 'Caribbean entrance to the interoceanic canal']
             ]],
             ['EC', '에콰도르', 'Ecuador', 'AMERICAS', '$124B (#61)', 'Tier-2 (#69)', 'UN, OAS, Andean Community', '적도가 지나는 나라로 갈라파고스 제도의 진화 생태계와 안데스 구시가지를 보유합니다.', [
-                ['키토', 'Quito', -0.1807, -78.4678, 1, '해발 2,850m 안데스 분지에 자리한 세계유산 구시가지와 적도의 수도', 'UNESCO Andean capital straddling the Equator'],
+                ['키토', 'Quito', -0.1807, -78.4678, 1, '해발 2,850m 안데스 분지에 자리하며 적도 기념비가 인근에 있는 수도', 'UNESCO Andean capital straddling the Equator'],
                 ['갈라파고스', 'Galapagos', -0.9538, -90.9656, 0, '다윈의 진화론 영감을 준 고유종 바다이구아나와 자이언트 거북의 군도', 'Volcanic archipelago inspiring Darwin’s evolution']
             ]],
             ['BO', '볼리비아', 'Bolivia', 'AMERICAS', '$49B (#93)', 'Tier-3 (#80)', 'UN, MERCOSUR, Andean Community', '하늘 거울이라 불리는 세계 최대 소금사막 우유니와 티티카카 호수를 품은 안데스 국가입니다.', [
-                ['라파스', 'La Paz', -16.4897, -68.1193, 1, '해발 3,640m 협곡에 케이블카 대중교통이 오가는 세계 최고도 행정 수도', 'World’s highest administrative capital with Mi Teleferico'],
-                ['우유니', 'Uyuni', -20.4597, -66.8250, 0, '우기마다 하늘을 거울처럼 비추는 세계 최대 소금사막의 거점 도시', 'Gateway to Salar de Uyuni, world’s largest salt flat']
+                ['라파스', 'La Paz', -16.4897, -68.1193, 1, '해발 3,640m 협곡에 케이블카 대중교통이 오가는 세계 최고도 행정 수도', 'World’s highest administrative capital with cable cars'],
+                ['우유니', 'Uyuni', -20.4597, -66.8250, 0, '우기마다 하늘을 거울처럼 비추는 세계 최대 소금사막의 거점 도시', 'Gateway to world’s largest mirror salt flat']
             ]],
             ['UY', '우루과이', 'Uruguay', 'AMERICAS', '$82B (#75)', 'Tier-3 (#101)', 'UN, MERCOSUR, OAS', '제1회 FIFA 월드컵 개최국이자 라플라타강 연안의 평화롭고 안정된 남미 국가입니다.', [
                 ['몬테비데오', 'Montevideo', -34.9011, -56.1645, 1, '1930 제1회 월드컵 센테나리오 경기장과 람블라 산책로가 있는 수도', 'Capital & host of the 1930 first FIFA World Cup'],
                 ['푼타델에스테', 'Punta del Este', -34.9667, -54.9500, 0, '해변 모래 위의 거대 손가락 조각상 라 마노로 유명한 대서양 휴양지', 'Atlantic resort famed for La Mano beach sculpture']
             ]],
             ['DO', '도미니카공화국', 'Dominican Republic', 'AMERICAS', '$132B (#60)', 'Tier-3 (#116)', 'UN, SICA, CARIFORUM', '아메리카 대륙 최초의 유럽 정착지 유산과 카리브해 에메랄드 해변을 보유한 섬나라입니다.', [
-                ['산토도밍고', 'Santo Domingo', 18.4861, -69.9312, 1, '신대륙 최초의 성당과 대학이 세워진 식민 도시 구시가지의 수도', 'Oldest European-settled city in the Americas'],
+                ['산토도밍고', 'Santo Domingo', 18.4861, -69.9312, 1, '아메리카 대륙 최초의 성당과 대학이 세워진 식민 도시 구시가지의 수도', 'Oldest European-settled city in the Americas'],
                 ['푼타카나', 'Punta Cana', 18.5601, -68.3725, 0, '카리브해와 대서양이 만나는 백사장 리조트로 유명한 휴양 도시', 'Caribbean & Atlantic white-sand resort hub']
             ]],
 
             // 아프리카 (13개국 · 30도시)
             ['EG', '이집트', 'Egypt', 'AFRICA', '$410B (#40)', 'Tier-1 (#15)', 'UN, AU, Arab League, BRICS', '나일강의 선물이라 불리는 고대 문명의 발상지로 기자의 피라미드와 스핑크스, 룩소르 신전을 품고 있습니다.', [
-                ['카이로', 'Cairo', 30.0444, 31.2357, 1, '기자의 대피라미드와 스핑크스, 이집트 박물관이 있는 나일강변 수도', 'Nile capital beside the Great Pyramids of Giza'],
+                ['카이로', 'Cairo', 30.0444, 31.2357, 1, '기자의 대피라미드와 스핑크스, 고대 파라오 박물관이 있는 나일강변 수도', 'Nile capital beside the Great Pyramids of Giza'],
                 ['알렉산드리아', 'Alexandria', 31.2001, 29.9187, 0, '고대 대도서관과 파로스 등대의 역사를 간직한 지중해 항구 도시', 'Mediterranean port of the ancient Great Library'],
-                ['룩소르', 'Luxor', 25.6872, 32.6396, 0, '카르나크 신전과 왕가의 계곡이 자리한 고대 이집트 신왕국의 수도 테베', 'Ancient Thebes home to Karnak & Valley of the Kings']
+                ['룩소르', 'Luxor', 25.6872, 32.6396, 0, '카르나크 신전과 왕가의 계곡이 자리한 고대 신왕국의 수도 테베', 'Ancient Thebes home to Karnak & Valley of the Kings']
             ]],
             ['ZA', '남아프리카공화국', 'South Africa', 'AFRICA', '$415B (#37)', 'Tier-2 (#26)', 'UN, G20, AU, BRICS', '아프리카 최남단의 무지개 나라로 테이블 마운틴과 희망봉, 크루거 국립공원으로 유명합니다.', [
-                ['요하네스버그', 'Johannesburg', -26.2041, 28.0473, 0, '골드 리프 시티와 아파르트헤이트 박물관이 있는 남아공 최대 경제 도시', 'City of Gold & largest economic hub in South Africa'],
+                ['요하네스버그', 'Johannesburg', -26.2041, 28.0473, 0, '황금의 도시라 불리며 인권 역사 박물관이 있는 아프리카 남부 경제 중심지', 'City of Gold & major southern African economic hub'],
                 ['케이프타운', 'Cape Town', -33.9249, 18.4241, 0, '평평한 정상의 테이블 마운틴과 희망봉이 만나는 입법 수도이자 미항', 'Legislative capital framed by Table Mountain'],
                 ['프리토리아', 'Pretoria', -25.7479, 28.2293, 1, '봄마다 보랏빛 자카란다 꽃이 만개하며 유니언 빌딩이 위치한 행정 수도', 'Jacaranda-lined administrative capital']
             ]],
             ['MA', '모로코', 'Morocco', 'AFRICA', '$162B (#58)', 'Tier-2 (#61)', 'UN, AU, Arab League', '붉은 성벽 도시 마라케시와 사하라 사막의 관문을 품고 있으며 2030 월드컵 공동 개최국입니다.', [
-                ['카사블랑카', 'Casablanca', 33.5731, -7.5898, 0, '바다 위에 세워진 웅장한 하산 2세 모스크가 상징인 최대 경제 항구', 'Atlantic economic hub with Hassan II Mosque'],
+                ['카사블랑카', 'Casablanca', 33.5731, -7.5898, 0, '대서양 바다 위에 세워진 웅장한 하산 2세 모스크가 상징인 경제 항구', 'Atlantic economic hub with Hassan II Mosque'],
                 ['마라케시', 'Marrakech', 31.6295, -7.9811, 0, '제마 엘프나 광장의 활기찬 야시장과 쿠투비아 모스크로 유명한 붉은 도시', 'Red City famous for Jemaa el-Fnaa square'],
-                ['페스', 'Fes', 34.0181, -5.0078, 0, '세계에서 가장 오래된 알 카라위인 대학과 전통 가죽 염색장 테너리가 있는 고도', 'Medieval spiritual capital & Al Quaraouiyine']
+                ['페스', 'Fes', 34.0181, -5.0078, 0, '세계에서 가장 오래된 알 카라위인 대학과 전통 가죽 염색장이 있는 고도', 'Medieval spiritual capital & Al Quaraouiyine']
             ]],
             ['TZ', '탄자니아', 'Tanzania', 'AFRICA', '$88B (#74)', 'Tier-3 (#92)', 'UN, AU, EAC, SADC', '아프리카 최고봉 킬리만자로산과 세렝게티 초원, 잔지바르 섬을 품은 동아프리카 자연의 보고입니다.', [
                 ['다르에스살람', 'Dar es Salaam', -6.7924, 39.2083, 0, '인도양 연안의 평화의 항구이자 동아프리카 무역 중심 도시', 'Haven of Peace & Indian Ocean commercial port'],
@@ -1858,63 +1858,63 @@
             ]],
             ['NG', '나이지리아', 'Nigeria', 'AFRICA', '$390B (#42)', 'Tier-2 (#39)', 'UN, AU, OPEC, ECOWAS', '아프리카 최대 인구 대국이자 아프로비츠 음악과 놀리우드 영화 산업으로 문화를 선도합니다.', [
                 ['라고스', 'Lagos', 6.5244, 3.3792, 0, '기니만 연안의 빅토리아 섬과 아프리카 최대 음악·IT 허브 메가시티', 'Africa’s largest megacity & Afrobeats/tech hub'],
-                ['아부자', 'Abuja', 9.0765, 7.3986, 1, '거대한 화강암 바위 아소 록이 도시를 굽어보는 나이지리아의 계획 수도', 'Planned federal capital beneath Aso Rock']
+                ['아부자', 'Abuja', 9.0765, 7.3986, 1, '거대한 화강암 바위 아소 록이 도시를 굽어보는 서아프리카 계획 수도', 'Planned federal capital beneath Aso Rock']
             ]],
             ['ET', '에티오피아', 'Ethiopia', 'AFRICA', '$168B (#56)', 'Tier-2 (#52)', 'UN, AU HQ, BRICS', '아라비카 커피의 원산지이자 랄리벨라 암굴 교회와 고유의 문자를 지켜온 역사국입니다.', [
                 ['아디스아바바', 'Addis Ababa', 9.0320, 38.7469, 1, '아프리카 연합(AU) 본부가 자리하며 인류 조상 루시 화석이 전시된 수도', 'African Union HQ & home to Lucy fossil'],
                 ['랄리벨라', 'Lalibela', 12.0319, 39.0476, 0, '거대한 암반을 통째로 파내어 만든 11개 중세 암굴 교회군으로 유명한 성지', 'UNESCO 12th-century monolithic rock-hewn churches']
             ]],
             ['GH', '가나', 'Ghana', 'AFRICA', '$82B (#76)', 'Tier-3 (#108)', 'UN, AU, ECOWAS, Commonwealth', '카카오 생산과 황금 해안의 역사, 따뜻한 환대 문화 아콰바로 유명한 서아프리카 민주국가입니다.', [
-                ['아크라', 'Accra', 5.6037, -0.1870, 1, '독립 아치 블랙 스타 게이트와 콰메 은크루마 기념공원이 있는 수도', 'Capital featuring Black Star Gate & Kwame Nkrumah Park'],
+                ['아크라', 'Accra', 5.6037, -0.1870, 1, '독립 아치 블랙 스타 게이트와 콰메 은크루마 기념공원이 있는 서아프리카 수도', 'Capital featuring Black Star Gate & Nkrumah Park'],
                 ['쿠마시', 'Kumasi', 6.6885, -1.6244, 0, '아샨티 왕국의 전통 문화와 켄테 직물 공예가 살아 있는 정원의 도시', 'Ashanti Kingdom heartland & Kente weaving hub']
             ]],
             ['TN', '튀니지', 'Tunisia', 'AFRICA', '$54B (#89)', 'Tier-2 (#74)', 'UN, AU, Arab League', '고대 해양 제국 카르타고 유적과 파란 창문의 시디 부 사이드를 품은 지중해 연안 국가입니다.', [
-                ['튀니스', 'Tunis', 36.8065, 10.1815, 1, '고대 카르타고 유적과 메디나 구시가지가 공존하는 튀니지의 수도', 'Capital beside ancient Carthage & Medina'],
+                ['튀니스', 'Tunis', 36.8065, 10.1815, 1, '고대 해양 제국 카르타고 유적과 메디나 구시가지가 공존하는 북아프리카 수도', 'Capital beside ancient Carthage & Medina'],
                 ['수스', 'Sousse', 35.8256, 10.6084, 0, '지중해 성벽 리바트 요새와 올리브 항구 유산이 보존된 휴양 도시', 'Pearl of the Sahel with UNESCO Medina & Ribat']
             ]],
             ['DZ', '알제리', 'Algeria', 'AFRICA', '$275B (#51)', 'Tier-2 (#26)', 'UN, AU, OPEC, Arab League', '아프리카 대륙에서 국토 면적이 가장 넓은 나라로 지중해 해안과 사하라 사막을 품고 있습니다.', [
-                ['알제', 'Algiers', 36.7538, 3.0588, 1, '하얀 계단식 구시가지 카스바가 지중해 항구를 내려다보는 알제리 수도', 'Algiers the White with UNESCO Casbah citadel'],
-                ['오랑', 'Oran', 35.6969, -0.6331, 0, '산타 크루즈 요새와 라이 음악 문화로 유명한 알제리 북서부 항구 도시', 'Northwestern port & birthplace of Rai music']
+                ['알제', 'Algiers', 36.7538, 3.0588, 1, '하얀 계단식 구시가지 카스바가 지중해 항구를 내려다보는 북아프리카 수도', 'White City with UNESCO Casbah citadel'],
+                ['오랑', 'Oran', 35.6969, -0.6331, 0, '산타 크루즈 요새와 라이 음악 문화로 유명한 북서부 지중해 항구 도시', 'Northwestern port & birthplace of Rai music']
             ]],
             ['SN', '세네갈', 'Senegal', 'AFRICA', '$36B (#101)', 'Tier-3 (#115)', 'UN, AU, ECOWAS', '아프리카 대륙 최서단 곶과 핑크빛 레트바 호수, 테랑가 환대 문화를 간직한 국가입니다.', [
-                ['다카르', 'Dakar', 14.7167, -17.4677, 1, '아프리카 르네상스 기념상과 고레섬 유산이 있는 대서양 최서단 수도', 'Westernmost African capital near Goree Island'],
-                ['생루이', 'Saint-Louis', 16.0179, -16.4896, 0, '세네갈강 하구 섬에 식민 시대 철교와 재즈 축제가 어우러진 세계유산 도시', 'UNESCO island town famed for Faidherbe Bridge & jazz']
+                ['다카르', 'Dakar', 14.7167, -17.4677, 1, '아프리카 르네상스 기념상과 고레섬 유산이 있는 대륙 최서단 수도', 'Westernmost African capital near Goree Island'],
+                ['생루이', 'Saint-Louis', 16.0179, -16.4896, 0, '강 하구 섬에 식민 시대 철교와 재즈 축제가 어우러진 세계유산 도시', 'UNESCO island town famed for Faidherbe Bridge & jazz']
             ]],
             ['NA', '나미비아', 'Namibia', 'AFRICA', '$14.5B (#129)', 'Tier-3 (#126)', 'UN, AU, SADC, Commonwealth', '세계에서 가장 오래된 나미브 사막의 붉은 모래언덕과 에토샤 국립공원을 품은 나라입니다.', [
-                ['빈트후크', 'Windhoek', -22.5609, 17.0658, 1, '독일식 건축물과 현대 도심이 고원 분지에 어우러진 나미비아 수도', 'Highland basin capital blending European & African heritage'],
-                ['스와코프문트', 'Swakopmund', -22.6792, 14.5272, 0, '거대한 나미브 사막 모래언덕과 대서양 파도가 만나는 해안 휴양 도시', 'Coastal adventure town where Namib dunes meet Atlantic']
+                ['빈트후크', 'Windhoek', -22.5609, 17.0658, 1, '유럽풍 건축물과 현대 도심이 고원 분지에 어우러진 아프리카 남서부 수도', 'Highland basin capital blending diverse heritage'],
+                ['스와코프문트', 'Swakopmund', -22.6792, 14.5272, 0, '거대한 나미브 사막 모래언덕과 대서양 파도가 만나는 해안 휴양 도시', 'Coastal adventure town where desert dunes meet Atlantic']
             ]],
             ['MU', '모리셔스', 'Mauritius', 'AFRICA', '$16.5B (#125)', 'Tier-3 (#139)', 'UN, AU, SADC, Commonwealth', '인도양의 에메랄드 산호초와 수중 폭포 착시로 유명한 아프리카의 대표 해양 휴양 국가입니다.', [
-                ['포트루이스', 'Port Louis', -20.1609, 57.5012, 1, '카우단 워터프론트와 아프라바시 가트 세계유산이 있는 모리셔스 수도', 'Capital featuring Caudan Waterfront & Aapravasi Ghat'],
-                ['그랑베', 'Grand Baie', -20.0131, 57.5802, 0, '모리셔스 북부 해안의 요트 만과 에메랄드 산호초 다이빙 명소', 'Northern emerald bay & sailing resort hub']
+                ['포트루이스', 'Port Louis', -20.1609, 57.5012, 1, '카우단 워터프론트와 아프라바시 가트 세계유산이 있는 인도양 섬나라 수도', 'Capital featuring Caudan Waterfront & Aapravasi Ghat'],
+                ['그랑베', 'Grand Baie', -20.0131, 57.5802, 0, '인도양 섬 북부 해안의 요트 만과 에메랄드 산호초 다이빙 명소', 'Northern emerald bay & sailing resort hub']
             ]],
 
             // 오세아니아 (5개국 · 18도시)
             ['AU', '호주', 'Australia', 'OCEANIA', '$1.85T (#14)', 'Tier-1 (#16)', 'UN, G20, OECD, APEC, QUAD', '오세아니아 대륙 전체를 차지하는 나라로 시드니 오페라 하우스와 그레이트 배리어 리프를 품고 있습니다.', [
-                ['시드니', 'Sydney', -33.8688, 151.2093, 0, '조개껍데기 모양의 오페라 하우스와 하버 브리지가 빛나는 최대 항구 도시', 'Harbor metropolis with Opera House & 2000 Olympics'],
+                ['시드니', 'Sydney', -33.8688, 151.2093, 0, '조개껍데기 모양의 오페라 하우스와 하버 브리지가 빛나는 남반구 항구 도시', 'Harbor metropolis with Opera House & 2000 Olympics'],
                 ['멜버른', 'Melbourne', -37.8136, 144.9631, 0, '그래피티 골목과 스페셜티 커피 문화, 1956 하계올림픽이 열린 문화 수도', 'Cultural & coffee capital, 1956 Summer Olympics host'],
-                ['브리즈번', 'Brisbane', -27.4705, 153.0260, 0, '골드코스트의 관문이자 2032 하계올림픽 개최지로 선정된 퀸즐랜드 주도', 'Queensland capital & 2032 Summer Olympics host'],
-                ['퍼스', 'Perth', -31.9505, 115.8605, 0, '인도양 연안의 킹스 파크와 피너클스 사막 관문으로 유명한 서호주 중심지', 'Indian Ocean hub with Kings Park & Rottnest Island'],
+                ['브리즈번', 'Brisbane', -27.4705, 153.0260, 0, '골드코스트의 관문이자 2032 하계올림픽 개최지로 선정된 남반구 도시', 'Sunshine hub & 2032 Summer Olympics host'],
+                ['퍼스', 'Perth', -31.9505, 115.8605, 0, '인도양 연안의 킹스 파크와 피너클스 사막 관문으로 유명한 서부 중심지', 'Indian Ocean hub with Kings Park & Rottnest Island'],
                 ['캔버라', 'Canberra', -35.2809, 149.1300, 1, '시드니와 멜버른 사이의 계획도시로 국회의사당과 전쟁기념관이 있는 수도', 'Planned national capital with Parliament House']
             ]],
             ['NZ', '뉴질랜드', 'New Zealand', 'OCEANIA', '$272B (#52)', 'Tier-3 (#89)', 'UN, OECD, APEC, Commonwealth', '마오리족 전통 문화와 반지의 제왕 촬영지로 유명한 만년설·피오르 대자연을 간직한 섬나라입니다.', [
-                ['오클랜드', 'Auckland', -36.8509, 174.7645, 0, '스카이 타워와 수많은 요트가 정박한 돛의 도시라 불리는 최대 경제 도시', 'City of Sails & largest economic center with Sky Tower'],
+                ['오클랜드', 'Auckland', -36.8509, 174.7645, 0, '스카이 타워와 수많은 요트가 정박한 돛의 도시라 불리는 남태평양 경제 도시', 'City of Sails & economic center with Sky Tower'],
                 ['웰링턴', 'Wellington', -41.2865, 174.7762, 1, '테 파파 국립박물관과 붉은 케이블카가 있는 세계 최남단의 수도', 'World’s southernmost capital with Te Papa Museum'],
                 ['퀸스타운', 'Queenstown', -45.0312, 168.6626, 0, '와카티푸 호수와 서던알프스 설산이 어우러진 세계적 모험 스포츠 휴양지', 'Global adventure capital on Lake Wakatipu'],
                 ['크라이스트처치', 'Christchurch', -43.5321, 172.6362, 0, '에이번강과 보타닉 가든이 아름다워 정원의 도시라 불리는 남섬 최대 도시', 'Garden City of the South Island along Avon River']
             ]],
             ['FJ', '피지', 'Fiji', 'OCEANIA', '$5.8B (#152)', 'Tier-3 (#130)', 'UN, PIF, WTO, Commonwealth', '330여 개의 산호섬으로 이루어진 남태평양의 낙원으로 따뜻한 인사 불라(Bula)로 유명합니다.', [
-                ['수바', 'Suva', -18.1416, 178.4419, 1, '비티레부섬 남동부 해안에 피지 박물관과 남태평양 대학이 있는 수도', 'Capital on Viti Levu home to Fiji Museum'],
-                ['난디', 'Nadi', -17.7765, 177.4356, 0, '피지 국제공항과 스리 시바 수브라마니야 사원이 있는 남태평양 항공 허브', 'South Pacific aviation gateway & coral islands hub'],
-                ['라우토카', 'Lautoka', -17.6169, 177.4505, 0, '사탕수수밭과 코랄 코스트 항만으로 둘러싸인 피지 제2의 도시', 'Sugar City & Fiji’s second-largest port']
+                ['수바', 'Suva', -18.1416, 178.4419, 1, '비티레부섬 남동부 해안에 남태평양 대학과 박물관이 있는 섬나라 수도', 'Capital on Viti Levu home to South Pacific Museum'],
+                ['난디', 'Nadi', -17.7765, 177.4356, 0, '남태평양 국제공항과 스리 시바 수브라마니야 사원이 있는 산호섬 허브', 'South Pacific aviation gateway & coral islands hub'],
+                ['라우토카', 'Lautoka', -17.6169, 177.4505, 0, '사탕수수밭과 코랄 코스트 항만으로 둘러싸인 설탕의 도시라 불리는 항구', 'Sugar City & major South Pacific port']
             ]],
             ['PG', '파푸아뉴기니', 'Papua New Guinea', 'OCEANIA', '$33B (#105)', 'Tier-3 (#132)', 'UN, APEC, PIF, Commonwealth', '800개 이상의 고유 언어가 사용되는 세계 최고 수준의 문화·생태 다양성 국가입니다.', [
-                ['포트모르즈비', 'Port Moresby', -9.4438, 147.1803, 1, '코럴해 연안에 전통 건축 양식의 국회의사당이 있는 수도', 'Coral Sea capital with traditional Haus Tambaran Parliament'],
-                ['라에', 'Lae', -6.7221, 146.9847, 0, '후온만 연안에 자리한 파푸아뉴기니 최대의 산업·화물 항구 도시', 'Industrial & largest cargo port on Huon Gulf'],
+                ['포트모르즈비', 'Port Moresby', -9.4438, 147.1803, 1, '코럴해 연안에 전통 건축 양식의 국회의사당이 있는 멜라네시아 수도', 'Coral Sea capital with traditional Parliament House'],
+                ['라에', 'Lae', -6.7221, 146.9847, 0, '후온만 연안에 자리한 남태평양 최대 규모의 산업·화물 항구 도시', 'Industrial & cargo port on Huon Gulf'],
                 ['라바울', 'Rabaul', -4.1972, 152.1633, 0, '타부르부르 화산 칼데라와 심슨 항만으로 유명한 뉴브리튼섬의 역사 도시', 'Volcanic caldera port town on New Britain']
             ]],
             ['WS', '사모아', 'Samoa', 'OCEANIA', '$1.1B (#176)', 'Tier-3 (#142)', 'UN, PIF, WTO, Commonwealth', '폴리네시아 문화의 심장부라 불리며 에메랄드빛 토 수아 해구와 전통 문화를 간직한 섬나라입니다.', [
-                ['아피아', 'Apia', -13.8507, -171.7514, 1, '보물섬 작가 스티븐슨 박물관과 시계탑이 자리한 우폴루섬 북안의 수도', 'Upolu northern capital & Robert Louis Stevenson Museum'],
+                ['아피아', 'Apia', -13.8507, -171.7514, 1, '보물섬 작가 스티븐슨 박물관과 시계탑이 자리한 폴리네시아 섬나라 수도', 'Upolu northern capital & Stevenson Museum'],
                 ['살렐롤로가', 'Salelologa', -13.7385, -172.2211, 0, '사바이섬의 관문 항구이자 용암 지대·블로홀 탐험의 중심 타운', 'Savai’i ferry gateway to Alofaaga Blowholes'],
                 ['랄로마누', 'Lalomanu', -14.0419, -171.4425, 0, '남태평양에서 가장 아름다운 백사장 팔레 오두막 해변으로 유명한 마을', 'Iconic South Pacific white-sand beach village']
             ]]
@@ -2035,11 +2035,20 @@
 
         let aiTopics = new Set(['history', 'landmark', 'economy', 'olympics']);
         let heroMode = localStorage.getItem('g9in_hero_mode') || 'globe';
-        let globeInstance = null;
+
+        // Three.js 3D Globe 상태
+        let threeScene = null, threeCamera = null, threeRenderer = null, earthGroup = null;
+        let globePinMeshes = [], globeArcMeshes = [], globePlaneMesh = null, globePlaneCurve = null, globePlaneProgress = 0;
+        let isDraggingGlobe = false, prevMousePos = { x: 0, y: 0 }, targetRot = { x: 0.35, y: -2.2 }, autoRotateGlobe = true;
+        const raycaster = new THREE.Raycaster();
+        const mouseVec = new THREE.Vector2();
+
+        // Leaflet 2D Satellite 상태
         let leafletInstance = null;
         let leafletArcLayer = null;
         let leafletPinLayer = null;
-        let globeArcs = [];
+        let leafletPlaneMarker = null;
+        let leafletAnimFrame = null;
 
         let bgmOn = false;
         let sfxOn = localStorage.getItem('g9in_sfx') !== 'off';
@@ -2142,8 +2151,8 @@
                 playTone(220, 0.18, 'sawtooth', 0.05, 0);
                 playTone(174.61, 0.22, 'sawtooth', 0.05, 0.12);
             } else if (kind === 'fly') {
-                playTone(392, 0.1, 'sine', 0.05, 0);
-                playTone(587.33, 0.16, 'sine', 0.06, 0.08);
+                playTone(392, 0.12, 'sine', 0.05, 0);
+                playTone(587.33, 0.18, 'sine', 0.06, 0.08);
             }
         }
 
@@ -2180,8 +2189,197 @@
         }
 
         /* =========================================================================
-           5. 상단 3D 지구본 & 2D 위성 지도 엔진
+           5. 상단 Three.js 3D 입체 지구본 & Leaflet 2D 위성 지도 엔진
         ========================================================================= */
+        function latLngToVector3(lat, lng, radius = 2.02) {
+            const phi = (90 - lat) * (Math.PI / 180);
+            const theta = (lng + 180) * (Math.PI / 180);
+            const x = -(radius * Math.sin(phi) * Math.cos(theta));
+            const z = radius * Math.sin(phi) * Math.sin(theta);
+            const y = radius * Math.cos(phi);
+            return new THREE.Vector3(x, y, z);
+        }
+
+        function initThreeGlobe() {
+            const container = document.getElementById('globe-container');
+            const wrapper = document.getElementById('hero-viewport');
+            if (!container || !wrapper || typeof THREE === 'undefined') return;
+
+            threeScene = new THREE.Scene();
+            threeCamera = new THREE.PerspectiveCamera(42, wrapper.clientWidth / wrapper.clientHeight, 0.1, 1000);
+            threeCamera.position.z = window.innerWidth < 768 ? 6.4 : 5.7;
+
+            threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+            threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            container.appendChild(threeRenderer.domElement);
+
+            // 별빛 배경
+            const starGeo = new THREE.BufferGeometry();
+            const starVerts = [];
+            for (let i = 0; i < 900; i++) {
+                starVerts.push((Math.random() - 0.5) * 80, (Math.random() - 0.5) * 80, (Math.random() - 0.5) * 80);
+            }
+            starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVerts, 3));
+            const starMat = new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.11, transparent: true, opacity: 0.75 });
+            threeScene.add(new THREE.Points(starGeo, starMat));
+
+            // 조명
+            const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+            threeScene.add(ambient);
+            const dirLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+            dirLight.position.set(5, 3, 5);
+            threeScene.add(dirLight);
+
+            earthGroup = new THREE.Group();
+            earthGroup.rotation.x = targetRot.x;
+            earthGroup.rotation.y = targetRot.y;
+            threeScene.add(earthGroup);
+
+            // 지구본 구체 & 위도/경도 그리드 + 대륙 텍스처
+            const loader = new THREE.TextureLoader();
+            loader.setCrossOrigin('anonymous');
+            const earthGeo = new THREE.SphereGeometry(2, 64, 64);
+            const earthMat = new THREE.MeshPhongMaterial({
+                color: 0x1e3a8a,
+                emissive: 0x071329,
+                specular: 0x38bdf8,
+                shininess: 18
+            });
+            loader.load(
+                'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg',
+                (tex) => {
+                    earthMat.map = tex;
+                    earthMat.color.setHex(0xffffff);
+                    earthMat.needsUpdate = true;
+                },
+                undefined,
+                () => {
+                    // 오프라인/로드 실패 시 그리드 와이어프레임 보강
+                    const wire = new THREE.Mesh(
+                        new THREE.SphereGeometry(2.005, 24, 24),
+                        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.18 })
+                    );
+                    earthGroup.add(wire);
+                }
+            );
+            const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+            earthGroup.add(earthMesh);
+
+            // 대기권 글로우 링
+            const atmoMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(2.08, 48, 48),
+                new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.12,
+                    side: THREE.BackSide
+                })
+            );
+            earthGroup.add(atmoMesh);
+
+            // 비행기 인디케이터 (3D)
+            const planeGeo = new THREE.ConeGeometry(0.055, 0.16, 8);
+            planeGeo.rotateX(Math.PI / 2);
+            const planeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+            globePlaneMesh = new THREE.Mesh(planeGeo, planeMat);
+            globePlaneMesh.visible = false;
+            earthGroup.add(globePlaneMesh);
+
+            // 마우스 & 터치 회전 인터랙션
+            const dom = threeRenderer.domElement;
+            const onDown = (x, y) => {
+                isDraggingGlobe = true;
+                autoRotateGlobe = false;
+                prevMousePos = { x, y };
+            };
+            const onMove = (x, y) => {
+                if (isDraggingGlobe) {
+                    const dx = x - prevMousePos.x;
+                    const dy = y - prevMousePos.y;
+                    targetRot.y += dx * 0.0065;
+                    targetRot.x = Math.max(-1.15, Math.min(1.15, targetRot.x + dy * 0.0065));
+                    prevMousePos = { x, y };
+                }
+            };
+            const onUp = () => { isDraggingGlobe = false; };
+
+            dom.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+            window.addEventListener('mousemove', (e) => {
+                onMove(e.clientX, e.clientY);
+                handleGlobeHover(e);
+            });
+            window.addEventListener('mouseup', onUp);
+
+            dom.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            dom.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            dom.addEventListener('touchend', onUp);
+
+            dom.addEventListener('click', (e) => {
+                const rect = dom.getBoundingClientRect();
+                mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(mouseVec, threeCamera);
+                const hits = raycaster.intersectObjects(globePinMeshes);
+                if (hits.length > 0 && hits[0].object.userData.countryId) {
+                    openCountryDetailModal(hits[0].object.userData.countryId);
+                }
+            });
+
+            renderGlobeData();
+        }
+
+        function handleGlobeHover(e) {
+            const tip = document.getElementById('globe-tooltip');
+            if (!tip || !threeRenderer || heroMode !== 'globe') {
+                if (tip) tip.classList.add('hidden');
+                return;
+            }
+            const rect = threeRenderer.domElement.getBoundingClientRect();
+            if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+                tip.classList.add('hidden');
+                return;
+            }
+            mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(mouseVec, threeCamera);
+            const hits = raycaster.intersectObjects(globePinMeshes);
+            if (hits.length > 0) {
+                tip.textContent = hits[0].object.userData.label;
+                tip.style.left = `${e.clientX + 12}px`;
+                tip.style.top = `${e.clientY - 24}px`;
+                tip.classList.remove('hidden');
+            } else {
+                tip.classList.add('hidden');
+            }
+        }
+
+        function animateThreeLoop() {
+            requestAnimationFrame(animateThreeLoop);
+            if (!threeRenderer || !threeScene || !threeCamera || !earthGroup) return;
+
+            if (autoRotateGlobe) {
+                targetRot.y += 0.0022;
+            }
+            earthGroup.rotation.x += (targetRot.x - earthGroup.rotation.x) * 0.08;
+            earthGroup.rotation.y += (targetRot.y - earthGroup.rotation.y) * 0.08;
+
+            if (globePlaneMesh && globePlaneMesh.visible && globePlaneCurve) {
+                globePlaneProgress += 0.008;
+                if (globePlaneProgress > 1) globePlaneProgress = 0;
+                const pt = globePlaneCurve.getPointAt(globePlaneProgress);
+                const nextPt = globePlaneCurve.getPointAt(Math.min(1, globePlaneProgress + 0.02));
+                globePlaneMesh.position.copy(pt);
+                globePlaneMesh.lookAt(nextPt);
+            }
+
+            threeRenderer.render(threeScene, threeCamera);
+        }
+
         function initHeroViewport() {
             const satEl = document.getElementById('satellite-map-container');
             if (satEl && typeof L !== 'undefined') {
@@ -2198,8 +2396,9 @@
                     maxZoom: 18
                 }).addTo(leafletInstance);
 
-                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-                    maxZoom: 18
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', {
+                    maxZoom: 18,
+                    subdomains: 'abcd'
                 }).addTo(leafletInstance);
 
                 leafletPinLayer = L.layerGroup().addTo(leafletInstance);
@@ -2207,33 +2406,17 @@
                 renderLeafletPins();
             }
 
-            const globeEl = document.getElementById('globe-container');
+            initThreeGlobe();
+
             const wrapper = document.getElementById('hero-viewport');
-            if (globeEl && wrapper && typeof Globe !== 'undefined') {
-                globeInstance = Globe()(globeEl)
-                    .width(wrapper.clientWidth)
-                    .height(wrapper.clientHeight)
-                    .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
-                    .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
-                    .backgroundColor('rgba(0,0,0,0)')
-                    .showAtmosphere(true)
-                    .atmosphereColor('#38BDF8')
-                    .atmosphereAltitude(0.18)
-                    .pointOfView({ lat: 26, lng: 124, altitude: window.innerWidth < 768 ? 2.2 : 1.9 });
-
-                if (globeInstance.controls()) {
-                    globeInstance.controls().autoRotate = true;
-                    globeInstance.controls().autoRotateSpeed = 0.45;
+            window.addEventListener('resize', () => {
+                if (threeRenderer && threeCamera && wrapper) {
+                    threeCamera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+                    threeCamera.updateProjectionMatrix();
+                    threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
                 }
-                renderGlobeData();
-
-                window.addEventListener('resize', () => {
-                    if (globeInstance && wrapper) {
-                        globeInstance.width(wrapper.clientWidth).height(wrapper.clientHeight);
-                    }
-                    if (leafletInstance) leafletInstance.invalidateSize();
-                });
-            }
+                if (leafletInstance) leafletInstance.invalidateSize();
+            });
 
             setHeroMapMode(heroMode);
         }
@@ -2247,62 +2430,47 @@
             const btnG = document.getElementById('btn-mode-globe');
             const btnS = document.getElementById('btn-mode-satellite');
 
-            if (heroMode === 'globe' && globeInstance) {
+            if (heroMode === 'globe' && threeRenderer) {
                 gDiv.classList.remove('hidden');
                 sDiv.classList.add('hidden');
-                btnG.className = 'px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-500 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap';
+                btnG.className = 'px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap';
                 btnS.className = 'hud-pill hover:bg-slate-800 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full text-slate-200 font-bold text-[11px] sm:text-xs transition cursor-pointer whitespace-nowrap';
                 const wrapper = document.getElementById('hero-viewport');
-                if (wrapper) globeInstance.width(wrapper.clientWidth).height(wrapper.clientHeight);
+                if (wrapper) {
+                    threeCamera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+                    threeCamera.updateProjectionMatrix();
+                    threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+                }
             } else {
                 gDiv.classList.add('hidden');
                 sDiv.classList.remove('hidden');
-                btnS.className = 'px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-500 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap';
+                btnS.className = 'px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap';
                 btnG.className = 'hud-pill hover:bg-slate-800 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full text-slate-200 font-bold text-[11px] sm:text-xs transition cursor-pointer whitespace-nowrap';
                 if (leafletInstance) setTimeout(() => leafletInstance.invalidateSize(), 50);
             }
         }
 
         function renderGlobeData() {
-            if (!globeInstance) return;
-            const points = [];
+            if (!earthGroup) return;
+            globePinMeshes.forEach(m => earthGroup.remove(m));
+            globePinMeshes = [];
+
             COUNTRIES_DATA.forEach(c => {
                 if (selectedContinent !== 'ALL' && c.continent !== selectedContinent) return;
                 c.cities.forEach(city => {
-                    points.push({
-                        lat: city.lat,
-                        lng: city.lng,
+                    const pos = latLngToVector3(city.lat, city.lng, 2.025);
+                    const pinGeo = new THREE.SphereGeometry(city.isCapital ? 0.036 : 0.024, 10, 10);
+                    const pinMat = new THREE.MeshBasicMaterial({ color: city.isCapital ? 0xef4444 : 0xfacc15 });
+                    const pin = new THREE.Mesh(pinGeo, pinMat);
+                    pin.position.copy(pos);
+                    pin.userData = {
                         countryId: c.id,
-                        label: `${getCountryDisplayName(c)} · ${getCityDisplayName(city)}`,
-                        color: city.isCapital ? '#EF4444' : '#FACC15',
-                        altitude: city.isCapital ? 0.025 : 0.014,
-                        radius: city.isCapital ? 0.4 : 0.25
-                    });
+                        label: `${getCountryDisplayName(c)} · ${getCityDisplayName(city)}`
+                    };
+                    earthGroup.add(pin);
+                    globePinMeshes.push(pin);
                 });
             });
-
-            globeInstance
-                .pointsData(points)
-                .pointLat('lat')
-                .pointLng('lng')
-                .pointColor('color')
-                .pointAltitude('altitude')
-                .pointRadius('radius')
-                .pointLabel(d => `<div class="px-2.5 py-1 rounded-xl bg-slate-950/95 border border-sky-400/60 text-white text-xs font-extrabold">${d.label}</div>`)
-                .onPointClick(d => {
-                    if (d && d.countryId) openCountryDetailModal(d.countryId);
-                })
-                .arcsData(globeArcs)
-                .arcStartLat('startLat')
-                .arcStartLng('startLng')
-                .arcEndLat('endLat')
-                .arcEndLng('endLng')
-                .arcColor(() => ['#38BDF8', '#FBBF24'])
-                .arcAltitudeAutoScale(0.35)
-                .arcStroke(0.65)
-                .arcDashLength(0.45)
-                .arcDashGap(0.2)
-                .arcDashAnimateTime(1300);
         }
 
         function renderLeafletPins() {
@@ -2312,16 +2480,29 @@
                 if (selectedContinent !== 'ALL' && c.continent !== selectedContinent) return;
                 c.cities.forEach(city => {
                     const icon = L.divIcon({
-                        html: `<div style="width:${city.isCapital ? 9 : 7}px;height:${city.isCapital ? 9 : 7}px;background:${city.isCapital ? '#EF4444' : '#FACC15'};border:1.5px solid #fff;border-radius:50%;"></div>`,
+                        html: `<div style="width:${city.isCapital ? 10 : 7}px;height:${city.isCapital ? 10 : 7}px;background:${city.isCapital ? '#EF4444' : '#FACC15'};border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 8px rgba(56,189,248,0.8);"></div>`,
                         className: '',
-                        iconSize: [9, 9],
-                        iconAnchor: [4, 4]
+                        iconSize: [10, 10],
+                        iconAnchor: [5, 5]
                     });
+                    const popupHtml = `
+                        <div class="text-xs space-y-1">
+                            <div class="font-black text-sky-300">${getCountryDisplayName(c)} · ${getCityDisplayName(city)}</div>
+                            <div class="text-[11px] text-slate-300">${getCityClueText(city)}</div>
+                            <button type="button" onclick="openCountryDetailModal('${c.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-black text-[10px] cursor-pointer">Profile</button>
+                        </div>
+                    `;
                     L.marker([city.lat, city.lng], { icon })
-                        .bindPopup(`<div class="text-xs font-extrabold">${getCountryDisplayName(c)} · ${getCityDisplayName(city)}</div>`)
+                        .bindPopup(popupHtml)
                         .addTo(leafletPinLayer);
                 });
             });
+        }
+
+        function rotateThreeGlobeTo(lat, lng) {
+            autoRotateGlobe = false;
+            targetRot.x = lat * (Math.PI / 180);
+            targetRot.y = -(lng + 90) * (Math.PI / 180);
         }
 
         function selectContinentFilter(contKey) {
@@ -2331,7 +2512,7 @@
                 const el = document.getElementById(`cont-pill-${k}`);
                 if (!el) return;
                 el.className = k === contKey
-                    ? 'px-3 py-1 rounded-full text-[11px] font-black bg-sky-500 text-slate-950 transition cursor-pointer shrink-0 shadow'
+                    ? 'px-3 py-1 rounded-full text-[11px] font-black bg-sky-400 text-slate-950 transition cursor-pointer shrink-0 shadow'
                     : 'px-3 py-1 rounded-full text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition cursor-pointer shrink-0';
             });
 
@@ -2339,18 +2520,16 @@
             renderLeafletPins();
 
             const camMap = {
-                ALL: { lat: 24, lng: 122, alt: 2.0, zoom: 2 },
-                ASIA: { lat: 28, lng: 112, alt: 1.45, zoom: 3 },
-                EUROPE: { lat: 50, lng: 14, alt: 1.35, zoom: 4 },
-                AMERICAS: { lat: 14, lng: -85, alt: 1.75, zoom: 3 },
-                AFRICA: { lat: 2, lng: 22, alt: 1.6, zoom: 3 },
-                OCEANIA: { lat: -24, lng: 138, alt: 1.45, zoom: 3 }
+                ALL: { lat: 24, lng: 122, zoom: 2 },
+                ASIA: { lat: 28, lng: 112, zoom: 3 },
+                EUROPE: { lat: 50, lng: 14, zoom: 4 },
+                AMERICAS: { lat: 14, lng: -85, zoom: 3 },
+                AFRICA: { lat: 2, lng: 22, zoom: 3 },
+                OCEANIA: { lat: -24, lng: 138, zoom: 3 }
             };
             const target = camMap[contKey] || camMap.ALL;
-            if (globeInstance) {
-                if (globeInstance.controls()) globeInstance.controls().autoRotate = (contKey === 'ALL');
-                globeInstance.pointOfView({ lat: target.lat, lng: target.lng, altitude: target.alt }, 850);
-            }
+            rotateThreeGlobeTo(target.lat, target.lng);
+            if (contKey === 'ALL') autoRotateGlobe = true;
             if (leafletInstance) {
                 leafletInstance.flyTo([target.lat, target.lng], target.zoom, { duration: 1.0 });
             }
@@ -2364,29 +2543,82 @@
             return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
         }
 
+        function createCurvedLatLngs(p1, p2, segments = 40) {
+            const pts = [];
+            const dLat = p2[0] - p1[0];
+            const dLng = p2[1] - p1[1];
+            const dist = Math.hypot(dLat, dLng);
+            const offset = Math.min(18, dist * 0.18);
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments;
+                const lat = p1[0] + dLat * t + Math.sin(Math.PI * t) * offset;
+                const lng = p1[1] + dLng * t;
+                pts.push([lat, lng]);
+            }
+            return pts;
+        }
+
         function animateFlightArc(targetCity) {
             const dist = calcDistanceKm(prevPoint.lat, prevPoint.lng, targetCity.lat, targetCity.lng);
-            globeArcs.push({ startLat: prevPoint.lat, startLng: prevPoint.lng, endLat: targetCity.lat, endLng: targetCity.lng });
-            if (globeInstance) {
-                if (globeInstance.controls()) globeInstance.controls().autoRotate = false;
-                renderGlobeData();
-                globeInstance.pointOfView({ lat: targetCity.lat, lng: targetCity.lng, altitude: 1.35 }, 950);
+
+            // 1) 3D Globe 비행 호 + 이동 비행기 업데이트
+            if (earthGroup) {
+                const vStart = latLngToVector3(prevPoint.lat, prevPoint.lng, 2.02);
+                const vEnd = latLngToVector3(targetCity.lat, targetCity.lng, 2.02);
+                const vMid = vStart.clone().add(vEnd).multiplyScalar(0.5).normalize().multiplyScalar(2.02 + Math.min(0.65, dist / 14000));
+                globePlaneCurve = new THREE.QuadraticBezierCurve3(vStart, vMid, vEnd);
+                const arcGeo = new THREE.BufferGeometry().setFromPoints(globePlaneCurve.getPoints(48));
+                const arcMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+                const arcLine = new THREE.Line(arcGeo, arcMat);
+                earthGroup.add(arcLine);
+                globeArcMeshes.push(arcLine);
+
+                if (globePlaneMesh) {
+                    globePlaneMesh.visible = true;
+                    globePlaneProgress = 0;
+                }
+                rotateThreeGlobeTo(targetCity.lat, targetCity.lng);
             }
+
+            // 2) 2D 위성 지도 곡선 비행 항로 + 실시간 비행기 마커 애니메이션
             if (leafletInstance && leafletArcLayer) {
-                L.polyline([[prevPoint.lat, prevPoint.lng], [targetCity.lat, targetCity.lng]], {
+                const curvePts = createCurvedLatLngs([prevPoint.lat, prevPoint.lng], [targetCity.lat, targetCity.lng], 48);
+                L.polyline(curvePts, {
                     color: '#38BDF8',
                     weight: 3,
                     dashArray: '8, 8',
                     className: 'flight-arc-line'
                 }).addTo(leafletArcLayer);
+
+                if (leafletPlaneMarker) leafletArcLayer.removeLayer(leafletPlaneMarker);
+                if (leafletAnimFrame) cancelAnimationFrame(leafletAnimFrame);
+
+                const planeIcon = L.divIcon({
+                    html: '<div style="font-size:18px;filter:drop-shadow(0 0 6px #38bdf8);">✈️</div>',
+                    className: '',
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10]
+                });
+                leafletPlaneMarker = L.marker(curvePts[0], { icon: planeIcon }).addTo(leafletArcLayer);
+
+                let step = 0;
+                const movePlane = () => {
+                    step++;
+                    if (step < curvePts.length && leafletPlaneMarker) {
+                        leafletPlaneMarker.setLatLng(curvePts[step]);
+                        leafletAnimFrame = requestAnimationFrame(movePlane);
+                    }
+                };
+                leafletAnimFrame = requestAnimationFrame(movePlane);
                 leafletInstance.flyTo([targetCity.lat, targetCity.lng], 5, { duration: 1.1 });
             }
+
             prevPoint = { lat: targetCity.lat, lng: targetCity.lng };
             return dist;
         }
 
         /* =========================================================================
-           6. 설정 선택 & 퀴즈 진행 & 다국어 실시간 동기화 로직
+           6. 설정 선택 & 퀴즈 진행 (문항 내 국가명·국기 노출 원천 차단)
         ========================================================================= */
         function selectQuizType(type) {
             triggerSfx('click');
@@ -2407,8 +2639,8 @@
                 const btn = document.getElementById(`len-btn-${l}`);
                 if (!btn) return;
                 btn.className = l === len
-                    ? 'min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border-2 border-amber-400 bg-amber-950/30 text-center transition cursor-pointer flex flex-col items-center justify-center'
-                    : 'min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center';
+                    ? 'min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border-2 border-amber-400 bg-amber-950/30 text-center transition cursor-pointer flex flex-col items-center justify-center'
+                    : 'min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center';
             });
         }
 
@@ -2419,8 +2651,8 @@
                 const btn = document.getElementById(`diff-btn-${d}`);
                 if (!btn) return;
                 btn.className = d === diff
-                    ? 'min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border-2 border-emerald-400 bg-emerald-950/30 text-center transition cursor-pointer flex flex-col items-center justify-center'
-                    : 'min-h-[58px] sm:min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center';
+                    ? 'min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border-2 border-emerald-400 bg-emerald-950/30 text-center transition cursor-pointer flex flex-col items-center justify-center'
+                    : 'min-h-[60px] py-2 px-1 sm:px-1.5 rounded-xl border border-slate-700/80 bg-slate-900/65 hover:border-slate-500 text-center transition cursor-pointer flex flex-col items-center justify-center';
             });
         }
 
@@ -2471,8 +2703,10 @@
             hearts = 3;
             tripKm = 0;
             prevPoint = { lat: userHomeLocation.lat, lng: userHomeLocation.lng };
-            globeArcs = [];
-            renderGlobeData();
+
+            globeArcMeshes.forEach(m => earthGroup && earthGroup.remove(m));
+            globeArcMeshes = [];
+            if (globePlaneMesh) globePlaneMesh.visible = false;
             if (leafletArcLayer) leafletArcLayer.clearLayers();
 
             document.getElementById('setup-view').classList.add('hidden');
@@ -2557,7 +2791,8 @@
             const catBadge = document.getElementById('quiz-cat-badge');
 
             if (selectedQuizType === 'flag') {
-                catBadge.textContent = `🏳️ ${d.qFlagTitle}`;
+                // 국기 챌린지 모드: 국기 이미지 자체가 문제이므로 국기만 표시
+                catBadge.textContent = `🚩 ${d.qFlagTitle}`;
                 flagBox.classList.remove('hidden');
                 document.getElementById('flag-challenge-img').src = getFlagUrl(currentQ.id, 320);
                 qText.textContent = d.qFlagPrompt(cityName);
@@ -2569,20 +2804,22 @@
                 ]);
                 renderOptionButtons(opts);
             } else if (selectedQuizType === 'ox') {
+                // 스피드 O/X: 문항에 국가명과 국기를 절대 노출하지 않고 도시 설명 진위 판별
                 catBadge.textContent = `⭕❌ ${d.qOxTitle}`;
                 flagBox.classList.add('hidden');
                 const isTrue = Math.random() > 0.45;
-                const shownCountry = isTrue ? currentQ : shuffleDeck(COUNTRIES_DATA.filter(c => c.id !== currentQ.id))[0];
-                const shownCountryName = getCountryDisplayName(shownCountry);
-                qText.innerHTML = `<span class="inline-flex items-center gap-1.5 mr-1.5 px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-xs align-middle"><img src="${getFlagUrl(shownCountry.id)}" class="w-5 h-3.5 rounded"> <span class="text-sky-300 font-black">${shownCountryName}</span></span> ${d.qOxPrompt(cityName, shownCountryName)}`;
+                const shownClueObj = isTrue ? currentQ : shuffleDeck(ALL_CITIES_POOL.filter(x => x.city !== currentQ.city))[0];
+                qText.textContent = d.qOxPrompt(cityName, getCityClueText(shownClueObj));
                 renderOptionButtons([
                     { html: `<span>${d.oxTrue}</span>`, ok: isTrue },
                     { html: `<span>${d.oxFalse}</span>`, ok: !isTrue }
                 ]);
             } else {
+                // 4지선다 퀴즈: 문항과 배지에 국가명·국기 완전 비노출 (단서만 제시, 보기에서만 국가명·국기 표시)
                 catBadge.textContent = `🎯 ${d.qChoiceTitle}`;
                 flagBox.classList.add('hidden');
-                qText.innerHTML = `<span class="inline-flex items-center gap-1.5 mr-1.5 px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-xs align-middle"><img src="${getFlagUrl(currentQ.id)}" class="w-5 h-3.5 rounded"> <span class="text-sky-300 font-black">${cName}</span></span> ${d.qChoicePrompt(cName, clueTxt)}`;
+                qText.style.whiteSpace = 'pre-line';
+                qText.textContent = d.qChoicePrompt(clueTxt);
 
                 const others = shuffleDeck(ALL_CITIES_POOL.filter(x => x.city !== currentQ.city)).slice(0, 3);
                 const opts = shuffleDeck([
@@ -2615,7 +2852,7 @@
             triggerSfx('click');
             const d = I18N[currentLang] || I18N.ko;
             const h = document.getElementById('quiz-hint-text');
-            h.textContent = d.hintTemplate(getCountryDisplayName(currentQ), getCityDisplayName(currentQ).charAt(0), currentQ.imfGdp);
+            h.textContent = d.hintTemplate(getContinentLabel(currentQ.continent), getCityDisplayName(currentQ).charAt(0), currentQ.imfGdp);
             h.classList.remove('hidden');
         }
 
@@ -2672,6 +2909,12 @@
             localStorage.setItem('g9in_total_km', String(totalKm));
             document.getElementById('hud-mileage-text').textContent = `${totalKm.toLocaleString()} km`;
 
+            // 현재 위치를 도착 도시로 업데이트
+            const homeFlag = document.getElementById('hud-origin-flag');
+            const homeTxt = document.getElementById('hud-origin-text');
+            if (homeFlag) homeFlag.innerHTML = `<img src="${getFlagUrl(currentQ.id)}" alt="" class="w-4 h-3 rounded-sm object-cover">`;
+            if (homeTxt) homeTxt.textContent = `${getCountryDisplayName(currentQ)} ${getCityDisplayName(currentQ)}`;
+
             markCountryVisited(currentQ.id);
 
             const mult = selectedDiff === 'hard' ? 1.5 : selectedDiff === 'easy' ? 0.8 : 1.0;
@@ -2711,7 +2954,7 @@
             }
 
             document.getElementById('quiz-score-hud').textContent = score;
-            document.getElementById('fb-subtitle').innerHTML = `<img src="${getFlagUrl(currentQ.id)}" class="w-4 h-3 inline rounded mr-1"> ${getCountryDisplayName(currentQ)} · ${getCityDisplayName(currentQ)} (${dist.toLocaleString()} km)`;
+            document.getElementById('fb-subtitle').innerHTML = `<img src="${getFlagUrl(currentQ.id)}" class="w-4 h-3 inline rounded mr-1"> ${getCountryDisplayName(currentQ)} · ${getCityDisplayName(currentQ)} (+${dist.toLocaleString()} km)`;
             document.getElementById('fb-explanation').textContent = currentLang === 'ko'
                 ? `${currentQ.clue}. ${currentQ.summary}`
                 : `${currentQ.clueEn} — ${getCountryDisplayName(currentQ)} (${getContinentLabel(currentQ.continent)}).`;
@@ -2770,7 +3013,7 @@
         }
 
         /* =========================================================================
-           7. AI 현지 가이드 (Gemini) 8개 항목 네모칸 체크 선택 브리핑
+           7. AI 현지 가이드 8개 항목 네모칸 체크 선택 브리핑
         ========================================================================= */
         const AI_TOPIC_KEYS = ['history', 'landmark', 'economy', 'military', 'culture', 'cuisine', 'travel', 'olympics'];
 
@@ -2821,23 +3064,30 @@
             if (aiTopics.has('travel')) lines.push(`[${d.aiTopics.travel}] ${cityName} (${currentQ.lat.toFixed(1)}°, ${currentQ.lng.toFixed(1)}°)`);
             if (aiTopics.has('olympics')) {
                 const olyStr = (oly.summer.length + oly.winter.length) > 0
-                    ? `${d.summerOly} ${oly.summer.length}${d.olyUnit}, ${d.winterOly} ${oly.winter.length}${d.olyUnit}`
+                    ? `${d.summerOly} ${oly.summer.length}${d.olyUnit} / ${d.winterOly} ${oly.winter.length}${d.olyUnit}`
                     : d.olyNone;
                 lines.push(`[${d.aiTopics.olympics}] ${olyStr}`);
             }
-            out.textContent = lines.join('  |  ');
+            out.innerHTML = lines.map(l => `<div class="py-0.5 text-indigo-100">• ${l}</div>`).join('');
         }
 
         /* =========================================================================
-           8. 세계 탐험 도감 (80개국 · 200도시 + 동계·하계 올림픽 개최 정보)
+           8. 탐험 도감 모달 (동계·하계 올림픽 개최 정보 포함) & 국가 상세 모달
         ========================================================================= */
         let atlasFilter = 'ALL';
-        let atlasContinent = 'ALL';
-        let modalCountryId = 'KR';
+        let atlasCont = 'ALL';
+        let modalCountryObj = null;
+
+        function updateAtlasPill() {
+            const vCount = getVisitedCountries().length;
+            const pill = document.getElementById('atlas-count-pill');
+            if (pill) pill.textContent = `${vCount}/80`;
+        }
 
         function openAtlasModal() {
             triggerSfx('click');
             document.getElementById('atlas-modal').classList.remove('hidden');
+            renderAtlasMastery();
             renderAtlasCards();
         }
 
@@ -2845,163 +3095,147 @@
             document.getElementById('atlas-modal').classList.add('hidden');
         }
 
+        function renderAtlasMastery() {
+            const visited = getVisitedCountries();
+            const conts = ['ASIA', 'EUROPE', 'AMERICAS', 'AFRICA', 'OCEANIA'];
+            const bar = document.getElementById('atlas-mastery-bar');
+            document.getElementById('atlas-header-sub').textContent = `${visited.length} / 80 Countries · 200 Cities`;
+
+            bar.innerHTML = conts.map(k => {
+                const total = COUNTRIES_DATA.filter(c => c.continent === k).length;
+                const done = COUNTRIES_DATA.filter(c => c.continent === k && visited.includes(c.id)).length;
+                return `
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl py-1.5 px-1">
+                        <div class="font-bold text-slate-400 text-[10px] truncate">${getContinentLabel(k)}</div>
+                        <div class="font-black text-sky-400 text-xs">${done}/${total}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
         function setAtlasFilter(f) {
+            triggerSfx('click');
             atlasFilter = f;
             ['ALL', 'VISITED', 'UNVISITED', 'OLYMPICS'].forEach(k => {
-                const btn = document.getElementById(`afilt-${k}`);
-                if (!btn) return;
-                if (k === f) {
-                    btn.className = k === 'OLYMPICS'
-                        ? 'px-2.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-[11px] cursor-pointer shrink-0'
-                        : 'px-2.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-black text-[11px] cursor-pointer shrink-0';
-                } else {
-                    btn.className = k === 'OLYMPICS'
+                const el = document.getElementById(`afilt-${k}`);
+                if (!el) return;
+                el.className = k === f
+                    ? 'px-2.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-black text-[11px] cursor-pointer shrink-0'
+                    : k === 'OLYMPICS'
                         ? 'px-2.5 py-2 rounded-xl bg-slate-900 text-amber-300 border border-amber-500/40 font-bold text-[11px] cursor-pointer shrink-0'
                         : 'px-2.5 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 font-bold text-[11px] cursor-pointer shrink-0';
-                }
             });
             renderAtlasCards();
         }
 
-        function setAtlasContinent(cont) {
-            atlasContinent = cont;
+        function setAtlasContinent(c) {
+            triggerSfx('click');
+            atlasCont = c;
             ['ALL', 'ASIA', 'EUROPE', 'AMERICAS', 'AFRICA', 'OCEANIA'].forEach(k => {
-                const btn = document.getElementById(`acont-${k}`);
-                if (!btn) return;
-                btn.className = k === cont
+                const el = document.getElementById(`acont-${k}`);
+                if (!el) return;
+                el.className = k === c
                     ? 'px-3 py-1 rounded-full bg-sky-500/25 border border-sky-400 text-sky-300 text-xs font-extrabold cursor-pointer shrink-0'
                     : 'px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold cursor-pointer shrink-0';
             });
             renderAtlasCards();
         }
 
-        function formatOlyList(items) {
-            return items.map(x => `${x.year} ${currentLang === 'ko' ? x.city : x.cityEn}`).join(', ');
-        }
-
         function renderAtlasCards() {
             const grid = document.getElementById('atlas-cards-grid');
-            const bar = document.getElementById('atlas-mastery-bar');
-            if (!grid) return;
-
+            const q = (document.getElementById('atlas-search-box').value || '').trim().toLowerCase();
             const visited = getVisitedCountries();
-            const visitedCities = COUNTRIES_DATA.filter(c => visited.includes(c.id)).reduce((s, c) => s + c.cities.length, 0);
-            document.getElementById('atlas-header-sub').textContent = `${visited.length} / 80 Countries · ${visitedCities} / 200 Cities`;
-
-            if (bar) {
-                const contList = [
-                    { key: 'ASIA', icon: '🌏' },
-                    { key: 'EUROPE', icon: '🏰' },
-                    { key: 'AMERICAS', icon: '🗽' },
-                    { key: 'AFRICA', icon: '🦁' },
-                    { key: 'OCEANIA', icon: '🦘' }
-                ];
-                bar.innerHTML = contList.map(item => {
-                    const tot = COUNTRIES_DATA.filter(x => x.continent === item.key).length;
-                    const don = COUNTRIES_DATA.filter(x => x.continent === item.key && visited.includes(x.id)).length;
-                    return `<div class="p-1.5 rounded-xl bg-slate-950 border border-slate-800 font-black text-white">${item.icon} ${don}/${tot}</div>`;
-                }).join('');
-            }
-
-            const q = String(document.getElementById('atlas-search-box')?.value || '').toLowerCase().trim();
-            const dict = I18N[currentLang] || I18N.ko;
+            const d = I18N[currentLang] || I18N.ko;
 
             const filtered = COUNTRIES_DATA.filter(c => {
-                if (atlasContinent !== 'ALL' && c.continent !== atlasContinent) return false;
                 const isVis = visited.includes(c.id);
                 const oly = c.olympics || { summer: [], winter: [] };
                 const hasOly = (oly.summer.length + oly.winter.length) > 0;
                 if (atlasFilter === 'VISITED' && !isVis) return false;
                 if (atlasFilter === 'UNVISITED' && isVis) return false;
                 if (atlasFilter === 'OLYMPICS' && !hasOly) return false;
+                if (atlasCont !== 'ALL' && c.continent !== atlasCont) return false;
                 if (q) {
-                    const mName = c.name.toLowerCase().includes(q) || c.nameEn.toLowerCase().includes(q) || c.id.toLowerCase().includes(q);
-                    const mCity = c.cities.some(ct => ct.name.toLowerCase().includes(q) || ct.nameEn.toLowerCase().includes(q));
-                    const mOly = [...oly.summer, ...oly.winter].some(o => o.city.toLowerCase().includes(q) || o.cityEn.toLowerCase().includes(q) || String(o.year).includes(q));
-                    if (!mName && !mCity && !mOly) return false;
+                    const olyStr = [...oly.summer, ...oly.winter].map(e => `${e.year} ${e.city} ${e.cityEn}`).join(' ').toLowerCase();
+                    const hay = `${c.name} ${c.nameEn} ${c.cities.map(x => `${x.name} ${x.nameEn}`).join(' ')} ${olyStr}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
                 }
                 return true;
             });
 
-            grid.innerHTML = '';
-            filtered.forEach(c => {
+            grid.innerHTML = filtered.map(c => {
                 const isVis = visited.includes(c.id);
                 const oly = c.olympics || { summer: [], winter: [] };
-                const sumTxt = oly.summer.length > 0 ? `${oly.summer.length}${dict.olyUnit} (${formatOlyList(oly.summer)})` : dict.olyNone;
-                const winTxt = oly.winter.length > 0 ? `${oly.winter.length}${dict.olyUnit} (${formatOlyList(oly.winter)})` : dict.olyNone;
-                const citiesStr = c.cities.map(x => getCityDisplayName(x)).join(', ');
+                const sBadge = oly.summer.length > 0
+                    ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-[10px]">${d.summerOly} ${oly.summer.length}${d.olyUnit}</span>`
+                    : '';
+                const wBadge = oly.winter.length > 0
+                    ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-black text-[10px]">${d.winterOly} ${oly.winter.length}${d.olyUnit}</span>`
+                    : '';
 
-                const card = document.createElement('div');
-                card.className = `p-3.5 rounded-2xl border transition cursor-pointer hover:-translate-y-0.5 flex flex-col justify-between ${isVis ? 'bg-slate-900/95 border-sky-500/45 shadow-lg' : 'bg-slate-950/85 border-slate-800/80 opacity-85'}`;
-                card.onclick = () => openCountryDetailModal(c.id);
-                card.innerHTML = `
-                    <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <img src="${getFlagUrl(c.id)}" alt="${c.name}" class="w-8 h-6 object-cover rounded border border-white/25 shrink-0">
-                                <div class="truncate">
-                                    <div class="font-black text-xs sm:text-sm text-white truncate">${getCountryDisplayName(c)}</div>
-                                    <div class="text-[10px] text-slate-400">${getContinentLabel(c.continent)} · ${c.cities.length} Cities</div>
-                                </div>
+                return `
+                    <div onclick="openCountryDetailModal('${c.id}')" class="p-3 rounded-2xl border ${isVis ? 'border-emerald-500/40 bg-slate-900/90' : 'border-slate-800 bg-slate-950/75 opacity-85'} hover:border-sky-400 transition cursor-pointer space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <img src="${getFlagUrl(c.id)}" alt="" class="w-7 h-5 object-cover rounded border border-white/20 shrink-0">
+                                <div class="font-extrabold text-xs text-white truncate">${getCountryDisplayName(c)}</div>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${isVis ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-slate-800 text-slate-400'}">
-                                ${isVis ? dict.afiltVisited : dict.afiltUnvisited}
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${isVis ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                                ${isVis ? '✓' : 'LOCK'}
                             </span>
                         </div>
-                        <div class="text-[11px] text-slate-300 truncate mb-1">📍 ${citiesStr}</div>
-                        <div class="text-[10px] text-sky-400 font-bold truncate mb-2">📊 2026 IMF ${c.imfGdp}</div>
-                    </div>
-                    <div class="pt-2 border-t border-slate-800/90 space-y-1 text-[10px]">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="px-1.5 py-0.5 rounded font-black shrink-0 ${oly.summer.length > 0 ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40' : 'bg-slate-900 text-slate-500 border border-slate-800'}">${dict.summerOly}</span>
-                            <span class="truncate ${oly.summer.length > 0 ? 'text-amber-100 font-bold' : 'text-slate-500'}">${sumTxt}</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="px-1.5 py-0.5 rounded font-black shrink-0 ${oly.winter.length > 0 ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40' : 'bg-slate-900 text-slate-500 border border-slate-800'}">${dict.winterOly}</span>
-                            <span class="truncate ${oly.winter.length > 0 ? 'text-cyan-100 font-bold' : 'text-slate-500'}">${winTxt}</span>
+                        <div class="text-[11px] text-slate-400 truncate">${c.cities.map(x => getCityDisplayName(x)).join(' · ')}</div>
+                        <div class="flex items-center justify-between gap-1 pt-0.5 flex-wrap">
+                            <span class="text-[10px] font-bold text-sky-400">${c.imfGdp}</span>
+                            <div class="flex items-center gap-1">${sBadge}${wBadge}</div>
                         </div>
                     </div>
                 `;
-                grid.appendChild(card);
-            });
+            }).join('');
         }
 
         function openCountryDetailModal(countryId) {
             const c = COUNTRIES_DATA.find(x => x.id === countryId);
             if (!c) return;
-            modalCountryId = c.id;
             triggerSfx('click');
-
-            const dict = I18N[currentLang] || I18N.ko;
-            const oly = c.olympics || { summer: [], winter: [] };
-            const cap = c.cities.find(x => x.isCapital) || c.cities[0];
+            modalCountryObj = c;
+            const d = I18N[currentLang] || I18N.ko;
 
             document.getElementById('cm-flag').src = getFlagUrl(c.id, 160);
-            document.getElementById('cm-name').textContent = `${getCountryDisplayName(c)} (${c.nameEn})`;
-            document.getElementById('cm-sub').textContent = `${getContinentLabel(c.continent)} · ${getCityDisplayName(cap)} (${c.cities.length} Cities)`;
+            document.getElementById('cm-name').textContent = getCountryDisplayName(c);
+            const cap = c.cities.find(x => x.isCapital) || c.cities[0];
+            document.getElementById('cm-sub').textContent = `${getContinentLabel(c.continent)} · ${getCityDisplayName(cap)}`;
             document.getElementById('cm-imf').textContent = c.imfGdp;
             document.getElementById('cm-gfp').textContent = c.gfpRank;
             document.getElementById('cm-orgs').textContent = c.intlOrgs;
-            document.getElementById('cm-oly-heading').textContent = dict.olyHeading;
 
-            const sumDetail = oly.summer.length > 0 ? `${oly.summer.length}${dict.olyUnit} — ${formatOlyList(oly.summer)}` : dict.olyNone;
-            const winDetail = oly.winter.length > 0 ? `${oly.winter.length}${dict.olyUnit} — ${formatOlyList(oly.winter)}` : dict.olyNone;
+            // 하계 · 동계 올림픽 개최 정보 상세 렌더링
+            const oly = c.olympics || { summer: [], winter: [] };
+            const sList = oly.summer.length > 0
+                ? oly.summer.map(e => `${e.year} ${currentLang === 'ko' ? e.city : e.cityEn}`).join(', ')
+                : d.olyNone;
+            const wList = oly.winter.length > 0
+                ? oly.winter.map(e => `${e.year} ${currentLang === 'ko' ? e.city : e.cityEn}`).join(', ')
+                : d.olyNone;
+
             document.getElementById('cm-oly-grid').innerHTML = `
-                <div class="p-2 rounded-xl border ${oly.summer.length > 0 ? 'bg-amber-500/15 border-amber-400/40 text-amber-100' : 'bg-slate-950/70 border-slate-800 text-slate-400'}">
-                    <span class="font-black">${dict.summerOly}:</span> <span class="font-bold">${sumDetail}</span>
+                <div class="px-2.5 py-2 rounded-xl bg-slate-950/90 border border-amber-500/30">
+                    <div class="text-[10px] font-black text-amber-300">${d.summerOly} (${oly.summer.length}${d.olyUnit})</div>
+                    <div class="text-[11px] font-bold text-slate-200 mt-0.5">${sList}</div>
                 </div>
-                <div class="p-2 rounded-xl border ${oly.winter.length > 0 ? 'bg-cyan-500/15 border-cyan-400/40 text-cyan-100' : 'bg-slate-950/70 border-slate-800 text-slate-400'}">
-                    <span class="font-black">${dict.winterOly}:</span> <span class="font-bold">${winDetail}</span>
+                <div class="px-2.5 py-2 rounded-xl bg-slate-950/90 border border-cyan-500/30">
+                    <div class="text-[10px] font-black text-cyan-300">${d.winterOly} (${oly.winter.length}${d.olyUnit})</div>
+                    <div class="text-[11px] font-bold text-slate-200 mt-0.5">${wList}</div>
                 </div>
             `;
 
             document.getElementById('cm-summary').textContent = currentLang === 'ko'
                 ? c.summary
-                : `${getCountryDisplayName(c)} (${getContinentLabel(c.continent)}) — 2026 IMF ${c.imfGdp}, GFP ${c.gfpRank}, ${c.intlOrgs}.`;
+                : `${getCountryDisplayName(c)} (${getContinentLabel(c.continent)}) — ${c.imfGdp}, ${c.gfpRank}.`;
 
-            document.getElementById('cm-cities').innerHTML = c.cities.map(ct => `
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${ct.isCapital ? 'bg-rose-500/20 border border-rose-400/50 text-rose-200' : 'bg-slate-900 border border-slate-700 text-slate-200'}">
-                    ${ct.isCapital ? '🟥 ' : '🟡 '}${getCityDisplayName(ct)}
+            document.getElementById('cm-cities').innerHTML = c.cities.map(city => `
+                <span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">
+                    ${city.isCapital ? '★ ' : '📍 '}${getCityDisplayName(city)}
                 </span>
             `).join('');
 
@@ -3013,53 +3247,63 @@
         }
 
         function setCountryAsHome() {
-            const c = COUNTRIES_DATA.find(x => x.id === modalCountryId);
-            if (!c) return;
-            const cap = c.cities.find(x => x.isCapital) || c.cities[0];
-            userHomeLocation = { countryId: c.id, cityKo: cap.name, cityEn: cap.nameEn, lat: cap.lat, lng: cap.lng };
+            if (!modalCountryObj) return;
+            const cap = modalCountryObj.cities.find(x => x.isCapital) || modalCountryObj.cities[0];
+            userHomeLocation = {
+                countryId: modalCountryObj.id,
+                cityKo: cap.name,
+                cityEn: cap.nameEn,
+                lat: cap.lat,
+                lng: cap.lng
+            };
             localStorage.setItem('g9in_home', JSON.stringify(userHomeLocation));
             prevPoint = { lat: cap.lat, lng: cap.lng };
-            refreshHudOrigin();
+            refreshHomeHud();
             closeCountryDetailModal();
-            showToast(`🛫 ${getCountryDisplayName(c)} · ${getCityDisplayName(cap)}`, 'success');
+            closeAtlasModal();
+            flyToModalCountry();
         }
 
         function flyToModalCountry() {
-            const c = COUNTRIES_DATA.find(x => x.id === modalCountryId);
-            if (!c) return;
-            const cap = c.cities[0];
+            if (!modalCountryObj) return;
+            const cap = modalCountryObj.cities.find(x => x.isCapital) || modalCountryObj.cities[0];
             closeCountryDetailModal();
             closeAtlasModal();
-            animateFlightArc(cap);
+            rotateThreeGlobeTo(cap.lat, cap.lng);
+            if (leafletInstance) leafletInstance.flyTo([cap.lat, cap.lng], 5, { duration: 1.0 });
+        }
+
+        function refreshHomeHud() {
+            const c = COUNTRIES_DATA.find(x => x.id === userHomeLocation.countryId) || COUNTRIES_DATA[0];
+            const flagEl = document.getElementById('hud-origin-flag');
+            const txtEl = document.getElementById('hud-origin-text');
+            if (flagEl) flagEl.innerHTML = `<img src="${getFlagUrl(c.id)}" alt="" class="w-4 h-3 rounded-sm object-cover">`;
+            const cityDisplay = currentLang === 'ko' ? userHomeLocation.cityKo : userHomeLocation.cityEn;
+            if (txtEl) txtEl.textContent = `${getCountryDisplayName(c)} ${cityDisplay}`;
         }
 
         /* =========================================================================
-           9. 1:1 배틀 모달 & 800×680 PNG 탐험 인증 카드 & 1:1 문의
+           9. 1:1 대결 방 & 800x680 PNG 인증 카드 & 공식 이메일/문의
         ========================================================================= */
         function openBattleModal() {
             triggerSfx('click');
-            randomizeBattleCode();
+            if (!document.getElementById('battle-code-input').value) randomizeBattleCode();
             document.getElementById('battle-modal').classList.remove('hidden');
         }
-
         function closeBattleModal() {
             document.getElementById('battle-modal').classList.add('hidden');
         }
-
         function randomizeBattleCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let code = '';
-            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
-            document.getElementById('battle-code-input').value = code;
+            let out = '';
+            for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            document.getElementById('battle-code-input').value = out;
         }
-
         function launchBattleGame() {
             const code = (document.getElementById('battle-code-input').value || 'G9IN26').toUpperCase();
             let seed = 0;
             for (let i = 0; i < code.length; i++) seed = seed * 31 + code.charCodeAt(i);
             closeBattleModal();
-            selectJourneyLength('5');
-            showToast(`⚡ Room #${code}`, 'info');
             startExpedition(seed, true);
         }
 
@@ -3070,63 +3314,68 @@
             canvas.height = 680;
             const ctx = canvas.getContext('2d');
 
-            const bg = ctx.createLinearGradient(0, 0, 800, 680);
-            bg.addColorStop(0, '#050B18');
-            bg.addColorStop(0.5, '#0D1E3D');
-            bg.addColorStop(1, '#060D1F');
-            ctx.fillStyle = bg;
+            const grad = ctx.createLinearGradient(0, 0, 800, 680);
+            grad.addColorStop(0, '#070D1D');
+            grad.addColorStop(0.5, '#0F1C3A');
+            grad.addColorStop(1, '#060913');
+            ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 800, 680);
 
             ctx.strokeStyle = '#38BDF8';
-            ctx.lineWidth = 4;
+            ctx.lineWidth = 5;
             ctx.strokeRect(24, 24, 752, 632);
 
-            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(38, 38, 724, 604);
-
             ctx.fillStyle = '#38BDF8';
-            ctx.font = '900 18px Inter, sans-serif';
-            ctx.fillText('WWW.G9IN.COM · WORLD EXPLORATION PASSPORT', 60, 85);
+            ctx.font = 'bold 17px sans-serif';
+            ctx.fillText('WWW.G9IN.COM  |  GLOBAL EXPLORATION CERTIFICATE', 52, 74);
 
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = '900 36px Pretendard, Inter, sans-serif';
-            ctx.fillText('지구안에서 세계 탐험 인증서', 60, 140);
+            ctx.font = '900 36px sans-serif';
+            ctx.fillText('WORLD EXPLORER PASSPORT', 52, 128);
 
             const visited = getVisitedCountries();
             const totalKm = parseInt(localStorage.getItem('g9in_total_km') || '0', 10);
-            const bestPts = parseInt(localStorage.getItem('g9in_best_pts') || String(score), 10);
+            const best = parseInt(localStorage.getItem('g9in_best_pts') || '0', 10);
 
-            const stats = [
-                { label: 'EXPLORED COUNTRIES', val: `${visited.length} / 80`, color: '#34D399' },
-                { label: 'TOTAL FLIGHT DISTANCE', val: `${totalKm.toLocaleString()} km`, color: '#38BDF8' },
-                { label: 'HIGHEST EXPEDITION SCORE', val: `${bestPts.toLocaleString()} PTS`, color: '#FBBF24' }
+            const boxes = [
+                { label: 'ATLAS UNLOCKED', val: `${visited.length} / 80 COUNTRIES`, color: '#10B981' },
+                { label: 'FLIGHT MILEAGE', val: `${totalKm.toLocaleString()} KM`, color: '#38BDF8' },
+                { label: 'HIGHEST SCORE', val: `${best.toLocaleString()} PTS`, color: '#F59E0B' }
             ];
-
-            stats.forEach((st, idx) => {
-                const y = 200 + idx * 105;
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-                ctx.fillRect(60, y, 680, 84);
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-                ctx.lineWidth = 1.5;
-                ctx.strokeRect(60, y, 680, 84);
-
+            boxes.forEach((b, idx) => {
+                const bx = 52 + idx * 238;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.fillRect(bx, 168, 220, 108);
+                ctx.strokeStyle = b.color;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(bx, 168, 220, 108);
                 ctx.fillStyle = '#94A3B8';
-                ctx.font = '700 13px Inter, sans-serif';
-                ctx.fillText(st.label, 85, y + 30);
-
-                ctx.fillStyle = st.color;
-                ctx.font = '900 28px Inter, sans-serif';
-                ctx.fillText(st.val, 85, y + 66);
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(b.label, bx + 16, 202);
+                ctx.fillStyle = b.color;
+                ctx.font = '900 20px sans-serif';
+                ctx.fillText(b.val, bx + 16, 244);
             });
 
-            ctx.fillStyle = '#CBD5E1';
-            ctx.font = '700 15px Pretendard, Inter, sans-serif';
-            ctx.fillText(`ISSUED: ${new Date().toISOString().slice(0, 10)}   |   HOME BASE: ${userHomeLocation.cityEn.toUpperCase()}`, 60, 565);
+            ctx.fillStyle = '#E2E8F0';
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillText('VERIFIED REGIONS: ASIA · EUROPE · AMERICAS · AFRICA · OCEANIA', 52, 326);
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '14px sans-serif';
+            ctx.fillText(`ISSUED ON: ${new Date().toISOString().slice(0, 10)}  |  80 COUNTRIES · 200 CITIES · OLYMPICS ARCHIVE`, 52, 358);
 
-            ctx.fillStyle = '#FBBF24';
-            ctx.font = '900 16px Inter, sans-serif';
-            ctx.fillText('VERIFIED BY G9IN.COM 3D GLOBE & SATELLITE PLATFORM', 60, 605);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+            ctx.fillRect(52, 396, 696, 175);
+            ctx.fillStyle = '#38BDF8';
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillText('OFFICIAL CERTIFICATION BY WWW.G9IN.COM', 76, 434);
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = '14px sans-serif';
+            ctx.fillText('This explorer has navigated the 3D Interactive Globe & Satellite Map,', 76, 470);
+            ctx.fillText('mastering world capitals, 2026 IMF/GFP indicators, and Olympic host cities.', 76, 498);
+            ctx.fillStyle = '#F59E0B';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('CONTACT & PARTNERSHIP: info@g9in.com', 76, 540);
 
             document.getElementById('cert-preview-img').src = canvas.toDataURL('image/png');
             document.getElementById('cert-modal').classList.remove('hidden');
@@ -3141,54 +3390,185 @@
             if (!img || !img.src) return;
             const a = document.createElement('a');
             a.href = img.src;
-            a.download = `G9IN_World_Explorer_Certificate_${Date.now()}.png`;
+            a.download = `G9IN_Explorer_800x680_${new Date().toISOString().slice(0, 10)}.png`;
             a.click();
-            showToast('📥 800×680 PNG Saved!', 'success');
         }
 
         function copyOfficialEmail() {
-            const email = 'info@g9in.com';
-            const ta = document.createElement('textarea');
-            ta.value = email;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
             triggerSfx('click');
-            showToast('📋 info@g9in.com Copied!', 'success');
+            const email = 'info@g9in.com';
+            const tmp = document.createElement('textarea');
+            tmp.value = email;
+            document.body.appendChild(tmp);
+            tmp.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 info@g9in.com 복사 완료!', 'success');
+            } catch (e) {
+                showToast('✉️ info@g9in.com', 'info');
+            }
+            document.body.removeChild(tmp);
         }
 
         function openInquiryModal() {
             triggerSfx('click');
             document.getElementById('inquiry-modal').classList.remove('hidden');
         }
-
         function closeInquiryModal() {
             document.getElementById('inquiry-modal').classList.add('hidden');
         }
-
         function submitInquiry() {
             const type = document.getElementById('inq-type').value;
-            const reply = document.getElementById('inq-reply-email').value.trim();
-            const body = document.getElementById('inq-body').value.trim();
-            if (!body) {
-                showToast('Please enter your message.', 'warn');
-                return;
-            }
-            const subj = encodeURIComponent(`[WWW.G9IN.COM] ${type}`);
-            const mailBody = encodeURIComponent(`Reply Email: ${reply || 'N/A'}\n\n${body}`);
-            window.location.href = `mailto:info@g9in.com?subject=${subj}&body=${mailBody}`;
+            const reply = document.getElementById('inq-reply-email').value;
+            const body = document.getElementById('inq-body').value;
+            const subject = encodeURIComponent(`[WWW.G9IN.COM] ${type}`);
+            const mailBody = encodeURIComponent(`Reply Email: ${reply}\n\n${body}`);
+            window.open(`mailto:info@g9in.com?subject=${subject}&body=${mailBody}`, '_blank');
             closeInquiryModal();
-            showToast('✉️ Opening mail client for info@g9in.com', 'success');
         }
 
         /* =========================================================================
-           10. 7개 국어 드롭다운 & 전체 화면 실시간 번역 동기화
+           10. 7개 국어 드롭다운 제어 & UI 동기화
         ========================================================================= */
         function toggleLangDropdown(e) {
             if (e) e.stopPropagation();
             triggerSfx('click');
             document.getElementById('lang-dropdown-menu').classList.toggle('hidden');
+        }
+
+        function changeLanguage(langCode) {
+            currentLang = I18N[langCode] ? langCode : 'ko';
+            localStorage.setItem('g9in_lang', currentLang);
+            document.getElementById('lang-dropdown-menu').classList.add('hidden');
+            applyLanguageUI();
+            if (!document.getElementById('quiz-view').classList.contains('hidden') && currentQ) {
+                renderQuizRound();
+            }
+            if (!document.getElementById('atlas-modal').classList.contains('hidden')) {
+                renderAtlasMastery();
+                renderAtlasCards();
+            }
+        }
+
+        function applyLanguageUI() {
+            const d = I18N[currentLang] || I18N.ko;
+            document.getElementById('current-lang-label').textContent = currentLang.toUpperCase();
+
+            document.querySelectorAll('.lang-item').forEach(btn => {
+                btn.className = btn.dataset.lang === currentLang
+                    ? 'lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between text-sky-400 cursor-pointer'
+                    : 'lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between text-slate-200 cursor-pointer';
+            });
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el && val !== undefined) el.textContent = val;
+            };
+
+            setText('hero-brand-badge', d.brandBadge);
+            setText('btn-mode-globe', d.modeGlobe);
+            setText('btn-mode-satellite', d.modeSat);
+            setText('lbl-region-title', d.regionTitle);
+            setText('cont-pill-ALL', d.regAll);
+            setText('cont-pill-ASIA', d.regAsia);
+            setText('cont-pill-EUROPE', d.regEurope);
+            setText('cont-pill-AMERICAS', d.regAmericas);
+            setText('cont-pill-AFRICA', d.regAfrica);
+            setText('cont-pill-OCEANIA', d.regOceania);
+
+            setText('btn-atlas-txt', d.atlasBtn);
+            setText('btn-daily-txt', d.dailyBtn);
+            setText('btn-battle-txt', d.battleBtn);
+
+            setText('lbl-step1', d.step1);
+            setText('lbl-step2', d.step2);
+            setText('lbl-step3', d.step3);
+
+            setText('txt-qtype-choice-title', d.qChoiceTitle);
+            setText('txt-qtype-choice-desc', d.qChoiceDesc);
+            setText('txt-qtype-ox-title', d.qOxTitle);
+            setText('txt-qtype-ox-desc', d.qOxDesc);
+            setText('txt-qtype-flag-title', d.qFlagTitle);
+            setText('txt-qtype-flag-desc', d.qFlagDesc);
+
+            setText('txt-len-5-title', d.len5Title);
+            setText('txt-len-5-desc', d.len5Desc);
+            setText('txt-len-10-title', d.len10Title);
+            setText('txt-len-10-desc', d.len10Desc);
+            setText('txt-len-surv-title', d.lenSurvTitle);
+            setText('txt-len-surv-desc', d.lenSurvDesc);
+
+            setText('txt-diff-easy-title', d.diffEasyTitle);
+            setText('txt-diff-easy-desc', d.diffEasyDesc);
+            setText('txt-diff-norm-title', d.diffNormTitle);
+            setText('txt-diff-norm-desc', d.diffNormDesc);
+            setText('txt-diff-hard-title', d.diffHardTitle);
+            setText('txt-diff-hard-desc', d.diffHardDesc);
+
+            setText('btn-start-flight', d.startFlight);
+            setText('btn-hint-txt', d.hintBtn);
+            setText('lbl-surv-hearts', d.survHearts);
+            setText('txt-exit-confirm', d.exitConfirm);
+            setText('btn-exit-yes', d.exitYes);
+            setText('btn-exit-no', d.exitNo);
+
+            setText('btn-fb-profile', d.fbProfileBtn);
+            setText('fb-lbl-orgs', d.fbOrgsLbl);
+            setText('fb-lbl-oly', d.fbOlyLbl);
+            setText('btn-next-round-txt', d.nextRoundBtn);
+            setText('lbl-ai-guide-title', d.aiGuideTitle);
+            setText('btn-ai-briefing', d.aiBriefBtn);
+
+            setText('sum-main-title', d.sumTitle);
+            setText('sum-lbl-score', d.sumScore);
+            setText('sum-lbl-acc', d.sumAcc);
+            setText('sum-lbl-dist', d.sumDist);
+            setText('sum-lbl-col', d.sumCol);
+            setText('btn-sum-cert', d.sumCertBtn);
+            setText('btn-sum-replay', d.sumReplayBtn);
+            setText('btn-sum-home', d.sumHomeBtn);
+
+            setText('atlas-header-title', d.atlasTitle);
+            setText('btn-atlas-cert', d.atlasCertBtn);
+            const searchBox = document.getElementById('atlas-search-box');
+            if (searchBox) searchBox.placeholder = d.atlasSearchPh;
+            setText('afilt-ALL', d.afiltAll);
+            setText('afilt-VISITED', d.afiltVisited);
+            setText('afilt-UNVISITED', d.afiltUnvisited);
+            setText('afilt-OLYMPICS', d.afiltOlympics);
+
+            setText('cm-lbl-orgs', d.fbOrgsLbl);
+            setText('cm-oly-heading', d.olyHeading);
+            setText('cm-lbl-hist', d.cmHistLbl);
+            setText('cm-lbl-cities', d.cmCitiesLbl);
+            setText('btn-cm-home', d.cmHomeBtn);
+            setText('btn-cm-fly', d.cmFlyBtn);
+
+            setText('bat-modal-title', d.batTitle);
+            setText('bat-modal-desc', d.batDesc);
+            setText('bat-code-lbl', d.batCodeLbl);
+            setText('btn-bat-rand', d.batRandBtn);
+            setText('btn-bat-start', d.batStartBtn);
+
+            setText('cert-modal-title', d.certTitle);
+            setText('btn-cert-save', d.certSaveBtn);
+            setText('btn-cert-close', d.certCloseBtn);
+
+            setText('inq-title', d.inqTitle);
+            setText('inq-lbl-type', d.inqTypeLbl);
+            setText('inq-lbl-email', d.inqEmailLbl);
+            setText('inq-lbl-msg', d.inqMsgLbl);
+            setText('btn-inq-send', d.inqSendBtn);
+            setText('btn-inq-copy', d.inqCopyBtn);
+
+            setText('footer-brand-name', d.brandName);
+            setText('footer-tagline', d.footerTag);
+            setText('btn-footer-inquiry', d.footerInq);
+
+            renderAiTopicCheckboxes();
+            refreshHomeHud();
+            renderGlobeData();
+            renderLeafletPins();
         }
 
         document.addEventListener('click', (e) => {
@@ -3199,163 +3579,18 @@
             }
         });
 
-        function refreshHudOrigin() {
-            const c = COUNTRIES_DATA.find(x => x.id === userHomeLocation.countryId) || COUNTRIES_DATA[0];
-            const flagEl = document.getElementById('hud-origin-flag');
-            const txtEl = document.getElementById('hud-origin-text');
-            if (flagEl) flagEl.innerHTML = `<img src="${getFlagUrl(c.id)}" alt="" class="w-4 h-3 rounded-sm object-cover">`;
-            const cityDisp = currentLang === 'ko' ? userHomeLocation.cityKo : userHomeLocation.cityEn;
-            if (txtEl) txtEl.textContent = `${getCountryDisplayName(c)} ${cityDisp}`;
-        }
-
-        function updateAtlasPill() {
-            const visited = getVisitedCountries();
-            const pill = document.getElementById('atlas-count-pill');
-            if (pill) pill.textContent = `${visited.length}/80`;
-        }
-
-        function changeLanguage(lang) {
-            currentLang = I18N[lang] ? lang : 'ko';
-            localStorage.setItem('g9in_lang', currentLang);
-            document.getElementById('lang-dropdown-menu').classList.add('hidden');
-            document.getElementById('current-lang-label').textContent = currentLang.toUpperCase();
-
-            document.querySelectorAll('.lang-item').forEach(btn => {
-                const isSel = btn.dataset.lang === currentLang;
-                btn.className = `lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between ${isSel ? 'text-sky-400' : 'text-slate-200'} cursor-pointer`;
-            });
-
-            applyTranslations();
-        }
-
-        function applyTranslations() {
-            const d = I18N[currentLang] || I18N.ko;
-
-            document.getElementById('hero-brand-badge').textContent = d.brandBadge;
-            document.getElementById('btn-mode-globe').textContent = d.modeGlobe;
-            document.getElementById('btn-mode-satellite').textContent = d.modeSat;
-            document.getElementById('lbl-region-title').textContent = d.regionTitle;
-
-            document.getElementById('cont-pill-ALL').textContent = d.regAll;
-            document.getElementById('cont-pill-ASIA').textContent = d.regAsia;
-            document.getElementById('cont-pill-EUROPE').textContent = d.regEurope;
-            document.getElementById('cont-pill-AMERICAS').textContent = d.regAmericas;
-            document.getElementById('cont-pill-AFRICA').textContent = d.regAfrica;
-            document.getElementById('cont-pill-OCEANIA').textContent = d.regOceania;
-
-            document.getElementById('btn-atlas-txt').textContent = d.atlasBtn;
-            document.getElementById('btn-daily-txt').textContent = d.dailyBtn;
-            document.getElementById('btn-battle-txt').textContent = d.battleBtn;
-
-            document.getElementById('lbl-step1').textContent = d.step1;
-            document.getElementById('lbl-step2').textContent = d.step2;
-            document.getElementById('lbl-step3').textContent = d.step3;
-
-            document.getElementById('txt-qtype-choice-title').textContent = d.qChoiceTitle;
-            document.getElementById('txt-qtype-choice-desc').textContent = d.qChoiceDesc;
-            document.getElementById('txt-qtype-ox-title').textContent = d.qOxTitle;
-            document.getElementById('txt-qtype-ox-desc').textContent = d.qOxDesc;
-            document.getElementById('txt-qtype-flag-title').textContent = d.qFlagTitle;
-            document.getElementById('txt-qtype-flag-desc').textContent = d.qFlagDesc;
-
-            document.getElementById('txt-len-5-title').textContent = d.len5Title;
-            document.getElementById('txt-len-5-desc').textContent = d.len5Desc;
-            document.getElementById('txt-len-10-title').textContent = d.len10Title;
-            document.getElementById('txt-len-10-desc').textContent = d.len10Desc;
-            document.getElementById('txt-len-surv-title').textContent = d.lenSurvTitle;
-            document.getElementById('txt-len-surv-desc').textContent = d.lenSurvDesc;
-
-            document.getElementById('txt-diff-easy-title').textContent = d.diffEasyTitle;
-            document.getElementById('txt-diff-easy-desc').textContent = d.diffEasyDesc;
-            document.getElementById('txt-diff-norm-title').textContent = d.diffNormTitle;
-            document.getElementById('txt-diff-norm-desc').textContent = d.diffNormDesc;
-            document.getElementById('txt-diff-hard-title').textContent = d.diffHardTitle;
-            document.getElementById('txt-diff-hard-desc').textContent = d.diffHardDesc;
-
-            document.getElementById('btn-start-flight').textContent = d.startFlight;
-            document.getElementById('btn-hint-txt').textContent = d.hintBtn;
-            document.getElementById('lbl-surv-hearts').textContent = d.survHearts;
-            document.getElementById('txt-exit-confirm').textContent = d.exitConfirm;
-            document.getElementById('btn-exit-yes').textContent = d.exitYes;
-            document.getElementById('btn-exit-no').textContent = d.exitNo;
-
-            document.getElementById('btn-fb-profile').textContent = d.fbProfileBtn;
-            document.getElementById('fb-lbl-orgs').textContent = d.fbOrgsLbl;
-            document.getElementById('fb-lbl-oly').textContent = d.fbOlyLbl;
-            document.getElementById('btn-next-round-txt').textContent = d.nextRoundBtn;
-            document.getElementById('lbl-ai-guide-title').textContent = d.aiGuideTitle;
-            document.getElementById('btn-ai-briefing').textContent = d.aiBriefBtn;
-
-            document.getElementById('sum-main-title').textContent = d.sumTitle;
-            document.getElementById('sum-lbl-score').textContent = d.sumScore;
-            document.getElementById('sum-lbl-acc').textContent = d.sumAcc;
-            document.getElementById('sum-lbl-dist').textContent = d.sumDist;
-            document.getElementById('sum-lbl-col').textContent = d.sumCol;
-            document.getElementById('btn-sum-cert').textContent = d.sumCertBtn;
-            document.getElementById('btn-sum-replay').textContent = d.sumReplayBtn;
-            document.getElementById('btn-sum-home').textContent = d.sumHomeBtn;
-
-            document.getElementById('atlas-header-title').textContent = d.atlasTitle;
-            document.getElementById('btn-atlas-cert').textContent = d.atlasCertBtn;
-            document.getElementById('atlas-search-box').placeholder = d.atlasSearchPh;
-            document.getElementById('afilt-ALL').textContent = d.afiltAll;
-            document.getElementById('afilt-VISITED').textContent = d.afiltVisited;
-            document.getElementById('afilt-UNVISITED').textContent = d.afiltUnvisited;
-            document.getElementById('afilt-OLYMPICS').textContent = d.afiltOlympics;
-
-            document.getElementById('cm-lbl-orgs').textContent = d.fbOrgsLbl;
-            document.getElementById('cm-lbl-hist').textContent = d.cmHistLbl;
-            document.getElementById('cm-lbl-cities').textContent = d.cmCitiesLbl;
-            document.getElementById('btn-cm-home').textContent = d.cmHomeBtn;
-            document.getElementById('btn-cm-fly').textContent = d.cmFlyBtn;
-
-            document.getElementById('bat-modal-title').textContent = d.batTitle;
-            document.getElementById('bat-modal-desc').textContent = d.batDesc;
-            document.getElementById('bat-code-lbl').textContent = d.batCodeLbl;
-            document.getElementById('btn-bat-rand').textContent = d.batRandBtn;
-            document.getElementById('btn-bat-start').textContent = d.batStartBtn;
-
-            document.getElementById('cert-modal-title').textContent = d.certTitle;
-            document.getElementById('btn-cert-save').textContent = d.certSaveBtn;
-            document.getElementById('btn-cert-close').textContent = d.certCloseBtn;
-
-            document.getElementById('inq-title').textContent = d.inqTitle;
-            document.getElementById('inq-lbl-type').textContent = d.inqTypeLbl;
-            document.getElementById('inq-lbl-email').textContent = d.inqEmailLbl;
-            document.getElementById('inq-lbl-msg').textContent = d.inqMsgLbl;
-            document.getElementById('btn-inq-send').textContent = d.inqSendBtn;
-            document.getElementById('btn-inq-copy').textContent = d.inqCopyBtn;
-
-            document.getElementById('footer-brand-name').textContent = d.brandName;
-            document.getElementById('footer-tagline').textContent = d.footerTag;
-            document.getElementById('btn-footer-inquiry').textContent = d.footerInq;
-
-            refreshHudOrigin();
-            renderAiTopicCheckboxes();
-            renderGlobeData();
-            renderLeafletPins();
-
-            if (!document.getElementById('quiz-view').classList.contains('hidden') && currentQ && !isAnswered) {
-                renderQuizRound();
-            }
-            if (!document.getElementById('atlas-modal').classList.contains('hidden')) {
-                renderAtlasCards();
-            }
-        }
-
-        /* =========================================================================
-           11. 앱 초기화 부트스트랩
-        ========================================================================= */
-        window.addEventListener('DOMContentLoaded', () => {
+        window.onload = function () {
             const best = parseInt(localStorage.getItem('g9in_best_pts') || '0', 10);
-            const totalKm = parseInt(localStorage.getItem('g9in_total_km') || '0', 10);
             document.getElementById('lbl-best-score').textContent = `BEST: ${best.toLocaleString()} PTS`;
+
+            const totalKm = parseInt(localStorage.getItem('g9in_total_km') || '0', 10);
             document.getElementById('hud-mileage-text').textContent = `${totalKm.toLocaleString()} km`;
 
             updateAtlasPill();
+            applyLanguageUI();
             initHeroViewport();
-            changeLanguage(currentLang);
-        });
+            animateThreeLoop();
+        };
     </script>
 </body>
 </html>
