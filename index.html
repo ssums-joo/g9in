@@ -123,6 +123,34 @@
             animation: dashFlow 0.9s linear infinite;
         }
 
+        /* 위성 지도 레이더 맥동 애니메이션 & 커스텀 툴팁 */
+        @keyframes radarPulse {
+            0% { transform: scale(0.8); opacity: 0.85; }
+            70% { transform: scale(2.2); opacity: 0; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .sat-pulse-ring {
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            animation: radarPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+            pointer-events: none;
+        }
+        .sat-city-tooltip {
+            background: rgba(6, 9, 19, 0.94) !important;
+            border: 1px solid rgba(56, 189, 248, 0.65) !important;
+            color: #F8FAFC !important;
+            border-radius: 12px !important;
+            padding: 4px 10px !important;
+            font-family: 'Pretendard', sans-serif !important;
+            font-weight: 800 !important;
+            font-size: 11px !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65) !important;
+        }
+        .sat-city-tooltip::before {
+            border-top-color: rgba(56, 189, 248, 0.65) !important;
+        }
+
         @keyframes popFade {
             0% { opacity: 0; transform: translateY(8px) scale(0.98); }
             100% { opacity: 1; transform: translateY(0) scale(1); }
@@ -165,6 +193,32 @@
         <!-- 3D 지구본 핀 호버 툴팁 -->
         <div id="globe-tooltip" class="hidden fixed z-[1400] px-2.5 py-1 rounded-xl bg-slate-950/95 border border-sky-400/60 text-white text-xs font-extrabold pointer-events-none shadow-xl"></div>
 
+        <!-- 3D 지구본 전용 줌 컨트롤 (3D 지구본 모드 활성화 시 표시) -->
+        <div id="globe-hud-controls" class="pointer-events-auto absolute top-13 sm:top-14 right-2.5 sm:right-5 z-[1060] flex flex-col gap-1.5">
+            <button type="button" onclick="zoomThreeGlobe(-0.75)" class="hud-pill hover:bg-slate-800 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white font-black text-sm transition cursor-pointer" title="Zoom In">+</button>
+            <button type="button" onclick="zoomThreeGlobe(0.75)" class="hud-pill hover:bg-slate-800 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white font-black text-sm transition cursor-pointer" title="Zoom Out">−</button>
+            <button type="button" onclick="resetThreeGlobeZoom()" class="hud-pill hover:bg-slate-800 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-sky-300 text-xs transition cursor-pointer" title="Reset Zoom">🌐</button>
+        </div>
+
+        <!-- 위성 지도 전용 전술 HUD 컨트롤 (위성 지도 모드 활성화 시 표시) -->
+        <div id="satellite-hud-controls" class="hidden pointer-events-none">
+            <!-- 우측 중단: 위성 줌 인/아웃 & 홈 복귀 -->
+            <div class="pointer-events-auto absolute top-13 sm:top-14 right-2.5 sm:right-5 z-[1060] flex flex-col gap-1.5">
+                <button type="button" onclick="zoomSatelliteMap(1)" class="hud-pill hover:bg-slate-800 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white font-black text-sm transition cursor-pointer" title="Zoom In">+</button>
+                <button type="button" onclick="zoomSatelliteMap(-1)" class="hud-pill hover:bg-slate-800 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white font-black text-sm transition cursor-pointer" title="Zoom Out">−</button>
+                <button type="button" onclick="resetSatelliteToHome()" class="hud-pill hover:bg-slate-800 w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-amber-300 text-xs transition cursor-pointer" title="Reset to Current Base">🎯</button>
+            </div>
+
+            <!-- 하단 중앙: 실시간 위성 좌표 및 고도 텔레메트리 바 -->
+            <div class="hidden md:flex absolute bottom-2.5 left-1/2 -translate-x-1/2 z-[1055] hud-pill px-3.5 py-1 rounded-full items-center gap-3 text-[10px] font-mono font-bold text-sky-300">
+                <span id="sat-telemetry-coords">LAT 24.00° · LNG 122.00°</span>
+                <span class="text-slate-600">|</span>
+                <span id="sat-telemetry-zoom" class="text-amber-300">ZOOM 2.5x · ORBIT</span>
+                <span class="text-slate-600">|</span>
+                <span id="sat-telemetry-count" class="text-emerald-300">200 CITIES</span>
+            </div>
+        </div>
+
         <!-- 상단 HUD 바 (중복 태그 제거 및 단일 지구 언어 드롭다운) -->
         <header class="absolute top-0 left-0 right-0 z-[1100] px-2.5 sm:px-5 pt-2.5 sm:pt-3.5 flex items-center justify-between gap-2 pointer-events-none">
             <!-- 좌측 HUD: 출발지 & 누적 비행 거리 -->
@@ -201,16 +255,18 @@
             </div>
         </header>
 
-        <!-- 히어로 하단 안내 배지 (좌측) & 3D 지구본 / 위성 지도 전환 버튼 (우측 하단) -->
-        <div class="absolute bottom-2.5 left-3 right-3 z-[1050] flex items-center justify-between gap-2 pointer-events-none text-[10px] sm:text-[11px]">
-            <span class="px-2.5 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-slate-700/90 text-slate-200 font-bold truncate shadow-lg">
-                🌐 <span id="hero-brand-badge">지구안에서 · WWW.G9IN.COM</span>
-            </span>
-            <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
-                <button type="button" id="btn-mode-globe" onclick="setHeroMapMode('globe')" class="px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap">
+        <!-- 히어로 하단 안내 배지 (좌측) & 3D 지구본 / 위성 지도 통합 캡슐 스위치 (우측 하단) -->
+        <div class="absolute bottom-2.5 sm:bottom-3 left-3 right-3 sm:left-5 sm:right-5 z-[1060] flex items-center justify-between gap-2 pointer-events-none text-[10px] sm:text-[11px]">
+            <div class="pointer-events-auto flex items-center gap-1.5 min-w-0">
+                <span class="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-slate-700/90 text-slate-200 font-bold truncate shadow-lg">
+                    🌐 <span id="hero-brand-badge">지구안에서 · WWW.G9IN.COM</span>
+                </span>
+            </div>
+            <div role="group" aria-label="지도 모드 전환" class="pointer-events-auto inline-flex items-center p-1 rounded-full bg-slate-950/90 backdrop-blur-xl border border-sky-400/45 shadow-2xl shrink-0 ml-auto gap-0.5">
+                <button type="button" id="btn-mode-globe" onclick="setHeroMapMode('globe')" class="px-3 sm:px-3.5 h-7 sm:h-8 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition-all duration-200 cursor-pointer whitespace-nowrap shadow">
                     🌐 3D 지구본
                 </button>
-                <button type="button" id="btn-mode-satellite" onclick="setHeroMapMode('satellite')" class="hud-pill hover:bg-slate-800 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full text-slate-200 font-bold text-[11px] sm:text-xs transition cursor-pointer whitespace-nowrap">
+                <button type="button" id="btn-mode-satellite" onclick="setHeroMapMode('satellite')" class="px-3 sm:px-3.5 h-7 sm:h-8 rounded-full text-slate-300 hover:text-white font-bold text-[11px] sm:text-xs transition-all duration-200 cursor-pointer whitespace-nowrap">
                     🛰️ 위성 지도
                 </button>
             </div>
@@ -663,6 +719,11 @@
                     <p id="cm-summary" class="text-slate-200 leading-relaxed text-xs sm:text-sm"></p>
                 </div>
 
+                <div id="cm-landmarks-box" class="hidden bg-emerald-950/25 border border-emerald-500/35 rounded-2xl p-3.5 space-y-2">
+                    <div id="cm-lbl-landmarks" class="text-xs font-extrabold text-emerald-300">🏛️ 대표 국가 랜드마크 (위성·3D 보기)</div>
+                    <div id="cm-landmarks" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+                </div>
+
                 <div>
                     <div id="cm-lbl-cities" class="text-xs font-extrabold text-amber-400 mb-2">📍 수록 탐험 도시</div>
                     <div id="cm-cities" class="flex flex-wrap gap-1.5"></div>
@@ -777,6 +838,11 @@
                 brandBadge: '지구안에서 · WWW.G9IN.COM',
                 modeGlobe: '🌐 3D 지구본',
                 modeSat: '🛰️ 위성 지도',
+                landmarkOn: '랜드마크 ON',
+                landmarkOff: '랜드마크 OFF',
+                landmarkSatZoom: '🛰️ 위성 초근접(16x)',
+                landmarkGlobeView: '🌐 3D 보기',
+                cmLandmarksLbl: '🏛️ 대표 국가 랜드마크 (클릭 시 위성·3D 이동)',
                 regionTitle: '탐험 구역',
                 regAll: '🌐 전체 세계',
                 regAsia: '🌏 아시아',
@@ -887,6 +953,11 @@
                 brandBadge: 'IN EARTH · WWW.G9IN.COM',
                 modeGlobe: '🌐 3D Globe',
                 modeSat: '🛰️ Satellite',
+                landmarkOn: 'Landmarks ON',
+                landmarkOff: 'Landmarks OFF',
+                landmarkSatZoom: '🛰️ Satellite Zoom (16x)',
+                landmarkGlobeView: '🌐 3D View',
+                cmLandmarksLbl: '🏛️ Iconic Country Landmarks (Click to Inspect)',
                 regionTitle: 'Region',
                 regAll: '🌐 Global',
                 regAsia: '🌏 Asia',
@@ -997,6 +1068,11 @@
                 brandBadge: 'EN LA TIERRA · WWW.G9IN.COM',
                 modeGlobe: '🌐 Globo 3D',
                 modeSat: '🛰️ Satélite',
+                landmarkOn: 'Monumentos ON',
+                landmarkOff: 'Monumentos OFF',
+                landmarkSatZoom: '🛰️ Satélite (16x)',
+                landmarkGlobeView: '🌐 Vista 3D',
+                cmLandmarksLbl: '🏛️ Monumentos Emblemáticos',
                 regionTitle: 'Región',
                 regAll: '🌐 Mundial',
                 regAsia: '🌏 Asia',
@@ -1107,6 +1183,11 @@
                 brandBadge: '在地球中 · WWW.G9IN.COM',
                 modeGlobe: '🌐 3D地球仪',
                 modeSat: '🛰️ 卫星地图',
+                landmarkOn: '地标 ON',
+                landmarkOff: '地标 OFF',
+                landmarkSatZoom: '🛰️ 卫星超近景(16x)',
+                landmarkGlobeView: '🌐 3D查看',
+                cmLandmarksLbl: '🏛️ 国家代表性地标（点击定位）',
                 regionTitle: '探索区域',
                 regAll: '🌐 全球',
                 regAsia: '🌏 亚洲',
@@ -1217,6 +1298,11 @@
                 brandBadge: '地球の中で · WWW.G9IN.COM',
                 modeGlobe: '🌐 3D地球儀',
                 modeSat: '🛰️ 衛星地図',
+                landmarkOn: 'ランドマーク ON',
+                landmarkOff: 'ランドマーク OFF',
+                landmarkSatZoom: '🛰️ 衛星超接近(16x)',
+                landmarkGlobeView: '🌐 3D表示',
+                cmLandmarksLbl: '🏛️ 代表的なランドマーク（クリックで移動）',
                 regionTitle: '探検エリア',
                 regAll: '🌐 全世界',
                 regAsia: '🌏 アジア',
@@ -1327,6 +1413,11 @@
                 brandBadge: 'TRONG TRÁI ĐẤT · WWW.G9IN.COM',
                 modeGlobe: '🌐 Địa cầu 3D',
                 modeSat: '🛰️ Vệ tinh',
+                landmarkOn: 'Địa danh ON',
+                landmarkOff: 'Địa danh OFF',
+                landmarkSatZoom: '🛰️ Phóng to vệ tinh (16x)',
+                landmarkGlobeView: '🌐 Xem 3D',
+                cmLandmarksLbl: '🏛️ Địa danh biểu tượng quốc gia',
                 regionTitle: 'Khu vực',
                 regAll: '🌐 Toàn cầu',
                 regAsia: '🌏 Châu Á',
@@ -1437,6 +1528,11 @@
                 brandBadge: 'DI DALAM BUMI · WWW.G9IN.COM',
                 modeGlobe: '🌐 Bola Dunia 3D',
                 modeSat: '🛰️ Satelit',
+                landmarkOn: 'Markah Tanah ON',
+                landmarkOff: 'Markah Tanah OFF',
+                landmarkSatZoom: '🛰️ Zoom Satelit (16x)',
+                landmarkGlobeView: '🌐 Lihat 3D',
+                cmLandmarksLbl: '🏛️ Markah Tanah Ikonik Negara',
                 regionTitle: 'Wilayah',
                 regAll: '🌐 Global',
                 regAsia: '🌏 Asia',
@@ -1954,6 +2050,54 @@
             AT: { summer: [], winter: [{ year: 1964, city: '인스브루크', cityEn: 'Innsbruck' }, { year: 1976, city: '인스브루크', cityEn: 'Innsbruck' }] }
         };
 
+        // 전 세계 국가별 대표 랜드마크 정밀 좌표 데이터베이스 (3D 지구본 & 2D 위성 지도 초근접 탐험용)
+        const LANDMARKS_DB = [
+            { id: 'LM_KR_1', countryId: 'KR', continent: 'ASIA', icon: '🏯', name: '경복궁', nameEn: 'Gyeongbokgung Palace', lat: 37.5796, lng: 126.9770, desc: '조선 왕조의 법궁이자 광화문과 근정전이 보존된 서울의 대표 고궁', descEn: 'Main royal palace of the Joseon dynasty in central Seoul' },
+            { id: 'LM_KR_2', countryId: 'KR', continent: 'ASIA', icon: '🌋', name: '성산일출봉', nameEn: 'Seongsan Ilchulbong', lat: 33.4581, lng: 126.9425, desc: '바다 위 거대한 분화구 왕관 모양의 유네스코 세계자연유산 화산체', descEn: 'UNESCO volcanic tuff cone rising from the Jeju sea' },
+            { id: 'LM_JP_1', countryId: 'JP', continent: 'ASIA', icon: '🗻', name: '후지산', nameEn: 'Mount Fuji', lat: 35.3606, lng: 138.7274, desc: '해발 3,776m의 완벽한 원뿔형 성층화산이자 일본의 상징적 영봉', descEn: 'Iconic 3,776m symmetrical snow-capped stratovolcano' },
+            { id: 'LM_JP_2', countryId: 'JP', continent: 'ASIA', icon: '⛩️', name: '후시미 이나리 신사', nameEn: 'Fushimi Inari Taisha', lat: 34.9671, lng: 135.7727, desc: '산길을 따라 수천 개의 주홍빛 도리이가 터널을 이루는 교토의 명소', descEn: 'Famous Kyoto shrine with thousands of vermilion torii gates' },
+            { id: 'LM_TW_1', countryId: 'TW', continent: 'ASIA', icon: '🏙️', name: '타이베이 101', nameEn: 'Taipei 101', lat: 25.0339, lng: 121.5645, desc: '대나무 마디 형상의 높이 508m 초고층 랜드마크 마천루', descEn: '508m bamboo-inspired landmark skyscraper in Taipei' },
+            { id: 'LM_CN_1', countryId: 'CN', continent: 'ASIA', icon: '🧱', name: '만리장성 (팔달령)', nameEn: 'Great Wall of China', lat: 40.3598, lng: 116.0200, desc: '산맥 능선을 따라 수천 km 이어진 인류 최대 규모의 성곽 유산', descEn: 'Monumental ancient fortification winding across mountain ridges' },
+            { id: 'LM_CN_2', countryId: 'CN', continent: 'ASIA', icon: '🏯', name: '자금성 (고궁박물원)', nameEn: 'Forbidden City', lat: 39.9163, lng: 116.3972, desc: '명·청 시대 황제들이 거처한 세계 최대 규모의 목조 궁궐 단지', descEn: 'World’s largest imperial palace complex in central Beijing' },
+            { id: 'LM_VN_1', countryId: 'VN', continent: 'ASIA', icon: '⛵', name: '하롱베이', nameEn: 'Ha Long Bay', lat: 20.9101, lng: 107.1839, desc: '에메랄드빛 바다 위로 1,600여 개의 석회암 기암괴석이 솟은 만', descEn: 'Emerald bay dotted with 1,600+ towering limestone karsts' },
+            { id: 'LM_TH_1', countryId: 'TH', continent: 'ASIA', icon: '🛕', name: '왓 아룬 (새벽 사원)', nameEn: 'Wat Arun', lat: 13.7437, lng: 100.4888, desc: '차오프라야강변에 도자기 모자이크 첨탑이 빛나는 방콕의 사원', descEn: 'Riverside temple famous for its porcelain-encrusted spires' },
+            { id: 'LM_ID_1', countryId: 'ID', continent: 'ASIA', icon: '🛕', name: '보로부두르 사원', nameEn: 'Borobudur Temple', lat: -7.6079, lng: 110.2038, desc: '거대한 계단식 피라미드 구조와 504개의 불상을 품은 세계 최대 불교 사원', descEn: 'World’s largest Buddhist monument on Central Java' },
+            { id: 'LM_IN_1', countryId: 'IN', continent: 'ASIA', icon: '🕌', name: '타지마할', nameEn: 'Taj Mahal', lat: 27.1751, lng: 78.0421, desc: '순백의 대리석 돔과 완벽한 좌우 대칭 정원을 자랑하는 세계유산 영묘', descEn: 'Ivory-white marble mausoleum on the Yamuna River' },
+            { id: 'LM_TR_1', countryId: 'TR', continent: 'ASIA', icon: '🕌', name: '아야 소피아', nameEn: 'Hagia Sophia', lat: 41.0086, lng: 28.9802, desc: '동로마 비잔틴 거대 돔과 오스만 첨탑이 조화를 이루는 이스탄불 성당', descEn: 'Architectural marvel blending Byzantine dome & Ottoman minarets' },
+            { id: 'LM_SG_1', countryId: 'SG', continent: 'ASIA', icon: '🏨', name: '마리나 베이 샌즈', nameEn: 'Marina Bay Sands', lat: 1.2834, lng: 103.8607, desc: '세 개의 타워를 거대한 선박형 스카이파크가 연결하는 싱가포르 아이콘', descEn: 'Three towers crowned by the iconic SkyPark infinity deck' },
+            { id: 'LM_MY_1', countryId: 'MY', continent: 'ASIA', icon: '🗼', name: '페트로나스 트윈 타워', nameEn: 'Petronas Twin Towers', lat: 3.1579, lng: 101.7116, desc: '이슬람 기하학 문양과 스카이브리지가 연결된 88층 쌍둥이 빌딩', descEn: '88-story twin skyscrapers linked by a double-decker skybridge' },
+            { id: 'LM_AE_1', countryId: 'AE', continent: 'ASIA', icon: '🏙️', name: '부르즈 할리파', nameEn: 'Burj Khalifa', lat: 25.1972, lng: 55.2744, desc: '높이 828m, 163층에 달하는 세계 최고층 마천루', descEn: 'World’s tallest skyscraper soaring 828 meters above Dubai' },
+            { id: 'LM_KH_1', countryId: 'KH', continent: 'ASIA', icon: '🛕', name: '앙코르 와트', nameEn: 'Angkor Wat', lat: 13.4125, lng: 103.8670, desc: '거대한 해자와 연꽃 봉오리형 5개 중앙 탑을 품은 크메르 사원 단지', descEn: 'Vast Khmer temple complex surrounded by a grand moat' },
+            { id: 'LM_JO_1', countryId: 'JO', continent: 'ASIA', icon: '🏛️', name: '페트라 알 카즈네', nameEn: 'Al-Khazneh (Petra)', lat: 30.3222, lng: 35.4516, desc: '붉은 사암 절벽을 정교하게 깎아 만든 고대 나바테아 왕국의 보물 신전', descEn: 'Rose-red sandstone facade carved directly into a canyon cliff' },
+
+            { id: 'LM_IT_1', countryId: 'IT', continent: 'EUROPE', icon: '🏟️', name: '콜로세움', nameEn: 'Colosseum', lat: 41.8902, lng: 12.4922, desc: '고대 로마 제국의 최대 원형 경기장으로 5만 명을 수용했던 유산', descEn: 'Iconic ancient Roman oval amphitheater in central Rome' },
+            { id: 'LM_IT_2', countryId: 'IT', continent: 'EUROPE', icon: '🗼', name: '피사의 사탑', nameEn: 'Leaning Tower of Pisa', lat: 43.7230, lng: 10.3966, desc: '기울어진 대리석 원통형 종탑으로 유명한 토스카나의 세계유산', descEn: 'World-famous tilted freestanding marble bell tower' },
+            { id: 'LM_FR_1', countryId: 'FR', continent: 'EUROPE', icon: '🗼', name: '에펠탑', nameEn: 'Eiffel Tower', lat: 48.8584, lng: 2.2945, desc: '1889년 파리 만국박람회를 기념해 세워진 높이 330m 철제 탑', descEn: '330m wrought-iron lattice tower overlooking Paris' },
+            { id: 'LM_GB_1', countryId: 'GB', continent: 'EUROPE', icon: '🕰️', name: '빅벤 & 웨스트민스터 궁전', nameEn: 'Big Ben & Westminster', lat: 51.5007, lng: -0.1246, desc: '템스강변에 우뚝 솟은 영국 의회와 네오고딕 시계탑', descEn: 'Iconic Gothic Revival clock tower along the River Thames' },
+            { id: 'LM_GB_2', countryId: 'GB', continent: 'EUROPE', icon: '🪨', name: '스톤헨지', nameEn: 'Stonehenge', lat: 51.1789, lng: -1.8262, desc: '솔즈베리 평원에 원형으로 배열된 신석기 시대 거석 기념물', descEn: 'Prehistoric megalithic stone circle on Salisbury Plain' },
+            { id: 'LM_ES_1', countryId: 'ES', continent: 'EUROPE', icon: '⛪', name: '사그라다 파밀리아', nameEn: 'Sagrada Familia', lat: 41.4036, lng: 2.1744, desc: '천재 건축가 안토니 가우디가 설계한 유기적 곡선의 바르셀로나 대성당', descEn: 'Antoni Gaudi’s monumental unfinished basilica in Barcelona' },
+            { id: 'LM_DE_1', countryId: 'DE', continent: 'EUROPE', icon: '🏛️', name: '브란덴부르크 문', nameEn: 'Brandenburg Gate', lat: 52.5163, lng: 13.3777, desc: '네 마리 말이 이끄는 콰드리가 조각상이 얹힌 독일 통일의 상징문', descEn: '18th-century neoclassical monument symbolizing German unity' },
+            { id: 'LM_CH_1', countryId: 'CH', continent: 'EUROPE', icon: '🏔️', name: '마테호른', nameEn: 'Matterhorn', lat: 45.9766, lng: 7.6585, desc: '해발 4,478m의 날카로운 피라미드 봉우리를 자랑하는 알프스 명봉', descEn: '4,478m pyramid-shaped Alpine peak straddling Switzerland & Italy' },
+            { id: 'LM_GR_1', countryId: 'GR', continent: 'EUROPE', icon: '🏛️', name: '파르테논 신전 (아크로폴리스)', nameEn: 'Parthenon (Acropolis)', lat: 37.9715, lng: 23.7267, desc: '고대 아테네의 수호신 아테나에게 바쳐진 도리아식 대리석 신전', descEn: 'Classical Doric marble temple crowning the Athenian Acropolis' },
+            { id: 'LM_CZ_1', countryId: 'CZ', continent: 'EUROPE', icon: '🌉', name: '카를교', nameEn: 'Charles Bridge', lat: 50.0865, lng: 14.4114, desc: '블타바강 위 30개의 바로크 성인 조각상이 늘어선 중세 석조 다리', descEn: 'Historic medieval stone arch bridge lined with Baroque statues' },
+
+            { id: 'LM_US_1', countryId: 'US', continent: 'AMERICAS', icon: '🗽', name: '자유의 여신상', nameEn: 'Statue of Liberty', lat: 40.6892, lng: -74.0445, desc: '뉴욕항 리버티섬에서 횃불을 높이 든 자유와 민주주의의 상징', descEn: 'Colossal neoclassical sculpture on Liberty Island in NY Harbor' },
+            { id: 'LM_US_2', countryId: 'US', continent: 'AMERICAS', icon: '🌉', name: '금문교 (골든 게이트 브리지)', nameEn: 'Golden Gate Bridge', lat: 37.8199, lng: -122.4783, desc: '샌프란시스코 만과 태평양 해협을 가로지르는 주홍빛 현수교', descEn: 'Iconic International Orange suspension bridge spanning the Golden Gate' },
+            { id: 'LM_US_3', countryId: 'US', continent: 'AMERICAS', icon: '🏜️', name: '그랜드 캐니언', nameEn: 'Grand Canyon', lat: 36.1069, lng: -112.1129, desc: '콜로라도강이 수백만 년 동안 깎아 만든 장대한 붉은 지층 협곡', descEn: 'Immense red-rock gorge carved by the Colorado River' },
+            { id: 'LM_CA_1', countryId: 'CA', continent: 'AMERICAS', icon: '🌊', name: '나이아가라 폭포', nameEn: 'Niagara Falls', lat: 43.0896, lng: -79.0849, desc: '말발굽 모양의 거대한 물줄기가 굉음을 내며 쏟아지는 북미 대표 폭포', descEn: 'Massive Horseshoe Falls thundering on the Canada-US border' },
+            { id: 'LM_MX_1', countryId: 'MX', continent: 'AMERICAS', icon: '🛕', name: '치첸이트사 (엘 카스티요)', nameEn: 'Chichen Itza', lat: 20.6843, lng: -88.5678, desc: '춘분·추분마다 뱀 그림자가 계단을 내려오는 마야 문명 피라미드', descEn: 'Sacred Maya step-pyramid of Kukulcan on the Yucatan Peninsula' },
+            { id: 'LM_BR_1', countryId: 'BR', continent: 'AMERICAS', icon: '✝️', name: '코르코바두 예수상', nameEn: 'Christ the Redeemer', lat: -22.9519, lng: -43.2105, desc: '리우데자네이루 코르코바두 산 정상에서 두 팔을 벌린 38m 거대 석상', descEn: '38m Art Deco statue overlooking Rio de Janeiro from Corcovado' },
+            { id: 'LM_PE_1', countryId: 'PE', continent: 'AMERICAS', icon: '🏔️', name: '마추픽추', nameEn: 'Machu Picchu', lat: -13.1631, lng: -72.5450, desc: '해발 2,430m 안데스 산악 능선 위에 세워진 잉카의 공중 도시 유적', descEn: '15th-century Inca citadel perched high in the Andes Mountains' },
+
+            { id: 'LM_EG_1', countryId: 'EG', continent: 'AFRICA', icon: '🔺', name: '기자의 대피라미드 & 스핑크스', nameEn: 'Great Pyramids of Giza', lat: 29.9792, lng: 31.1342, desc: '고대 세계 7대 불가사의 중 유일하게 현존하는 쿠푸왕 피라미드와 스핑크스', descEn: 'Ancient royal pyramids & Great Sphinx on the Giza Plateau' },
+            { id: 'LM_ZA_1', countryId: 'ZA', continent: 'AFRICA', icon: '⛰️', name: '테이블 마운틴', nameEn: 'Table Mountain', lat: -33.9628, lng: 18.4098, desc: '식탁처럼 평평한 정상이 케이프타운 항구를 굽어보는 사암 산맥', descEn: 'Flat-topped sandstone mountain overlooking Cape Town bay' },
+            { id: 'LM_TZ_1', countryId: 'TZ', continent: 'AFRICA', icon: '🏔️', name: '킬리만자로산', nameEn: 'Mount Kilimanjaro', lat: -3.0674, lng: 37.3556, desc: '적도 인근 사바나 초원 위로 만년설이 빛나는 해발 5,895m 아프리카 최고봉', descEn: 'Africa’s highest snow-capped dormant volcano at 5,895m' },
+
+            { id: 'LM_AU_1', countryId: 'AU', continent: 'OCEANIA', icon: '🎭', name: '시드니 오페라 하우스', nameEn: 'Sydney Opera House', lat: -33.8568, lng: 151.2153, desc: '하얀 돛과 조개껍데기 모양의 지붕이 시드니 항구를 수놓는 현대 건축 걸작', descEn: 'Sail-shaped performing arts center on Sydney Harbour' },
+            { id: 'LM_AU_2', countryId: 'AU', continent: 'OCEANIA', icon: '🪨', name: '울룰루 (에어즈 록)', nameEn: 'Uluru (Ayers Rock)', lat: -25.3444, lng: 131.0369, desc: '호주 내륙 사막 한가운데 우뚝 솟아 일몰마다 붉게 물드는 거대 사암 바위', descEn: 'Sacred giant sandstone monolith in Australia’s Red Centre' },
+            { id: 'LM_NZ_1', countryId: 'NZ', continent: 'OCEANIA', icon: '🏞️', name: '밀포드 사운드', nameEn: 'Milford Sound', lat: -44.6414, lng: 167.8974, desc: '수직 절벽과 폭포, 마이터 피크가 빙하 협만을 이루는 피오르드 절경', descEn: 'Dramatic glacier-carved fiord framed by Mitre Peak' }
+        ];
+
         const COUNTRIES_DATA = RAW_WORLD_DB.map(r => ({
             id: r[0],
             name: r[1],
@@ -2035,33 +2179,113 @@
 
         let aiTopics = new Set(['history', 'landmark', 'economy', 'olympics']);
         let heroMode = localStorage.getItem('g9in_hero_mode') || 'globe';
+        let showLandmarks = true;
 
         // Three.js 3D Globe 상태
         let threeScene = null, threeCamera = null, threeRenderer = null, earthGroup = null;
         let globePinMeshes = [], globeArcMeshes = [], globePlaneMesh = null, globePlaneCurve = null, globePlaneProgress = 0;
         let isDraggingGlobe = false, prevMousePos = { x: 0, y: 0 }, targetRot = { x: 0.35, y: -2.2 }, autoRotateGlobe = true;
+        let targetGlobeZoom = window.innerWidth < 768 ? 6.4 : 5.7;
+        const GLOBE_MIN_ZOOM = 2.75;
+        const GLOBE_MAX_ZOOM = 9.5;
+        let pinchStartDist = 0, pinchStartZoom = targetGlobeZoom;
         const raycaster = new THREE.Raycaster();
         const mouseVec = new THREE.Vector2();
 
-        // Leaflet 2D Satellite 상태
+        // Leaflet 2D Satellite 상태 (무료 순수 위성 뷰 전용)
         let leafletInstance = null;
+        let leafletPureSatLayer = null;
+        let leafletFallbackLayer = null;
         let leafletArcLayer = null;
         let leafletPinLayer = null;
+        let leafletLandmarkLayer = null;
         let leafletPlaneMarker = null;
         let leafletAnimFrame = null;
+        let sessionFlightHistory = [];
 
         let bgmOn = false;
         let sfxOn = localStorage.getItem('g9in_sfx') !== 'off';
-        let audioCtx = null;
         let bgmTimer = null;
         let bgmStep = 0;
+        let audioCtx = null;
 
         function getVisitedCountries() {
-            const arr = JSON.parse(localStorage.getItem('g9in_visited') || 'null');
-            if (Array.isArray(arr) && arr.length > 0) return arr;
-            const init = ['KR', 'JP', 'TW', 'US', 'FR', 'IT', 'EG', 'AU'];
-            localStorage.setItem('g9in_visited', JSON.stringify(init));
-            return init;
+            const saved = JSON.parse(localStorage.getItem('g9in_visited') || 'null');
+            if (Array.isArray(saved) && saved.length > 0) return saved;
+            const defaults = ['KR', 'JP', 'US', 'FR', 'IT', 'GB', 'EG', 'AU'];
+            localStorage.setItem('g9in_visited', JSON.stringify(defaults));
+            return defaults;
+        }
+
+        function attachFreePureSatelliteLayer() {
+            if (!leafletInstance) return;
+            if (leafletPureSatLayer && leafletInstance.hasLayer(leafletPureSatLayer)) {
+                leafletInstance.removeLayer(leafletPureSatLayer);
+            }
+            if (leafletFallbackLayer && leafletInstance.hasLayer(leafletFallbackLayer)) {
+                leafletInstance.removeLayer(leafletFallbackLayer);
+                leafletFallbackLayer = null;
+            }
+
+            // API Key 불필요 무료 고해상도 Esri World Imagery 순수 위성 타일
+            leafletPureSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 18
+            });
+
+            let errorCount = 0;
+            leafletPureSatLayer.on('tileerror', () => {
+                errorCount++;
+                if (errorCount === 4 && leafletInstance && !leafletFallbackLayer) {
+                    leafletFallbackLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 18
+                    }).addTo(leafletInstance);
+                }
+            });
+
+            leafletPureSatLayer.addTo(leafletInstance);
+        }
+
+        function ensureLeafletMap() {
+            const satEl = document.getElementById('satellite-map-container');
+            if (!satEl || typeof L === 'undefined' || satEl.classList.contains('hidden')) return false;
+            if (satEl.clientWidth === 0 || satEl.clientHeight === 0) return false;
+
+            if (!leafletInstance) {
+                leafletInstance = L.map('satellite-map-container', {
+                    center: [24, 122],
+                    zoom: window.innerWidth < 768 ? 2 : 2.5,
+                    minZoom: 1.5,
+                    maxZoom: 18,
+                    zoomControl: false,
+                    worldCopyJump: true
+                });
+
+                attachFreePureSatelliteLayer();
+
+                leafletArcLayer = L.layerGroup().addTo(leafletInstance);
+                leafletPinLayer = L.layerGroup().addTo(leafletInstance);
+                leafletLandmarkLayer = L.layerGroup().addTo(leafletInstance);
+
+                leafletInstance.on('move zoomend', updateSatelliteTelemetry);
+                leafletInstance.on('mousemove', (e) => {
+                    const coordEl = document.getElementById('sat-telemetry-coords');
+                    if (coordEl && e.latlng) {
+                        const wrappedLng = ((((e.latlng.lng + 180) % 360) + 360) % 360) - 180;
+                        coordEl.textContent = `LAT ${e.latlng.lat.toFixed(2)}° · LNG ${wrappedLng.toFixed(2)}°`;
+                    }
+                });
+
+                renderLeafletPins();
+                renderLeafletLandmarks();
+                redrawSessionFlightHistory();
+                updateSatelliteTelemetry();
+            } else {
+                leafletInstance.invalidateSize();
+                renderLeafletLandmarks();
+                redrawSessionFlightHistory();
+                updateSatelliteTelemetry();
+            }
+            return true;
         }
 
         function markCountryVisited(code) {
@@ -2207,7 +2431,8 @@
 
             threeScene = new THREE.Scene();
             threeCamera = new THREE.PerspectiveCamera(42, wrapper.clientWidth / wrapper.clientHeight, 0.1, 1000);
-            threeCamera.position.z = window.innerWidth < 768 ? 6.4 : 5.7;
+            targetGlobeZoom = window.innerWidth < 768 ? 6.4 : 5.7;
+            threeCamera.position.z = targetGlobeZoom;
 
             threeRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
@@ -2255,38 +2480,32 @@
                 },
                 undefined,
                 () => {
-                    // 오프라인/로드 실패 시 그리드 와이어프레임 보강
-                    const wire = new THREE.Mesh(
-                        new THREE.SphereGeometry(2.005, 24, 24),
-                        new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.18 })
-                    );
-                    earthGroup.add(wire);
+                    // 텍스처 로드 실패 시 기본 블루-시안 지구 구체 유지
                 }
             );
+
             const earthMesh = new THREE.Mesh(earthGeo, earthMat);
             earthGroup.add(earthMesh);
 
-            // 대기권 글로우 링
-            const atmoMesh = new THREE.Mesh(
-                new THREE.SphereGeometry(2.08, 48, 48),
-                new THREE.MeshBasicMaterial({
-                    color: 0x38bdf8,
-                    transparent: true,
-                    opacity: 0.12,
-                    side: THREE.BackSide
-                })
-            );
-            earthGroup.add(atmoMesh);
+            // 위도/경도 그리드 와이어프레임
+            const gridGeo = new THREE.SphereGeometry(2.012, 24, 18);
+            const gridMat = new THREE.MeshBasicMaterial({
+                color: 0x38bdf8,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.14
+            });
+            earthGroup.add(new THREE.Mesh(gridGeo, gridMat));
 
-            // 비행기 인디케이터 (3D)
-            const planeGeo = new THREE.ConeGeometry(0.055, 0.16, 8);
+            // 3D 비행 궤적용 비행기 마커
+            const planeGeo = new THREE.ConeGeometry(0.055, 0.15, 6);
             planeGeo.rotateX(Math.PI / 2);
-            const planeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+            const planeMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
             globePlaneMesh = new THREE.Mesh(planeGeo, planeMat);
             globePlaneMesh.visible = false;
             earthGroup.add(globePlaneMesh);
 
-            // 마우스 & 터치 회전 인터랙션
+            // 마우스 & 터치 회전 + 휠/핀치 확대·축소 인터랙션
             const dom = threeRenderer.domElement;
             const onDown = (x, y) => {
                 isDraggingGlobe = true;
@@ -2297,12 +2516,21 @@
                 if (isDraggingGlobe) {
                     const dx = x - prevMousePos.x;
                     const dy = y - prevMousePos.y;
-                    targetRot.y += dx * 0.0065;
-                    targetRot.x = Math.max(-1.15, Math.min(1.15, targetRot.x + dy * 0.0065));
+                    // 확대 시 더욱 정밀하게 회전되도록 줌 거리에 비례한 회전 감도 적용
+                    const zoomFactor = Math.max(0.32, targetGlobeZoom / 6.0);
+                    targetRot.y += dx * 0.0065 * zoomFactor;
+                    targetRot.x = Math.max(-1.15, Math.min(1.15, targetRot.x + dy * 0.0065 * zoomFactor));
                     prevMousePos = { x, y };
                 }
             };
             const onUp = () => { isDraggingGlobe = false; };
+
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                autoRotateGlobe = false;
+                const step = e.deltaY * 0.0042;
+                targetGlobeZoom = Math.max(GLOBE_MIN_ZOOM, Math.min(GLOBE_MAX_ZOOM, targetGlobeZoom + step));
+            }, { passive: false });
 
             dom.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
             window.addEventListener('mousemove', (e) => {
@@ -2312,12 +2540,34 @@
             window.addEventListener('mouseup', onUp);
 
             dom.addEventListener('touchstart', (e) => {
-                if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+                if (e.touches.length === 1) {
+                    onDown(e.touches[0].clientX, e.touches[0].clientY);
+                } else if (e.touches.length === 2) {
+                    isDraggingGlobe = false;
+                    autoRotateGlobe = false;
+                    pinchStartDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    pinchStartZoom = targetGlobeZoom;
+                }
             }, { passive: true });
             dom.addEventListener('touchmove', (e) => {
-                if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+                if (e.touches.length === 1) {
+                    onMove(e.touches[0].clientX, e.touches[0].clientY);
+                } else if (e.touches.length === 2 && pinchStartDist > 0) {
+                    const curDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const scale = pinchStartDist / Math.max(10, curDist);
+                    targetGlobeZoom = Math.max(GLOBE_MIN_ZOOM, Math.min(GLOBE_MAX_ZOOM, pinchStartZoom * scale));
+                }
             }, { passive: true });
-            dom.addEventListener('touchend', onUp);
+            dom.addEventListener('touchend', () => {
+                onUp();
+                pinchStartDist = 0;
+            });
 
             dom.addEventListener('click', (e) => {
                 const rect = dom.getBoundingClientRect();
@@ -2368,6 +2618,20 @@
             earthGroup.rotation.x += (targetRot.x - earthGroup.rotation.x) * 0.08;
             earthGroup.rotation.y += (targetRot.y - earthGroup.rotation.y) * 0.08;
 
+            // 부드러운 카메라 확대/축소 보간 및 핀 스케일 보정
+            threeCamera.position.z += (targetGlobeZoom - threeCamera.position.z) * 0.14;
+            const pinScale = Math.max(0.48, Math.min(1.25, threeCamera.position.z / 5.8));
+            const pulse = 1 + Math.sin(Date.now() * 0.005) * 0.14;
+            for (let i = 0; i < globePinMeshes.length; i++) {
+                const m = globePinMeshes[i];
+                if (m.userData && m.userData.isLandmark) {
+                    m.scale.setScalar(pinScale * pulse);
+                    m.rotation.y += 0.03;
+                } else {
+                    m.scale.setScalar(pinScale);
+                }
+            }
+
             if (globePlaneMesh && globePlaneMesh.visible && globePlaneCurve) {
                 globePlaneProgress += 0.008;
                 if (globePlaneProgress > 1) globePlaneProgress = 0;
@@ -2390,48 +2654,60 @@
                     threeCamera.updateProjectionMatrix();
                     threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
                 }
-                if (leafletInstance) {
-                    const satEl = document.getElementById('satellite-map-container');
-                    if (satEl && !satEl.classList.contains('hidden') && satEl.clientWidth > 0 && satEl.clientHeight > 0) {
-                        leafletInstance.invalidateSize();
-                    }
+                if (leafletInstance && heroMode === 'satellite') {
+                    leafletInstance.invalidateSize();
                 }
             });
 
             setHeroMapMode(heroMode);
         }
 
-        function ensureLeafletMap() {
-            const satEl = document.getElementById('satellite-map-container');
-            if (!satEl || typeof L === 'undefined' || satEl.classList.contains('hidden')) return false;
-            if (satEl.clientWidth === 0 || satEl.clientHeight === 0) return false;
+        function zoomThreeGlobe(delta) {
+            triggerSfx('click');
+            autoRotateGlobe = false;
+            targetGlobeZoom = Math.max(GLOBE_MIN_ZOOM, Math.min(GLOBE_MAX_ZOOM, targetGlobeZoom + delta));
+        }
 
-            if (!leafletInstance) {
-                leafletInstance = L.map('satellite-map-container', {
-                    center: [24, 122],
-                    zoom: window.innerWidth < 768 ? 2 : 2.5,
-                    minZoom: 1.5,
-                    maxZoom: 15,
-                    zoomControl: false,
-                    worldCopyJump: true
-                });
+        function resetThreeGlobeZoom() {
+            triggerSfx('click');
+            targetGlobeZoom = window.innerWidth < 768 ? 6.4 : 5.7;
+            autoRotateGlobe = true;
+        }
 
-                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                    maxZoom: 18
-                }).addTo(leafletInstance);
+        function zoomSatelliteMap(delta) {
+            triggerSfx('click');
+            if (!ensureLeafletMap() || !leafletInstance) return;
+            const targetZoom = Math.max(1.5, Math.min(18, leafletInstance.getZoom() + delta));
+            leafletInstance.setZoom(targetZoom);
+        }
 
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', {
-                    maxZoom: 18,
-                    subdomains: 'abcd'
-                }).addTo(leafletInstance);
+        function resetSatelliteToHome() {
+            triggerSfx('fly');
+            if (!ensureLeafletMap() || !leafletInstance) return;
+            leafletInstance.flyTo([prevPoint.lat, prevPoint.lng], 5, { duration: 1.0 });
+        }
 
-                leafletPinLayer = L.layerGroup().addTo(leafletInstance);
-                leafletArcLayer = L.layerGroup().addTo(leafletInstance);
-                renderLeafletPins();
-            } else {
-                leafletInstance.invalidateSize();
+        function zoomToSatelliteStreet(lat, lng) {
+            triggerSfx('fly');
+            if (!ensureLeafletMap() || !leafletInstance) return;
+            leafletInstance.closePopup();
+            leafletInstance.flyTo([lat, lng], 13, { duration: 1.2 });
+        }
+
+        function updateSatelliteTelemetry() {
+            if (!leafletInstance) return;
+            const c = leafletInstance.getCenter();
+            const z = leafletInstance.getZoom();
+            const coordEl = document.getElementById('sat-telemetry-coords');
+            const zoomEl = document.getElementById('sat-telemetry-zoom');
+            if (coordEl) {
+                const wrappedLng = ((((c.lng + 180) % 360) + 360) % 360) - 180;
+                coordEl.textContent = `LAT ${c.lat.toFixed(2)}° · LNG ${wrappedLng.toFixed(2)}°`;
             }
-            return true;
+            if (zoomEl) {
+                const altLabel = z >= 11 ? 'STREET' : z >= 6 ? 'REGIONAL' : 'ORBIT';
+                zoomEl.textContent = `ZOOM ${z.toFixed(1)}x · ${altLabel}`;
+            }
         }
 
         function setHeroMapMode(mode) {
@@ -2440,14 +2716,18 @@
 
             const gDiv = document.getElementById('globe-container');
             const sDiv = document.getElementById('satellite-map-container');
+            const globeHud = document.getElementById('globe-hud-controls');
+            const satHud = document.getElementById('satellite-hud-controls');
             const btnG = document.getElementById('btn-mode-globe');
             const btnS = document.getElementById('btn-mode-satellite');
 
             if (heroMode === 'globe' && threeRenderer) {
                 gDiv.classList.remove('hidden');
                 sDiv.classList.add('hidden');
-                btnG.className = 'px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap';
-                btnS.className = 'hud-pill hover:bg-slate-800 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full text-slate-200 font-bold text-[11px] sm:text-xs transition cursor-pointer whitespace-nowrap';
+                if (globeHud) globeHud.classList.remove('hidden');
+                if (satHud) satHud.classList.add('hidden');
+                btnG.className = 'px-3 sm:px-3.5 h-7 sm:h-8 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition-all duration-200 cursor-pointer shadow whitespace-nowrap';
+                btnS.className = 'px-3 sm:px-3.5 h-7 sm:h-8 rounded-full text-slate-300 hover:text-white font-bold text-[11px] sm:text-xs transition-all duration-200 cursor-pointer whitespace-nowrap';
                 const wrapper = document.getElementById('hero-viewport');
                 if (wrapper) {
                     threeCamera.aspect = wrapper.clientWidth / wrapper.clientHeight;
@@ -2457,8 +2737,10 @@
             } else {
                 gDiv.classList.add('hidden');
                 sDiv.classList.remove('hidden');
-                btnS.className = 'px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap';
-                btnG.className = 'hud-pill hover:bg-slate-800 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full text-slate-200 font-bold text-[11px] sm:text-xs transition cursor-pointer whitespace-nowrap';
+                if (globeHud) globeHud.classList.add('hidden');
+                if (satHud) satHud.classList.remove('hidden');
+                btnS.className = 'px-3 sm:px-3.5 h-7 sm:h-8 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition-all duration-200 cursor-pointer shadow whitespace-nowrap';
+                btnG.className = 'px-3 sm:px-3.5 h-7 sm:h-8 rounded-full text-slate-300 hover:text-white font-bold text-[11px] sm:text-xs transition-all duration-200 cursor-pointer whitespace-nowrap';
                 requestAnimationFrame(() => {
                     ensureLeafletMap();
                 });
@@ -2486,32 +2768,225 @@
                     globePinMeshes.push(pin);
                 });
             });
+
+            // 3D 지구본 국가 랜드마크 비콘 (에메랄드 다이아몬드형 마커)
+            if (showLandmarks) {
+                LANDMARKS_DB.forEach(lm => {
+                    if (selectedContinent !== 'ALL' && lm.continent !== selectedContinent) return;
+                    const c = COUNTRIES_DATA.find(x => x.id === lm.countryId);
+                    if (!c) return;
+                    const pos = latLngToVector3(lm.lat, lm.lng, 2.055);
+                    const lmGeo = new THREE.OctahedronGeometry(0.044, 0);
+                    const lmMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+                    const lmMesh = new THREE.Mesh(lmGeo, lmMat);
+                    lmMesh.position.copy(pos);
+                    const lmTitle = currentLang === 'ko' ? lm.name : lm.nameEn;
+                    lmMesh.userData = {
+                        countryId: c.id,
+                        isLandmark: true,
+                        label: `${lm.icon} ${lmTitle} (${getCountryDisplayName(c)})`
+                    };
+                    earthGroup.add(lmMesh);
+                    globePinMeshes.push(lmMesh);
+                });
+            }
+        }
+
+        function renderLeafletLandmarks() {
+            if (!leafletLandmarkLayer) return;
+            leafletLandmarkLayer.clearLayers();
+            if (!showLandmarks) return;
+
+            const d = I18N[currentLang] || I18N.ko;
+
+            LANDMARKS_DB.forEach(lm => {
+                if (selectedContinent !== 'ALL' && lm.continent !== selectedContinent) return;
+                const c = COUNTRIES_DATA.find(x => x.id === lm.countryId);
+                if (!c) return;
+
+                const cName = getCountryDisplayName(c);
+                const lmName = currentLang === 'ko' ? lm.name : lm.nameEn;
+                const lmDesc = currentLang === 'ko' ? lm.desc : lm.descEn;
+
+                const markerHtml = `
+                    <div style="position:relative;width:24px;height:24px;display:flex;align-items:center;justify-content:center;">
+                        <span class="sat-pulse-ring" style="border:2px solid rgba(16, 185, 129, 0.7);"></span>
+                        <div style="width:22px;height:22px;background:linear-gradient(135deg,#059669,#0284c7);border:1.8px solid #fff;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,0.65);display:flex;align-items:center;justify-content:center;font-size:12px;">
+                            ${lm.icon}
+                        </div>
+                    </div>
+                `;
+
+                const icon = L.divIcon({
+                    html: markerHtml,
+                    className: '',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+
+                const popupHtml = `
+                    <div class="text-xs space-y-2 min-w-[215px] max-w-[250px]">
+                        <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-1.5">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="text-base shrink-0">${lm.icon}</span>
+                                <div class="truncate">
+                                    <div class="font-black text-emerald-300 text-xs truncate">${lmName}</div>
+                                    <div class="text-[10px] text-slate-300 font-bold flex items-center gap-1 truncate">
+                                        <img src="${getFlagUrl(c.id)}" class="w-4 h-2.5 rounded-sm object-cover inline">
+                                        <span>${cName}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[9px] font-black shrink-0">LANDMARK</span>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400">
+                            📍 ${lm.lat.toFixed(4)}°, ${lm.lng.toFixed(4)}°
+                        </div>
+                        <div class="text-[11px] text-slate-200 leading-snug">${lmDesc}</div>
+                        <div class="flex items-center gap-1.5 pt-0.5">
+                            <button type="button" onclick="inspectLandmarkOnMap(${lm.lat}, ${lm.lng}, 'satellite')" class="flex-1 px-2 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-[10px] cursor-pointer">${d.landmarkSatZoom}</button>
+                            <button type="button" onclick="openCountryDetailModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[10px] cursor-pointer">📘</button>
+                        </div>
+                    </div>
+                `;
+
+                L.marker([lm.lat, lm.lng], { icon, zIndexOffset: 500 })
+                    .bindTooltip(
+                        `<div class="flex items-center gap-1.5"><span>${lm.icon}</span><span class="text-emerald-300">${lmName}</span><span class="text-slate-400">· ${cName}</span></div>`,
+                        { direction: 'top', offset: [0, -10], className: 'sat-city-tooltip' }
+                    )
+                    .bindPopup(popupHtml)
+                    .addTo(leafletLandmarkLayer);
+            });
+        }
+
+        function toggleLandmarkLayer() {
+            triggerSfx('click');
+            showLandmarks = !showLandmarks;
+            localStorage.setItem('g9in_show_landmarks', showLandmarks ? 'on' : 'off');
+            updateLandmarkToggleUI();
+            renderGlobeData();
+            renderLeafletLandmarks();
+        }
+
+        function updateLandmarkToggleUI() {
+            const btn = document.getElementById('btn-toggle-landmarks');
+            const lbl = document.getElementById('lbl-landmark-toggle');
+            const d = I18N[currentLang] || I18N.ko;
+            if (!btn || !lbl) return;
+            if (showLandmarks) {
+                lbl.textContent = d.landmarkOn;
+                btn.className = 'px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-emerald-500/25 hover:bg-emerald-500/35 backdrop-blur-md border border-emerald-400/70 text-emerald-200 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap flex items-center gap-1';
+            } else {
+                lbl.textContent = d.landmarkOff;
+                btn.className = 'px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-950/85 hover:bg-slate-800 backdrop-blur-md border border-slate-700 text-slate-400 font-bold text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap flex items-center gap-1';
+            }
+        }
+
+        function inspectLandmarkOnMap(lat, lng, preferredMode = null) {
+            triggerSfx('fly');
+            if (!showLandmarks) {
+                showLandmarks = true;
+                localStorage.setItem('g9in_show_landmarks', 'on');
+                updateLandmarkToggleUI();
+                renderGlobeData();
+            }
+            closeCountryDetailModal();
+            closeAtlasModal();
+
+            const targetMode = preferredMode || heroMode;
+            if (targetMode !== heroMode) {
+                setHeroMapMode(targetMode);
+            }
+
+            rotateThreeGlobeTo(lat, lng);
+            if (targetMode === 'globe') {
+                targetGlobeZoom = 3.15;
+            } else {
+                requestAnimationFrame(() => {
+                    if (ensureLeafletMap() && leafletInstance) {
+                        leafletInstance.closePopup();
+                        leafletInstance.flyTo([lat, lng], 16, { duration: 1.3 });
+                    }
+                });
+            }
         }
 
         function renderLeafletPins() {
             if (!leafletPinLayer) return;
             leafletPinLayer.clearLayers();
+            const visited = getVisitedCountries();
+            let visibleCount = 0;
+
             COUNTRIES_DATA.forEach(c => {
                 if (selectedContinent !== 'ALL' && c.continent !== selectedContinent) return;
+                const isVisited = visited.includes(c.id);
+                const oly = c.olympics || { summer: [], winter: [] };
+                const totalOly = oly.summer.length + oly.winter.length;
+
                 c.cities.forEach(city => {
-                    const icon = L.divIcon({
-                        html: `<div style="width:${city.isCapital ? 10 : 7}px;height:${city.isCapital ? 10 : 7}px;background:${city.isCapital ? '#EF4444' : '#FACC15'};border:1.5px solid #fff;border-radius:50%;box-shadow:0 0 8px rgba(56,189,248,0.8);"></div>`,
-                        className: '',
-                        iconSize: [10, 10],
-                        iconAnchor: [5, 5]
-                    });
-                    const popupHtml = `
-                        <div class="text-xs space-y-1">
-                            <div class="font-black text-sky-300">${getCountryDisplayName(c)} · ${getCityDisplayName(city)}</div>
-                            <div class="text-[11px] text-slate-300">${getCityClueText(city)}</div>
-                            <button type="button" onclick="openCountryDetailModal('${c.id}')" class="mt-1 px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-black text-[10px] cursor-pointer">Profile</button>
+                    visibleCount++;
+                    const coreColor = city.isCapital ? '#EF4444' : isVisited ? '#10B981' : '#FACC15';
+                    const ringColor = city.isCapital ? 'rgba(239, 68, 68, 0.55)' : isVisited ? 'rgba(16, 185, 129, 0.45)' : 'rgba(56, 189, 248, 0.4)';
+                    const size = city.isCapital ? 13 : 9;
+
+                    const markerHtml = `
+                        <div style="position:relative;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;">
+                            ${city.isCapital ? `<span class="sat-pulse-ring" style="border:2px solid ${ringColor};"></span>` : ''}
+                            <div style="width:${size}px;height:${size}px;background:${coreColor};border:1.8px solid #fff;border-radius:9999px;box-shadow:0 0 10px ${ringColor};display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;font-weight:900;">
+                                ${city.isCapital ? '★' : ''}
+                            </div>
                         </div>
                     `;
+
+                    const icon = L.divIcon({
+                        html: markerHtml,
+                        className: '',
+                        iconSize: [size, size],
+                        iconAnchor: [size / 2, size / 2]
+                    });
+
+                    const cName = getCountryDisplayName(c);
+                    const cityName = getCityDisplayName(city);
+                    const olyBadge = totalOly > 0
+                        ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[9px] font-black">🏅 OLYMPIC HOST</span>`
+                        : '';
+
+                    const popupHtml = `
+                        <div class="text-xs space-y-2 min-w-[205px] max-w-[240px]">
+                            <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-1.5">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <img src="${getFlagUrl(c.id)}" class="w-5 h-3.5 rounded-sm object-cover border border-white/25 shrink-0">
+                                    <div class="truncate">
+                                        <div class="font-black text-white text-xs truncate">${cityName}</div>
+                                        <div class="text-[10px] text-sky-400 font-bold truncate">${cName}</div>
+                                    </div>
+                                </div>
+                                ${olyBadge}
+                            </div>
+                            <div class="text-[10px] font-mono text-slate-400">
+                                📍 ${city.lat.toFixed(2)}°, ${city.lng.toFixed(2)}° · ${c.imfGdp}
+                            </div>
+                            <div class="text-[11px] text-slate-200 leading-snug">${getCityClueText(city)}</div>
+                            <div class="flex items-center gap-1.5 pt-0.5">
+                                <button type="button" onclick="zoomToSatelliteStreet(${city.lat}, ${city.lng})" class="flex-1 px-2 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-[10px] cursor-pointer">🔍 위성 줌인</button>
+                                <button type="button" onclick="openCountryDetailModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[10px] cursor-pointer">📘 프로필</button>
+                            </div>
+                        </div>
+                    `;
+
                     L.marker([city.lat, city.lng], { icon })
+                        .bindTooltip(
+                            `<div class="flex items-center gap-1.5"><img src="${getFlagUrl(c.id)}" style="width:14px;height:10px;border-radius:2px;"><span>${cName} · ${cityName}</span></div>`,
+                            { direction: 'top', offset: [0, -6], className: 'sat-city-tooltip' }
+                        )
                         .bindPopup(popupHtml)
                         .addTo(leafletPinLayer);
                 });
             });
+
+            const countEl = document.getElementById('sat-telemetry-count');
+            if (countEl) countEl.textContent = `${visibleCount} CITIES`;
         }
 
         function rotateThreeGlobeTo(lat, lng) {
@@ -2524,27 +2999,27 @@
             triggerSfx('click');
             selectedContinent = contKey;
             ['ALL', 'ASIA', 'EUROPE', 'AMERICAS', 'AFRICA', 'OCEANIA'].forEach(k => {
-                const el = document.getElementById(`cont-pill-${k}`);
-                if (!el) return;
-                el.className = k === contKey
+                const btn = document.getElementById(`cont-pill-${k}`);
+                if (!btn) return;
+                btn.className = k === contKey
                     ? 'px-3 py-1 rounded-full text-[11px] font-black bg-sky-400 text-slate-950 transition cursor-pointer shrink-0 shadow'
                     : 'px-3 py-1 rounded-full text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition cursor-pointer shrink-0';
             });
 
             renderGlobeData();
             renderLeafletPins();
+            renderLeafletLandmarks();
 
-            const camMap = {
-                ALL: { lat: 24, lng: 122, zoom: 2 },
-                ASIA: { lat: 28, lng: 112, zoom: 3 },
-                EUROPE: { lat: 50, lng: 14, zoom: 4 },
-                AMERICAS: { lat: 14, lng: -85, zoom: 3 },
-                AFRICA: { lat: 2, lng: 22, zoom: 3 },
-                OCEANIA: { lat: -24, lng: 138, zoom: 3 }
+            const focusCoords = {
+                ALL: { lat: 24, lng: 122, zoom: 2.3 },
+                ASIA: { lat: 28, lng: 105, zoom: 3.1 },
+                EUROPE: { lat: 48, lng: 14, zoom: 3.6 },
+                AMERICAS: { lat: 12, lng: -78, zoom: 2.7 },
+                AFRICA: { lat: 2, lng: 22, zoom: 3.1 },
+                OCEANIA: { lat: -26, lng: 146, zoom: 3.3 }
             };
-            const target = camMap[contKey] || camMap.ALL;
+            const target = focusCoords[contKey] || focusCoords.ALL;
             rotateThreeGlobeTo(target.lat, target.lng);
-            if (contKey === 'ALL') autoRotateGlobe = true;
             if (heroMode === 'satellite' && ensureLeafletMap() && leafletInstance) {
                 leafletInstance.flyTo([target.lat, target.lng], target.zoom, { duration: 1.0 });
             }
@@ -2552,29 +3027,110 @@
 
         function calcDistanceKm(lat1, lon1, lat2, lon2) {
             const R = 6371;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            const dLat = ((lat2 - lat1) * Math.PI) / 180;
+            const dLon = ((lon2 - lon1) * Math.PI) / 180;
+            const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
             return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
         }
 
-        function createCurvedLatLngs(p1, p2, segments = 40) {
+        function createCurvedLatLngs(start, end, steps = 56) {
             const pts = [];
-            const dLat = p2[0] - p1[0];
-            const dLng = p2[1] - p1[1];
-            const dist = Math.hypot(dLat, dLng);
-            const offset = Math.min(18, dist * 0.18);
-            for (let i = 0; i <= segments; i++) {
-                const t = i / segments;
-                const lat = p1[0] + dLat * t + Math.sin(Math.PI * t) * offset;
-                const lng = p1[1] + dLng * t;
+            const dLat = end[0] - start[0];
+            const dLng = end[1] - start[1];
+            const distDeg = Math.hypot(dLat, dLng);
+            const arcHeight = Math.min(16, distDeg * 0.18);
+            const midLat = (start[0] + end[0]) / 2 + arcHeight;
+            const midLng = (start[1] + end[1]) / 2;
+
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const inv = 1 - t;
+                const lat = inv * inv * start[0] + 2 * inv * t * midLat + t * t * end[0];
+                const lng = inv * inv * start[1] + 2 * inv * t * midLng + t * t * end[1];
                 pts.push([lat, lng]);
             }
             return pts;
         }
 
+        function drawFlightSegmentOnLeaflet(fromPt, toPt, animatePlane = false) {
+            if (!leafletInstance || !leafletArcLayer) return;
+            const curvePts = createCurvedLatLngs([fromPt.lat, fromPt.lng], [toPt.lat, toPt.lng], 56);
+
+            // 1) 외곽 글로우 항로선 + 내부 대시 비행 궤적선
+            L.polyline(curvePts, {
+                color: '#0284C7',
+                weight: 6,
+                opacity: 0.28
+            }).addTo(leafletArcLayer);
+
+            L.polyline(curvePts, {
+                color: '#38BDF8',
+                weight: 2.8,
+                dashArray: '8, 8',
+                className: 'flight-arc-line'
+            }).addTo(leafletArcLayer);
+
+            // 2) 도착지 레이더 펄스 링
+            const targetRingIcon = L.divIcon({
+                html: `<div style="position:relative;width:14px;height:14px;"><span class="sat-pulse-ring" style="border:2px solid #38BDF8;"></span><div style="width:14px;height:14px;border-radius:9999px;border:2px solid #38BDF8;background:rgba(56,189,248,0.25);"></div></div>`,
+                className: '',
+                iconSize: [14, 14],
+                iconAnchor: [7, 7]
+            });
+            L.marker([toPt.lat, toPt.lng], { icon: targetRingIcon, interactive: false }).addTo(leafletArcLayer);
+
+            if (!animatePlane) return;
+
+            if (leafletPlaneMarker) leafletArcLayer.removeLayer(leafletPlaneMarker);
+            if (leafletAnimFrame) cancelAnimationFrame(leafletAnimFrame);
+
+            const calcHeadingDeg = (pA, pB) => {
+                const dy = pB[0] - pA[0];
+                const dx = (pB[1] - pA[1]) * Math.cos((pA[0] * Math.PI) / 180);
+                const rad = Math.atan2(dx, dy);
+                return (rad * 180) / Math.PI - 45;
+            };
+
+            const initDeg = calcHeadingDeg(curvePts[0], curvePts[1]);
+            const makePlaneIcon = (deg) => L.divIcon({
+                html: `<div style="font-size:20px;transform:rotate(${deg.toFixed(1)}deg);filter:drop-shadow(0 0 8px #38bdf8);transition:transform 0.08s linear;">✈️</div>`,
+                className: '',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+            });
+
+            leafletPlaneMarker = L.marker(curvePts[0], { icon: makePlaneIcon(initDeg), interactive: false }).addTo(leafletArcLayer);
+
+            let step = 0;
+            const movePlane = () => {
+                step++;
+                if (step < curvePts.length && leafletPlaneMarker) {
+                    leafletPlaneMarker.setLatLng(curvePts[step]);
+                    if (step + 1 < curvePts.length) {
+                        const deg = calcHeadingDeg(curvePts[step], curvePts[step + 1]);
+                        leafletPlaneMarker.setIcon(makePlaneIcon(deg));
+                    }
+                    leafletAnimFrame = requestAnimationFrame(movePlane);
+                }
+            };
+            leafletAnimFrame = requestAnimationFrame(movePlane);
+        }
+
+        function redrawSessionFlightHistory() {
+            if (!leafletArcLayer) return;
+            leafletArcLayer.clearLayers();
+            sessionFlightHistory.forEach((seg, idx) => {
+                const isLast = idx === sessionFlightHistory.length - 1;
+                drawFlightSegmentOnLeaflet(seg.from, seg.to, isLast);
+            });
+        }
+
         function animateFlightArc(targetCity) {
             const dist = calcDistanceKm(prevPoint.lat, prevPoint.lng, targetCity.lat, targetCity.lng);
+            const fromSnap = { lat: prevPoint.lat, lng: prevPoint.lng };
+            const toSnap = { lat: targetCity.lat, lng: targetCity.lng };
+            sessionFlightHistory.push({ from: fromSnap, to: toSnap });
 
             // 1) 3D Globe 비행 호 + 이동 비행기 업데이트
             if (earthGroup) {
@@ -2595,36 +3151,9 @@
                 rotateThreeGlobeTo(targetCity.lat, targetCity.lng);
             }
 
-            // 2) 2D 위성 지도 곡선 비행 항로 + 실시간 비행기 마커 애니메이션
+            // 2) 2D 위성 지도 곡선 비행 항로 + 실시간 비행기 기수 회전 애니메이션
             if (heroMode === 'satellite' && ensureLeafletMap() && leafletInstance && leafletArcLayer) {
-                const curvePts = createCurvedLatLngs([prevPoint.lat, prevPoint.lng], [targetCity.lat, targetCity.lng], 48);
-                L.polyline(curvePts, {
-                    color: '#38BDF8',
-                    weight: 3,
-                    dashArray: '8, 8',
-                    className: 'flight-arc-line'
-                }).addTo(leafletArcLayer);
-
-                if (leafletPlaneMarker) leafletArcLayer.removeLayer(leafletPlaneMarker);
-                if (leafletAnimFrame) cancelAnimationFrame(leafletAnimFrame);
-
-                const planeIcon = L.divIcon({
-                    html: '<div style="font-size:18px;filter:drop-shadow(0 0 6px #38bdf8);">✈️</div>',
-                    className: '',
-                    iconSize: [20, 20],
-                    iconAnchor: [10, 10]
-                });
-                leafletPlaneMarker = L.marker(curvePts[0], { icon: planeIcon }).addTo(leafletArcLayer);
-
-                let step = 0;
-                const movePlane = () => {
-                    step++;
-                    if (step < curvePts.length && leafletPlaneMarker) {
-                        leafletPlaneMarker.setLatLng(curvePts[step]);
-                        leafletAnimFrame = requestAnimationFrame(movePlane);
-                    }
-                };
-                leafletAnimFrame = requestAnimationFrame(movePlane);
+                drawFlightSegmentOnLeaflet(fromSnap, toSnap, true);
                 leafletInstance.flyTo([targetCity.lat, targetCity.lng], 5, { duration: 1.1 });
             }
 
@@ -2721,6 +3250,7 @@
 
             globeArcMeshes.forEach(m => earthGroup && earthGroup.remove(m));
             globeArcMeshes = [];
+            sessionFlightHistory = [];
             if (globePlaneMesh) globePlaneMesh.visible = false;
             if (leafletArcLayer) leafletArcLayer.clearLayers();
 
@@ -3267,6 +3797,34 @@
                 </span>
             `).join('');
 
+            // 국가 대표 랜드마크 목록 및 위성 초근접 / 3D 보기 버튼 렌더링
+            const countryLandmarks = LANDMARKS_DB.filter(lm => lm.countryId === c.id);
+            const lmBox = document.getElementById('cm-landmarks-box');
+            const lmGrid = document.getElementById('cm-landmarks');
+            if (lmBox && lmGrid) {
+                if (countryLandmarks.length > 0) {
+                    lmBox.classList.remove('hidden');
+                    lmGrid.innerHTML = countryLandmarks.map(lm => {
+                        const lmTitle = currentLang === 'ko' ? lm.name : lm.nameEn;
+                        const lmSub = currentLang === 'ko' ? lm.desc : lm.descEn;
+                        return `
+                            <div class="p-2.5 rounded-xl bg-slate-950/90 border border-emerald-500/30 flex flex-col justify-between gap-2">
+                                <div>
+                                    <div class="font-black text-xs text-emerald-300">${lm.icon} ${lmTitle}</div>
+                                    <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">${lmSub}</div>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="inspectLandmarkOnMap(${lm.lat}, ${lm.lng}, 'satellite')" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-[10px] cursor-pointer">${d.landmarkSatZoom}</button>
+                                    <button type="button" onclick="inspectLandmarkOnMap(${lm.lat}, ${lm.lng}, 'globe')" class="py-1.5 px-2.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/50 text-sky-200 font-black text-[10px] cursor-pointer">${d.landmarkGlobeView}</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    lmBox.classList.add('hidden');
+                }
+            }
+
             document.getElementById('country-modal').classList.remove('hidden');
         }
 
@@ -3524,6 +4082,7 @@
             setText('hero-brand-badge', d.brandBadge);
             setText('btn-mode-globe', d.modeGlobe);
             setText('btn-mode-satellite', d.modeSat);
+            updateLandmarkToggleUI();
             setText('lbl-region-title', d.regionTitle);
             setText('cont-pill-ALL', d.regAll);
             setText('cont-pill-ASIA', d.regAsia);
@@ -3595,6 +4154,7 @@
             setText('cm-oly-heading', d.olyHeading);
             setText('cm-lbl-orgs', d.fbOrgsLbl);
             setText('cm-lbl-hist', d.cmHistLbl);
+            setText('cm-lbl-landmarks', d.cmLandmarksLbl);
             setText('cm-lbl-cities', d.cmCitiesLbl);
             setText('btn-cm-home', d.cmHomeBtn);
             setText('btn-cm-fly', d.cmFlyBtn);
@@ -3624,6 +4184,7 @@
             renderAiTopicCheckboxes();
             renderGlobeData();
             renderLeafletPins();
+            renderLeafletLandmarks();
         }
 
         /* =========================================================================
