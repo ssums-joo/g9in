@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>지구안에서 | WWW.G9IN.COM - 세계 지도 기반 역사·도시 탐험</title>
-    <meta name="description" content="3D 입체 지구본과 세계 지도를 탐험하며 61개국 주요 도시, 역사, 문화, 국기, 랜드마크를 마스터하는 글로벌 웹 에듀테인먼트 게임">
-    
+    <meta name="description" content="3D 입체 지구본과 위성 지도를 탐험하며 전 세계 68개국 주요 도시, 역사, 문화, 국기, 랜드마크, 2026 IMF·GFP 지표를 마스터하는 글로벌 웹 에듀테인먼트">
+
     <!-- Google Fonts: Inter & Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-    
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <!-- Leaflet.js CSS & JS (전세계 2D 정밀 지도 엔진) -->
+
+    <!-- Leaflet.js CSS & JS (2D 위성 정밀 지도 엔진) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -25,7 +25,7 @@
     <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <script src="https://unpkg.com/globe.gl@2.32.1/dist/globe.gl.min.js"></script>
 
-    <!-- Tone.js (저작권 프리 아케이드 BGM 및 효과음 합성 엔진) -->
+    <!-- Tone.js (5종 아케이드 BGM & 효과음 합성 엔진) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
 
     <style>
@@ -45,12 +45,12 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* 상단 전세계 지도 컨테이너 (PC · 모바일 반응형 최적화: 모바일 40vh / PC 56vh) */
+        /* 상단 전세계 지도 컨테이너 (PC · 모바일 반응형 최적화) */
         #world-hero-map-wrapper {
             position: relative;
             width: 100%;
-            height: 40vh;
-            min-height: 280px;
+            height: 42vh;
+            min-height: 290px;
             max-height: 680px;
             background: radial-gradient(circle at 50% 45%, #0c2b4d 0%, #06152b 58%, #020611 100%);
             overflow: hidden;
@@ -59,7 +59,7 @@
         @media (min-width: 768px) {
             #world-hero-map-wrapper {
                 height: 56vh;
-                min-height: 440px;
+                min-height: 450px;
             }
         }
 
@@ -72,7 +72,7 @@
 
         #world-hero-map {
             z-index: 10;
-            background: transparent;
+            background: #040914;
         }
 
         #world-3d-globe {
@@ -83,7 +83,6 @@
             cursor: grabbing;
         }
 
-        /* 3D 지구본 상단 은은한 대기권 글로우 효과 */
         .globe-atmosphere-glow {
             position: absolute;
             inset: 0;
@@ -92,7 +91,6 @@
             z-index: 25;
         }
 
-        /* 지도 하단 자연스러운 글래스 전환 비네트 */
         .map-bottom-vignette {
             position: absolute;
             bottom: 0;
@@ -104,7 +102,7 @@
             z-index: 950;
         }
 
-        /* Leaflet 다크 팝업 커스터마이징 */
+        /* Leaflet 다크 팝업 스타일 */
         .leaflet-popup-content-wrapper {
             background: rgba(15, 23, 42, 0.96);
             color: #f8fafc;
@@ -141,17 +139,13 @@
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
         }
 
-        /* 비행 항로 점선 애니메이션 */
         @keyframes flightDash {
-            to {
-                stroke-dashoffset: -36;
-            }
+            to { stroke-dashoffset: -36; }
         }
         .animated-flight-line {
             animation: flightDash 1.1s linear infinite;
         }
 
-        /* 내 출발지 펄스 마커 */
         .home-pulse-ring {
             width: 24px;
             height: 24px;
@@ -169,7 +163,6 @@
             100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
         }
 
-        /* 흔들림(오답) 및 팝(정답) 애니메이션 */
         @keyframes shakeWrong {
             0%, 100% { transform: translateX(0); }
             20%, 60% { transform: translateX(-6px); }
@@ -187,16 +180,9 @@
             animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
-        /* 커스텀 스크롤바 숨김 유틸리티 */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* 3D 틸트 수집 카드 효과 */
         .passport-card {
             transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
         }
@@ -208,17 +194,17 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
 
-    <!-- 상단 토스트 알림 컨테이너 (alert() 대체용) -->
+    <!-- 상단 토스트 알림 컨테이너 -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-2 pointer-events-none w-[92%] max-w-md"></div>
 
-    <!-- 상단 전세계 인터랙티브 지도 히어로 섹션 (3D 입체 지구본 & 2D 위성/지명 하이브리드 전환 지원) -->
+    <!-- 상단 전세계 인터랙티브 지도 히어로 섹션 (3D 입체 지구본 & 2D 위성 지도 2모드 전환) -->
     <section id="world-hero-map-wrapper" class="border-b border-slate-800/80">
         <div id="world-hero-map" class="hidden"></div>
         <div id="world-3d-globe"></div>
         <div class="globe-atmosphere-glow"></div>
         <div class="map-bottom-vignette"></div>
 
-        <!-- 상단 슬림 네비게이션 바: 좌측 브랜드 & 장착 칭호 배지 -->
+        <!-- 상단 슬림 네비게이션 바 -->
         <header class="absolute top-0 left-0 right-0 z-[1000] px-2.5 sm:px-4 pt-2.5 sm:pt-3 flex items-center justify-between gap-2 pointer-events-none">
             <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2 min-w-0">
                 <button onclick="resetToMenu()" class="glass-pill hover:bg-slate-800/95 active:scale-95 px-3 h-8 sm:h-9 rounded-full flex items-center gap-1.5 transition cursor-pointer shrink-0 shadow-lg whitespace-nowrap">
@@ -230,17 +216,28 @@
                     <span class="truncate">🧭 초보 세계여행자</span>
                 </button>
             </div>
+
+            <!-- 7개국어 언어 선택 바: KO | EN | ES | 中文 | JA | VI | ID -->
+            <div class="pointer-events-auto flex items-center gap-0.5 sm:gap-1 bg-slate-950/90 border border-slate-700/80 rounded-full p-0.5 sm:p-1 shadow-lg overflow-x-auto no-scrollbar max-w-[54%] sm:max-w-none">
+                <button type="button" onclick="setLanguage('ko')" id="lang-btn-ko" class="px-2 py-1 rounded-full text-[10px] font-black bg-sky-500 text-slate-950 transition cursor-pointer shrink-0">KO</button>
+                <button type="button" onclick="setLanguage('en')" id="lang-btn-en" class="px-2 py-1 rounded-full text-[10px] font-bold text-slate-300 hover:text-white transition cursor-pointer shrink-0">EN</button>
+                <button type="button" onclick="setLanguage('es')" id="lang-btn-es" class="px-2 py-1 rounded-full text-[10px] font-bold text-slate-300 hover:text-white transition cursor-pointer shrink-0">ES</button>
+                <button type="button" onclick="setLanguage('zh')" id="lang-btn-zh" class="px-2 py-1 rounded-full text-[10px] font-bold text-slate-300 hover:text-white transition cursor-pointer shrink-0">中文</button>
+                <button type="button" onclick="setLanguage('ja')" id="lang-btn-ja" class="px-2 py-1 rounded-full text-[10px] font-bold text-slate-300 hover:text-white transition cursor-pointer shrink-0">JA</button>
+                <button type="button" onclick="setLanguage('vi')" id="lang-btn-vi" class="px-2 py-1 rounded-full text-[10px] font-bold text-slate-300 hover:text-white transition cursor-pointer shrink-0">VI</button>
+                <button type="button" onclick="setLanguage('id')" id="lang-btn-id" class="px-2 py-1 rounded-full text-[10px] font-bold text-slate-300 hover:text-white transition cursor-pointer shrink-0">ID</button>
+            </div>
         </header>
 
-        <!-- 지도 하단 통합 컨트롤 바 (좌측 정보 배지 + 우측 3D 지구본/위성/지명 전환 버튼) -->
+        <!-- 지도 하단 통합 컨트롤 바 (좌측 정보 배지 + 우측 3D 지구본 / 위성 지도 2모드 전환 버튼) -->
         <div class="absolute bottom-4 sm:bottom-5 left-2 sm:left-4 right-2 sm:right-4 z-[1000] flex items-end justify-between gap-2 pointer-events-none">
-            <!-- 좌측 하단: 내 출발지 · 수도/도시 범례 · 비행기 스킨 커스텀 · 누적 마일리지 배지 -->
-            <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 min-w-0 max-w-[60%] sm:max-w-[66%]">
+            <!-- 좌측 하단: 내 출발지 · 수도/도시 범례 · 비행기 스킨 & 누적 마일리지 -->
+            <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 min-w-0 max-w-[60%] sm:max-w-[68%]">
                 <div class="glass-pill px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 flex items-center gap-1.5 max-w-full">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
                     <span id="home-origin-text" class="truncate">출발: 🇰🇷 대한민국 인천</span>
                 </div>
-                <div class="hidden md:flex glass-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black text-slate-100 items-center gap-2 border border-slate-600/70 shrink-0 whitespace-nowrap" title="지도 마커 범례: 빨간 점=수도, 노란 점=주요 도시">
+                <div class="hidden md:flex glass-pill px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-black text-slate-100 items-center gap-2 border border-slate-600/70 shrink-0 whitespace-nowrap">
                     <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-red-500 border border-white rounded-[2px]"></span><span id="legend-cap-label">수도</span></span>
                     <span class="inline-flex items-center gap-1"><span class="inline-block w-2.5 h-2.5 bg-yellow-400 border border-slate-900 rounded-full"></span><span id="legend-city-label">도시</span></span>
                 </div>
@@ -251,19 +248,19 @@
                 </button>
             </div>
 
-            <!-- 지도 하단 우측: 3D 지구본 / 2D 위성 / 2D 지명 뷰 전환 & 지도 설정 -->
-            <div class="pointer-events-auto flex items-center gap-1 shrink-0">
-                <button id="tile-btn-globe" onclick="switchMapTile('globe')" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-sky-500 text-slate-950 transition cursor-pointer whitespace-nowrap shadow-md">🌐 3D지구본</button>
-                <button id="tile-btn-satellite" onclick="switchMapTile('satellite')" class="glass-pill px-2 py-1 rounded-full text-[10px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap">🛰️ 위성</button>
-                <button id="tile-btn-street" onclick="switchMapTile('street')" class="hidden sm:inline-block glass-pill px-2 py-1 rounded-full text-[10px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap">🗺️ 지명</button>
-                <button onclick="openGeoapifySampleModal()" class="glass-pill px-2.5 py-1 rounded-full text-[10px] font-bold text-emerald-300 hover:bg-slate-800 transition cursor-pointer flex items-center gap-1 whitespace-nowrap" title="지도 API 상태 점검 및 Geoapify 설정">
-                    <span id="map-api-status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="btn-map-settings-label">지도·설정</span>
+            <!-- 지도 하단 우측: 오직 '🌐 3D 지구본'과 '🛰️ 위성 지도' 2개 버튼 + 지도·검색 설정 -->
+            <div class="pointer-events-auto flex items-center gap-1.5 shrink-0">
+                <button id="tile-btn-globe" onclick="switchMapTile('globe')" class="px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-black bg-sky-500 text-slate-950 transition cursor-pointer whitespace-nowrap shadow-md">🌐 3D 지구본</button>
+                <button id="tile-btn-satellite" onclick="switchMapTile('satellite')" class="glass-pill px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap">🛰️ 위성 지도</button>
+                <button onclick="openGeoapifySampleModal()" class="glass-pill px-2.5 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold text-emerald-300 hover:bg-slate-800 transition cursor-pointer flex items-center gap-1 whitespace-nowrap" title="지명 검색 및 지도 설정">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="btn-map-settings-label" class="hidden sm:inline">지명 검색</span>
+                    <i class="fa-solid fa-magnifying-glass sm:hidden"></i>
                 </button>
             </div>
         </div>
 
-        <!-- 게임 진행 중 상단 우측/중앙 실시간 상태 HUD -->
+        <!-- 게임 진행 중 상단 실시간 상태 HUD -->
         <div id="game-hud" class="hidden absolute top-14 sm:top-16 left-2.5 sm:left-4 right-2.5 sm:right-4 z-[1000] flex items-center justify-between gap-2 pointer-events-none">
             <div class="pointer-events-auto glass-pill px-3 py-1.5 rounded-full flex items-center gap-2.5 text-xs font-extrabold">
                 <span class="text-sky-400"><i class="fa-solid fa-flag-checkered mr-1"></i><span id="hud-round">1 / 5</span></span>
@@ -284,7 +281,7 @@
         </div>
     </section>
 
-    <!-- 대륙 · 구역 선택 머리말 바 (지도 바로 아래 구역 전환 및 집중 탐험 필터) -->
+    <!-- 대륙 · 구역 집중 탐험 헤더 바 -->
     <nav id="region-selector-header" aria-label="지도 구역 선택 머리말" class="w-full bg-slate-950/95 border-b border-slate-800/90 px-3 sm:px-6 py-2 sticky top-0 z-[900] backdrop-blur-md">
         <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-black text-sky-400">
@@ -307,74 +304,48 @@
 
         <!-- 1. 시작 메뉴 화면 -->
         <div id="menu-screen" class="space-y-4 sm:space-y-5 animate-pop-in">
-            <!-- 유틸리티 메뉴 바 (사운드 ON/OFF, BGM 선택, 언어 선택, 탐험 도감, 데일리 미션, 오답 여권, 설정) -->
+            <!-- 유틸리티 메뉴 바 (오답 여권 제외: 사운드, 5종 BGM, 탐험 도감, 오늘의 세계일주, 1:1 배틀, 랭킹, 미션, 조작법) -->
             <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-                <!-- 사운드 ON/OFF 토글 버튼 -->
-                <button id="sound-toggle-btn" onclick="toggleSound()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap" title="효과음 & 배경음악 ON/OFF">
+                <button id="sound-toggle-btn" onclick="toggleSound()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap">
                     <i id="sound-icon" class="fa-solid fa-volume-high text-emerald-400"></i>
                     <span id="sound-label">사운드 ON</span>
                 </button>
 
-                <!-- 5종 저작권 프리 아케이드 BGM 선택 버튼 -->
-                <button onclick="cycleBgmTrack()" id="bgm-track-btn" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap" title="5종 무료 월드 테마 BGM 전환">
+                <button onclick="cycleBgmTrack()" id="bgm-track-btn" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap">
                     <i class="fa-solid fa-music text-sky-400"></i>
                     <span id="bgm-track-label">BGM 1: 세계 탐험</span>
                 </button>
 
-                <!-- 6개국어 언어 선택 드롭다운 -->
-                <div class="relative shrink-0">
-                    <select id="language-selector" onchange="setLanguage(this.value)" aria-label="언어 선택" class="bg-slate-900 hover:bg-slate-800 text-slate-100 text-[11px] sm:text-xs font-extrabold px-2.5 sm:px-3 h-8 sm:h-9 rounded-full border border-slate-700/80 focus:outline-none focus:border-sky-400 cursor-pointer shadow-sm">
-                        <option value="ko">🇰🇷 한국어</option>
-                        <option value="en">🇺🇸 English</option>
-                        <option value="ja">🇯🇵 日本語</option>
-                        <option value="vi">🇻🇳 Tiếng Việt</option>
-                        <option value="id">🇮🇩 Bahasa ID</option>
-                        <option value="th">🇹🇭 ภาษาไทย</option>
-                    </select>
-                </div>
-
-                <!-- 61개국 세계 탐험 도감 -->
-                <button onclick="openEncyclopedia()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap" title="61개국 세계 탐험 도감">
+                <button onclick="openEncyclopedia()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap">
                     <i class="fa-solid fa-book-atlas"></i>
                     <span id="btn-encyclopedia-label">탐험 도감</span>
-                    <span id="collected-badge-count" class="bg-sky-500 text-slate-950 font-black px-1.5 py-0.2 rounded-full text-[10px]">6/61</span>
+                    <span id="collected-badge-count" class="bg-sky-500 text-slate-950 font-black px-1.5 py-0.2 rounded-full text-[10px]">8/68</span>
                 </button>
 
-                <!-- 데일리·위클리 글로벌 랭킹 -->
-                <button onclick="openLeaderboardModal()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-amber-400/50 text-amber-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap" title="데일리·위클리 글로벌 랭킹">
+                <button onclick="startDailyWorldTour()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 border border-amber-400/60 text-amber-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap">
+                    <i class="fa-solid fa-calendar-day"></i>
+                    <span id="btn-daily-tour-label">오늘의 세계일주</span>
+                </button>
+
+                <button onclick="openBattleRoomModal()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-purple-400/50 text-purple-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap">
+                    <i class="fa-solid fa-swords"></i>
+                    <span id="btn-battle-label">1:1 배틀</span>
+                </button>
+
+                <button onclick="openLeaderboardModal()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-emerald-400/40 text-emerald-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap">
                     <i class="fa-solid fa-trophy"></i>
                     <span id="btn-ranking-label">랭킹</span>
                 </button>
 
-                <!-- 데일리 미션 -->
-                <button onclick="openDailyMissionModal()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap" title="오늘의 탐험 미션">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span id="btn-mission-label">미션</span>
-                    <span id="mission-badge-count" class="bg-emerald-500 text-slate-950 font-black px-1.5 py-0.2 rounded-full text-[10px]">0/3</span>
-                </button>
-
-                <!-- 오답 복습 여권 -->
-                <button onclick="openMistakeNotebookModal()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-rose-500/40 text-rose-300 flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap" title="오답 복습 여권">
-                    <i class="fa-solid fa-passport"></i>
-                    <span id="btn-mistake-label">오답 여권</span>
-                    <span id="mistake-badge-count" class="bg-rose-500 text-white font-black px-1.5 py-0.2 rounded-full text-[10px]">0</span>
-                </button>
-
-                <!-- 단축키 안내 -->
-                <button onclick="openShortcutsModal()" class="px-2.5 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 flex items-center gap-1 text-[11px] font-bold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap" title="PC 단축키 및 조작법 안내">
+                <button onclick="openShortcutsModal()" class="px-2.5 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 flex items-center gap-1 text-[11px] font-bold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap">
                     <i class="fa-solid fa-keyboard text-amber-400"></i>
                     <span id="btn-guide-label">조작법</span>
                 </button>
-
-                <!-- 백업/복원 설정 -->
-                <button onclick="openSaveManageModal()" class="px-2.5 h-8 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 flex items-center gap-1 text-[11px] font-bold transition cursor-pointer shadow-sm shrink-0 whitespace-nowrap" title="탐험 데이터 백업 및 초기화">
-                    <i class="fa-solid fa-gear text-slate-400"></i>
-                </button>
             </div>
 
-            <!-- 퀴즈 유형 선택 + 라운드 모드 + 출발 버튼 -->
+            <!-- 퀴즈 유형 + 여정 길이 + 난이도 3단계 + 출발 버튼 -->
             <div class="glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
-                <!-- STEP 1: 퀴즈 유형 선택 -->
+                <!-- STEP 1: 탐험 퀴즈 방식 선택 -->
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <span id="step1-label" class="text-xs font-extrabold uppercase tracking-wider text-sky-400">1. 탐험 퀴즈 방식 선택</span>
@@ -384,7 +355,7 @@
                         <button onclick="selectPlayType('choice')" id="type-btn-choice" class="p-3 rounded-2xl border-2 border-sky-400 bg-sky-500/15 text-left transition cursor-pointer">
                             <div class="text-lg sm:text-xl mb-1">🎯</div>
                             <div id="type-choice-title" class="font-extrabold text-xs sm:text-sm text-white">4지선다 퀴즈</div>
-                            <div id="type-choice-desc" class="text-[10px] sm:text-xs text-slate-300 mt-0.5">모바일 원터치 최적</div>
+                            <div id="type-choice-desc" class="text-[10px] sm:text-xs text-slate-300 mt-0.5">도시·역사·경제 지표</div>
                         </button>
                         <button onclick="selectPlayType('ox')" id="type-btn-ox" class="p-3 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-left transition cursor-pointer">
                             <div class="text-lg sm:text-xl mb-1">⭕❌</div>
@@ -399,25 +370,46 @@
                     </div>
                 </div>
 
-                <!-- STEP 2: 챌린지 분량 모드 선택 -->
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <span id="step2-label" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">2. 비행 여정 길이 선택</span>
-                        <span id="step2-sub" class="text-[11px] text-slate-400">5대륙 균형 출제</span>
+                <!-- STEP 2: 비행 여정 길이 & 난이도 3단계 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="step2-label" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">2. 비행 여정 길이</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                            <button onclick="selectMode('5')" id="mode-btn-5" class="p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-center transition cursor-pointer">
+                                <div id="mode-5-title" class="font-black text-xs text-white">⚡ 5문제</div>
+                                <div id="mode-5-desc" class="text-[10px] text-amber-200/90 mt-0.5">퀵 비행</div>
+                            </button>
+                            <button onclick="selectMode('10')" id="mode-btn-10" class="p-2.5 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-center transition cursor-pointer">
+                                <div id="mode-10-title" class="font-black text-xs text-white">✈️ 10문제</div>
+                                <div id="mode-10-desc" class="text-[10px] text-slate-400 mt-0.5">대륙 투어</div>
+                            </button>
+                            <button onclick="selectMode('survival')" id="mode-btn-survival" class="p-2.5 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-center transition cursor-pointer">
+                                <div id="mode-surv-title" class="font-black text-xs text-white">♾️ 서바이벌</div>
+                                <div id="mode-surv-desc" class="text-[10px] text-slate-400 mt-0.5">3하트 도전</div>
+                            </button>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 sm:gap-3">
-                        <button onclick="selectMode('5')" id="mode-btn-5" class="p-2.5 sm:p-3 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-center transition cursor-pointer">
-                            <div id="mode-5-title" class="font-black text-xs sm:text-sm text-white">⚡ 5문제 퀵</div>
-                            <div id="mode-5-desc" class="text-[10px] text-amber-200/90 mt-0.5">가벼운 세계 일주</div>
-                        </button>
-                        <button onclick="selectMode('10')" id="mode-btn-10" class="p-2.5 sm:p-3 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-center transition cursor-pointer">
-                            <div id="mode-10-title" class="font-black text-xs sm:text-sm text-white">✈️ 10문제 투어</div>
-                            <div id="mode-10-desc" class="text-[10px] text-slate-400 mt-0.5">본격 대륙 탐험</div>
-                        </button>
-                        <button onclick="selectMode('survival')" id="mode-btn-survival" class="p-2.5 sm:p-3 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-center transition cursor-pointer">
-                            <div id="mode-surv-title" class="font-black text-xs sm:text-sm text-white">♾️ 서바이벌</div>
-                            <div id="mode-surv-desc" class="text-[10px] text-slate-400 mt-0.5">3하트 무한 도전</div>
-                        </button>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="step3-label" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">3. 탐험 난이도 설정</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                            <button onclick="selectDifficulty('easy')" id="diff-btn-easy" class="p-2.5 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-center transition cursor-pointer">
+                                <div id="diff-easy-title" class="font-black text-xs text-white">🌱 입문</div>
+                                <div id="diff-easy-desc" class="text-[10px] text-slate-400 mt-0.5">20초 여유</div>
+                            </button>
+                            <button onclick="selectDifficulty('normal')" id="diff-btn-normal" class="p-2.5 rounded-2xl border-2 border-emerald-400 bg-emerald-500/15 text-center transition cursor-pointer">
+                                <div id="diff-normal-title" class="font-black text-xs text-white">🧭 표준</div>
+                                <div id="diff-normal-desc" class="text-[10px] text-emerald-200/90 mt-0.5">15초 밸런스</div>
+                            </button>
+                            <button onclick="selectDifficulty('master')" id="diff-btn-master" class="p-2.5 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-center transition cursor-pointer">
+                                <div id="diff-master-title" class="font-black text-xs text-white">🔥 마스터</div>
+                                <div id="diff-master-desc" class="text-[10px] text-slate-400 mt-0.5">10초·1.5배점</div>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -431,9 +423,9 @@
 
         <!-- 2. 게임 진행 화면 -->
         <div id="game-screen" class="hidden space-y-3 sm:space-y-4 animate-pop-in">
-            <!-- 서바이벌 하트 표시바 (서바이벌 모드 전용) -->
+            <!-- 서바이벌 하트 표시바 -->
             <div id="survival-hearts-bar" class="hidden flex items-center justify-between px-4 py-2 rounded-2xl bg-rose-950/50 border border-rose-500/30 text-xs font-bold">
-                <span class="text-rose-200"><i class="fa-solid fa-heart-pulse mr-1.5 text-rose-400"></i>서바이벌 잔여 생명</span>
+                <span class="text-rose-200"><i class="fa-solid fa-heart-pulse mr-1.5 text-rose-400"></i><span id="survival-label">서바이벌 잔여 생명</span></span>
                 <span id="survival-hearts-icons" class="text-base tracking-widest">❤️❤️❤️</span>
             </div>
 
@@ -462,7 +454,7 @@
                 <!-- 국기 문제용 대형 국기 표시 영역 -->
                 <div id="flag-prompt-box" class="hidden py-3 px-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 flex flex-col items-center justify-center text-center">
                     <div id="flag-prompt-emoji" class="flex items-center justify-center select-none"></div>
-                    <p class="text-[11px] text-slate-400 mt-2 font-semibold">이 국기를 사용하는 국가는 어디일까요?</p>
+                    <p id="flag-prompt-caption" class="text-[11px] text-slate-400 mt-2 font-semibold">이 국기를 사용하는 국가는 어디일까요?</p>
                 </div>
 
                 <!-- 문제 본문 텍스트 -->
@@ -475,34 +467,30 @@
                     </p>
                 </div>
 
-                <!-- Hot & Cold 거리·방위 레이더 힌트 배지 -->
+                <!-- Hot & Cold 거리·방위 레이더 배지 -->
                 <div id="distance-radar-box" class="hidden px-3.5 py-2.5 rounded-2xl bg-slate-900/90 border border-sky-500/30 flex items-center justify-between gap-2 text-xs">
                     <div class="flex items-center gap-2 font-bold text-slate-200">
-                        <span id="radar-temp-badge" class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-black">🧭 거리 레이더</span>
-                        <span id="radar-text">직전 위치에서 목표 도시까지 약 0 km</span>
+                        <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 font-black">🧭 레이더</span>
+                        <span id="radar-text">직전 위치에서 목표 지점까지 약 0 km</span>
                     </div>
                     <span id="radar-bearing" class="font-black text-sky-400 shrink-0">북동쪽 ↗</span>
                 </div>
 
                 <!-- A. 모바일 원터치 객관식(4지선다 / O·X) 선택지 영역 -->
-                <div id="multiple-choice-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <!-- 동적 생성 -->
-                </div>
+                <div id="multiple-choice-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
 
-                <!-- B. 직접 입력 + 실시간 자동완성 영역 -->
+                <!-- B. 직접 입력 영역 -->
                 <div id="typing-input-container" class="hidden space-y-2.5 pt-1">
                     <div class="relative">
                         <input type="text" id="city-answer-input" autocomplete="off" placeholder="도시 또는 국가명을 입력하세요 (예: 인천, 타이베이, 서울)" class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-700 focus:border-sky-400 focus:outline-none text-white font-bold text-sm sm:text-base pr-24">
                         <button onclick="submitTypedAnswer()" class="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm transition cursor-pointer">
                             제출
                         </button>
-                        <!-- 자동완성 추천 리스트 -->
-                        <div id="autocomplete-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden z-50 max-h-48 overflow-y-auto"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- 라운드 정답/해설 & 현지 시계·통화·인사말 발음·AI 가이드 결과 카드 -->
+            <!-- 라운드 정답/해설 & 2026 IMF·GFP 지표 · 현지 시계·통화·인사말 발음·AI 가이드 결과 카드 -->
             <div id="round-result-card" class="hidden glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 border-2 border-emerald-500/40 animate-pop-in">
                 <div class="flex items-start justify-between gap-3">
                     <div class="flex items-center gap-3">
@@ -518,7 +506,7 @@
                         </div>
                     </div>
                     <button onclick="openCountryDetailModal(currentQuestionCountryId)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-sky-300 shrink-0 cursor-pointer">
-                        <i class="fa-solid fa-circle-info mr-1"></i>국가 프로필
+                        <i class="fa-solid fa-circle-info mr-1"></i><span id="btn-country-profile-label">국가 프로필</span>
                     </button>
                 </div>
 
@@ -526,6 +514,22 @@
                 <p id="result-explanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed bg-slate-900/75 p-3.5 rounded-2xl border border-slate-800">
                     해설 내용이 표시됩니다.
                 </p>
+
+                <!-- 2026 IMF 경제지표 · GFP 군사력 순위 · 주요 국제기구 배지 바 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div class="bg-slate-900/95 border border-sky-500/30 rounded-2xl p-3">
+                        <div class="text-[10px] text-sky-400 font-black">📊 2026 IMF 명목 GDP · 1인당</div>
+                        <div id="result-imf-gdp" class="font-extrabold text-white mt-0.5">세계 12위 · $37,400</div>
+                    </div>
+                    <div class="bg-slate-900/95 border border-amber-500/30 rounded-2xl p-3">
+                        <div class="text-[10px] text-amber-400 font-black">🛡️ 2026 GFP 군사력 지수</div>
+                        <div id="result-gfp-rank" class="font-extrabold text-white mt-0.5">세계 5위 (PwrIndx 0.1416)</div>
+                    </div>
+                    <div class="bg-slate-900/95 border border-emerald-500/30 rounded-2xl p-3">
+                        <div class="text-[10px] text-emerald-400 font-black">🌐 주요 가입 국제기구</div>
+                        <div id="result-intl-orgs" class="font-extrabold text-white mt-0.5 truncate">UN · G20 · OECD · APEC</div>
+                    </div>
+                </div>
 
                 <!-- 현지 실시간 시계 · 통화 · 현지어 인사말 음성(TTS) 바 -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
@@ -567,7 +571,6 @@
                         </button>
                     </div>
 
-                    <!-- 관심 분야 선택 네모칸 체크박스 카드 영역 -->
                     <div id="ai-topic-checkbox-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         <button type="button" onclick="toggleAiTopic('food')" id="ai-topic-btn-food" class="p-2 rounded-xl border-2 border-indigo-400 bg-indigo-500/25 text-left transition cursor-pointer flex items-center justify-between gap-1.5">
                             <span class="text-[11px] font-extrabold text-white truncate">🍽️ 로컬 미식</span>
@@ -612,7 +615,6 @@
                     <p id="gameover-rank-title" class="text-sm font-bold text-sky-400 mt-1">칭호: 글로벌 패스파인더</p>
                 </div>
 
-                <!-- 핵심 통계 4칸 -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
                     <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
                         <div class="text-[11px] text-slate-400 font-bold">최종 점수</div>
@@ -628,11 +630,10 @@
                     </div>
                     <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3">
                         <div class="text-[11px] text-slate-400 font-bold">도감 수집률</div>
-                        <div id="final-collection-val" class="text-lg sm:text-xl font-black text-purple-400 mt-0.5">6 / 61</div>
+                        <div id="final-collection-val" class="text-lg sm:text-xl font-black text-purple-400 mt-0.5">8 / 68</div>
                     </div>
                 </div>
 
-                <!-- 800x680 PNG 탐험 인증 카드 미리보기 및 다운로드 -->
                 <div class="flex flex-col sm:flex-row gap-2.5">
                     <button onclick="generateExpeditionCardPNG(true)" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
                         <i class="fa-solid fa-id-card"></i>
@@ -651,13 +652,31 @@
         </div>
     </main>
 
-    <!-- 푸터 -->
-    <footer class="w-full max-w-4xl mx-auto px-4 py-4 text-center text-[11px] text-slate-500 border-t border-slate-900">
-        <p>© 2026 <strong class="text-slate-400">WWW.G9IN.COM · 지구안에서</strong> — 3D 입체 지구본 & 세계 지도 기반 역사·문화·지리 에듀테인먼트</p>
+    <!-- 공식 푸터 (WWW.G9IN.COM | 지구안에서, info@g9in.com 원클릭 복사, 1:1 문의·제휴접수 모달 버튼) -->
+    <footer class="w-full bg-slate-950/95 border-t border-slate-800/90 mt-6">
+        <div class="max-w-4xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <div class="flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3 text-center sm:text-left">
+                <span class="font-black text-white tracking-tight">🌍 WWW.G9IN.COM <span class="text-sky-400">| 지구안에서</span></span>
+                <span class="hidden sm:inline text-slate-700">•</span>
+                <span class="text-[11px] text-slate-500">3D 입체 지구본 & 위성 지도 기반 세계 탐험 플랫폼</span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button type="button" onclick="copyOfficialEmail()" class="px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer" title="공식 이메일 주소 복사">
+                    <i class="fa-regular fa-envelope text-sky-400"></i>
+                    <span>info@g9in.com</span>
+                    <i class="fa-regular fa-copy text-[10px] text-slate-400"></i>
+                </button>
+                <button type="button" onclick="openInquiryModal()" class="px-3.5 py-1.5 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-300 text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-handshake"></i>
+                    <span id="footer-inquiry-btn-label">1:1 문의 · 제휴접수</span>
+                </button>
+            </div>
+        </div>
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- 모달 1: 61개국 세계 탐험 도감 & 대륙 정복 칭호 모달 -->
+    <!-- 모달 1: 세계 탐험 도감 & 대륙 정복 칭호 모달 -->
     <!-- ===================================================================== -->
     <div id="encyclopedia-modal" class="hidden fixed inset-0 z-[5000] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
         <div class="bg-slate-950 border border-slate-800 rounded-3xl w-full max-w-4xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop-in">
@@ -666,7 +685,7 @@
                     <span class="text-2xl">📘</span>
                     <div>
                         <h3 class="font-black text-base sm:text-lg text-white">세계 탐험 도감 & 대륙 정복 칭호</h3>
-                        <p id="encyclopedia-progress-subtitle" class="text-xs text-sky-400 font-bold">수집 현황: 6 / 61개국 완료</p>
+                        <p id="encyclopedia-progress-subtitle" class="text-xs text-sky-400 font-bold">수집 현황: 8 / 68개국 완료</p>
                     </div>
                 </div>
                 <button onclick="closeEncyclopedia()" class="w-9 h-9 rounded-full bg-slate-900 hover:bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">
@@ -674,21 +693,18 @@
                 </button>
             </div>
 
-            <!-- 탭 전환 (국가 도감 / 대륙 정복 칭호) -->
             <div class="px-4 pt-3 flex items-center gap-2 border-b border-slate-900 pb-3">
                 <button onclick="switchEncyclopediaTab('countries')" id="encyc-tab-countries" class="px-4 py-1.5 rounded-full bg-sky-500 text-slate-950 font-black text-xs cursor-pointer">
-                    🌍 61개국 여권 도감
+                    🌍 세계 국가 도감
                 </button>
                 <button onclick="switchEncyclopediaTab('titles')" id="encyc-tab-titles" class="px-4 py-1.5 rounded-full bg-slate-900 text-slate-300 font-bold text-xs cursor-pointer">
                     🏅 대륙 정복 칭호 장착
                 </button>
             </div>
 
-            <!-- 국가 도감 탭 본문 -->
             <div id="encyc-panel-countries" class="p-4 overflow-y-auto space-y-3 flex-1">
-                <!-- 대륙 필터 버튼 -->
                 <div class="flex flex-wrap gap-1.5">
-                    <button onclick="filterEncyclopediaContinent('ALL')" class="encyc-cont-btn px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400 text-sky-300 text-xs font-extrabold cursor-pointer">전체 (61)</button>
+                    <button onclick="filterEncyclopediaContinent('ALL')" class="encyc-cont-btn px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400 text-sky-300 text-xs font-extrabold cursor-pointer">전체</button>
                     <button onclick="filterEncyclopediaContinent('ASIA')" class="encyc-cont-btn px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold cursor-pointer">아시아</button>
                     <button onclick="filterEncyclopediaContinent('EUROPE')" class="encyc-cont-btn px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold cursor-pointer">유럽</button>
                     <button onclick="filterEncyclopediaContinent('AMERICAS')" class="encyc-cont-btn px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold cursor-pointer">아메리카</button>
@@ -696,22 +712,17 @@
                     <button onclick="filterEncyclopediaContinent('OCEANIA')" class="encyc-cont-btn px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold cursor-pointer">오세아니아</button>
                 </div>
 
-                <div id="encyclopedia-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                    <!-- 동적 렌더링 -->
-                </div>
+                <div id="encyclopedia-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
             </div>
 
-            <!-- 대륙 정복 칭호 탭 본문 -->
             <div id="encyc-panel-titles" class="hidden p-4 overflow-y-auto space-y-2.5 flex-1">
-                <div id="continent-titles-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <!-- 동적 렌더링 -->
-                </div>
+                <div id="continent-titles-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             </div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 모달 2: 국가 상세 프로필 & AI 가이드 모달 -->
+    <!-- 모달 2: 국가 상세 프로필 & 2026 IMF·GFP·국제기구 · AI 가이드 모달 -->
     <!-- ===================================================================== -->
     <div id="country-detail-modal" class="hidden fixed inset-0 z-[5500] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
         <div class="bg-slate-950 border border-slate-800 rounded-3xl w-full max-w-xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-pop-in">
@@ -728,7 +739,7 @@
                 </button>
             </div>
 
-            <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs sm:text-sm">
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
                         <div class="text-[11px] text-slate-400">인구 (2026 추정)</div>
@@ -737,6 +748,14 @@
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
                         <div class="text-[11px] text-slate-400">공식 통화</div>
                         <div id="detail-currency" class="font-extrabold text-amber-300 mt-0.5">KRW (대한민국 원)</div>
+                    </div>
+                    <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-3">
+                        <div class="text-[11px] text-sky-400 font-bold">📊 2026 IMF 경제지표</div>
+                        <div id="detail-imf" class="font-extrabold text-white mt-0.5 text-xs">명목 GDP 세계 12위 · 1인당 $37,400</div>
+                    </div>
+                    <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-3">
+                        <div class="text-[11px] text-amber-400 font-bold">🛡️ 2026 GFP 군사력 · 국제기구</div>
+                        <div id="detail-gfp" class="font-extrabold text-white mt-0.5 text-xs">GFP 세계 5위 · UN, G20, OECD</div>
                     </div>
                 </div>
 
@@ -790,57 +809,39 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 모달 3: 지도 API 점검 & Geoapify 설정 / 지명 검색 모달 -->
+    <!-- 모달 3: 전세계 도시 · 랜드마크 즉시 검색 모달 (3D 지구본 & 위성 지도 2모드) -->
     <!-- ===================================================================== -->
     <div id="geoapify-modal" class="hidden fixed inset-0 z-[5500] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
         <div class="bg-slate-950 border border-slate-800 rounded-3xl w-full max-w-lg p-5 space-y-4 shadow-2xl animate-pop-in">
             <div class="flex items-center justify-between">
                 <h3 class="font-black text-base sm:text-lg text-white flex items-center gap-2">
-                    <i class="fa-solid fa-satellite-dish text-emerald-400"></i>
-                    <span>지도 엔진 & Geoapify API 진단</span>
+                    <i class="fa-solid fa-magnifying-glass-location text-sky-400"></i>
+                    <span>전세계 도시 · 랜드마크 즉시 이동</span>
                 </h3>
                 <button onclick="closeGeoapifySampleModal()" class="w-8 h-8 rounded-full bg-slate-900 text-slate-300 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2 text-xs">
-                <div class="flex items-center justify-between">
-                    <span class="text-slate-400 font-bold">API 연결 상태</span>
-                    <span id="api-health-status-text" class="text-emerald-400 font-black">● 정상 작동 중 (응답 양호)</span>
-                </div>
-                <button onclick="runMapApiHealthCheck()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 font-bold cursor-pointer">
-                    🔄 실시간 지도·지오코딩 API 재점검
-                </button>
-            </div>
-
-            <!-- 전세계 도시·랜드마크 지명 검색 -->
             <div class="space-y-2">
-                <label class="text-xs font-extrabold text-sky-400">🔍 전세계 도시 · 랜드마크 즉시 이동 검색</label>
+                <label class="text-xs font-extrabold text-sky-400">🔍 도시명 또는 랜드마크 검색</label>
                 <div class="flex gap-2">
-                    <input type="text" id="geoapify-search-input" placeholder="예: 인천 송도, 타이베이 101, 에펠탑, 금문교" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-sky-400">
+                    <input type="text" id="geoapify-search-input" placeholder="예: 인천 송도, 타이베이 101, 케이프타운, 마추픽추" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-bold focus:outline-none focus:border-sky-400">
                     <button onclick="searchPlaceViaGeoapify()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs cursor-pointer">
                         이동
                     </button>
                 </div>
-                <p id="geoapify-search-result" class="text-[11px] text-slate-400">도시명이나 랜드마크를 검색하면 지구본/지도가 즉시 이동합니다.</p>
+                <p id="geoapify-search-result" class="text-[11px] text-slate-400">도시명이나 랜드마크를 검색하면 지구본/위성 지도가 즉시 이동합니다.</p>
             </div>
 
-            <!-- 지도 스타일 테마 선택 -->
             <div class="space-y-2">
-                <div class="text-xs font-extrabold text-amber-400">🗺️ 지도 뷰 모드 선택</div>
+                <div class="text-xs font-extrabold text-amber-400">🌐 뷰 모드 전환</div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="switchMapTile('globe'); closeGeoapifySampleModal();" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-left text-xs font-bold text-white cursor-pointer">
-                        🌐 3D 입체 지구본 (Globe)
+                    <button onclick="switchMapTile('globe'); closeGeoapifySampleModal();" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-left text-xs font-bold text-white cursor-pointer">
+                        🌐 3D 지구본
                     </button>
-                    <button onclick="switchMapTile('satellite'); closeGeoapifySampleModal();" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left text-xs font-bold text-white cursor-pointer">
-                        🛰️ 2D 인공위성 지도
-                    </button>
-                    <button onclick="switchMapTile('street'); closeGeoapifySampleModal();" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left text-xs font-bold text-white cursor-pointer">
-                        🗺️ 2D 전세계 지명 지도
-                    </button>
-                    <button onclick="switchMapTile('dark'); closeGeoapifySampleModal();" class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-left text-xs font-bold text-white cursor-pointer">
-                        🌑 2D 다크 오션 벡터
+                    <button onclick="switchMapTile('satellite'); closeGeoapifySampleModal();" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-left text-xs font-bold text-white cursor-pointer">
+                        🛰️ 위성 지도
                     </button>
                 </div>
             </div>
@@ -892,7 +893,57 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 모달 6: 랭킹 / 미션 / 오답 여권 / 단축키 / 백업 공용 모달 -->
+    <!-- 모달 6: 1:1 문의 · 제휴접수 모달 (info@g9in.com 연동) -->
+    <!-- ===================================================================== -->
+    <div id="inquiry-modal" class="hidden fixed inset-0 z-[5800] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-slate-950 border border-slate-800 rounded-3xl w-full max-w-lg p-5 space-y-4 shadow-2xl animate-pop-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-black text-base sm:text-lg text-white">🤝 1:1 문의 · 제휴접수</h3>
+                    <p class="text-[11px] text-sky-400 font-bold">공식 수신처: info@g9in.com · WWW.G9IN.COM</p>
+                </div>
+                <button onclick="closeInquiryModal()" class="w-8 h-8 rounded-full bg-slate-900 text-slate-300 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitInquiryForm(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 font-bold mb-1">문의 유형</label>
+                    <select id="inquiry-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold focus:outline-none focus:border-sky-400">
+                        <option value="제휴 및 교육기관 도입 문의">🤝 제휴 및 교육기관·학교 도입 문의</option>
+                        <option value="광고 및 브랜드 스폰서십">📢 광고 및 글로벌 관광청 스폰서십</option>
+                        <option value="1:1 서비스 이용 및 개선 제안">💬 1:1 서비스 이용 및 콘텐츠 제안</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">성함 / 소속</label>
+                        <input type="text" id="inquiry-name" required placeholder="예: 홍길동 / OO초등학교" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold focus:outline-none focus:border-sky-400">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">회신받으실 이메일</label>
+                        <input type="email" id="inquiry-email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold focus:outline-none focus:border-sky-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 font-bold mb-1">문의 및 제휴 내용</label>
+                    <textarea id="inquiry-message" rows="4" required placeholder="제휴 제안이나 문의하실 내용을 자유롭게 작성해 주세요." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-medium focus:outline-none focus:border-sky-400"></textarea>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">
+                        📨 문의 접수하기 (info@g9in.com)
+                    </button>
+                    <button type="button" onclick="copyOfficialEmail()" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs cursor-pointer">
+                        이메일 복사
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 모달 7: 1:1 배틀 / 랭킹 / 조작법 공용 모달 -->
     <!-- ===================================================================== -->
     <div id="utility-modal" class="hidden fixed inset-0 z-[5500] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
         <div class="bg-slate-950 border border-slate-800 rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-pop-in">
@@ -908,13 +959,10 @@
 
     <script>
         /* =========================================================================
-           1. 다국어(I18N) & 5종 아케이드 BGM 데이터
+           1. 7개국어 다국어(I18N: KO, EN, ES, 中文, JA, VI, ID) & BGM 데이터
         ========================================================================= */
         let currentLang = localStorage.getItem('g9in_lang') || 'ko';
 
-        /**
-         * ISO 2자리 국가 코드 기반 고화질 국기 이미지 HTML 생성기 (Windows/모바일 모든 환경 선명 표시)
-         */
         function getFlagImgHtml(countryId, flagEmoji = '🌐', sizeClass = 'w-5 h-3.5') {
             const code = String(countryId || '').toLowerCase();
             if (!code || code.length !== 2) return `<span>${flagEmoji}</span>`;
@@ -926,73 +974,127 @@
                 brand: '지구안에서',
                 startBtn: '세계 탐험 비행 출발하기',
                 step1: '1. 탐험 퀴즈 방식 선택',
-                step2: '2. 비행 여정 길이 선택',
+                step2: '2. 비행 여정 길이',
+                step3: '3. 탐험 난이도 설정',
                 regionHeader: '탐험 구역',
                 encyclopedia: '탐험 도감',
+                dailyTour: '오늘의 세계일주',
+                battle: '1:1 배틀',
                 ranking: '랭킹',
-                mission: '미션',
-                mistake: '오답 여권',
-                guide: '조작법'
+                guide: '조작법',
+                globeBtn: '🌐 3D 지구본',
+                satBtn: '🛰️ 위성 지도',
+                searchBtn: '지명 검색',
+                footerInquiry: '1:1 문의 · 제휴접수',
+                nextBtn: '다음 도시로 비행하기'
             },
             en: {
                 brand: 'In The Earth',
                 startBtn: 'Start World Expedition',
                 step1: '1. Select Quiz Mode',
-                step2: '2. Select Flight Length',
+                step2: '2. Flight Length',
+                step3: '3. Difficulty',
                 regionHeader: 'Region',
                 encyclopedia: 'Atlas',
+                dailyTour: 'Daily Tour',
+                battle: '1:1 Battle',
                 ranking: 'Ranking',
-                mission: 'Missions',
-                mistake: 'Review',
-                guide: 'Guide'
+                guide: 'Guide',
+                globeBtn: '🌐 3D Globe',
+                satBtn: '🛰️ Satellite',
+                searchBtn: 'Search',
+                footerInquiry: 'Contact · Partnership',
+                nextBtn: 'Fly to Next City'
+            },
+            es: {
+                brand: 'En La Tierra',
+                startBtn: 'Iniciar Vuelo de Exploración Mundial',
+                step1: '1. Modo de Cuestionario',
+                step2: '2. Duración del Viaje',
+                step3: '3. Nivel de Dificultad',
+                regionHeader: 'Región',
+                encyclopedia: 'Atlas Mundial',
+                dailyTour: 'Vuelta Diaria',
+                battle: 'Batalla 1:1',
+                ranking: 'Clasificación',
+                guide: 'Controles',
+                globeBtn: '🌐 Globo 3D',
+                satBtn: '🛰️ Satélite',
+                searchBtn: 'Buscar',
+                footerInquiry: 'Contacto · Alianzas',
+                nextBtn: 'Volar a la Siguiente Ciudad'
+            },
+            zh: {
+                brand: '在地球里',
+                startBtn: '开启世界探索飞行',
+                step1: '1. 选择探索问答方式',
+                step2: '2. 飞行旅程长度',
+                step3: '3. 探索难度设置',
+                regionHeader: '探索区域',
+                encyclopedia: '探索图鉴',
+                dailyTour: '每日环球',
+                battle: '1对1对战',
+                ranking: '排行榜',
+                guide: '操作指南',
+                globeBtn: '🌐 3D地球仪',
+                satBtn: '🛰️ 卫星地图',
+                searchBtn: '地名搜索',
+                footerInquiry: '1对1咨询 · 商务合作',
+                nextBtn: '飞往下一座城市'
             },
             ja: {
                 brand: '地球の中で',
                 startBtn: '世界探検フライト出発',
                 step1: '1. クイズ形式を選択',
-                step2: '2. フライト距離を選択',
+                step2: '2. フライト距離',
+                step3: '3. 難易度設定',
                 regionHeader: '探検エリア',
                 encyclopedia: '探検図鑑',
+                dailyTour: '今日の世界一周',
+                battle: '1対1バトル',
                 ranking: 'ランキング',
-                mission: 'ミッション',
-                mistake: '復習帳',
-                guide: '操作法'
+                guide: '操作法',
+                globeBtn: '🌐 3D地球儀',
+                satBtn: '🛰️ 衛星地図',
+                searchBtn: '地名検索',
+                footerInquiry: 'お問い合わせ・提携',
+                nextBtn: '次の都市へフライト'
             },
             vi: {
                 brand: 'Trong Trái Đất',
                 startBtn: 'Khởi hành khám phá thế giới',
                 step1: '1. Chọn chế độ đố vui',
-                step2: '2. Chọn độ dài hành trình',
+                step2: '2. Độ dài hành trình',
+                step3: '3. Mức độ khó',
                 regionHeader: 'Khu vực',
                 encyclopedia: 'Cẩm nang',
+                dailyTour: 'Vòng quanh hôm nay',
+                battle: 'Đấu 1:1',
                 ranking: 'Xếp hạng',
-                mission: 'Nhiệm vụ',
-                mistake: 'Ôn tập',
-                guide: 'Hướng dẫn'
+                guide: 'Hướng dẫn',
+                globeBtn: '🌐 Quả địa cầu 3D',
+                satBtn: '🛰️ Bản đồ vệ tinh',
+                searchBtn: 'Tìm địa danh',
+                footerInquiry: 'Liên hệ · Hợp tác',
+                nextBtn: 'Bay tới thành phố tiếp theo'
             },
             id: {
                 brand: 'Di Dalam Bumi',
                 startBtn: 'Mulai Penerbangan Eksplorasi',
                 step1: '1. Pilih Jenis Kuis',
-                step2: '2. Pilih Durasi Perjalanan',
+                step2: '2. Durasi Perjalanan',
+                step3: '3. Tingkat Kesulitan',
                 regionHeader: 'Wilayah',
                 encyclopedia: 'Ensiklopedia',
+                dailyTour: 'Tur Harian',
+                battle: 'Duel 1:1',
                 ranking: 'Peringkat',
-                mission: 'Misi',
-                mistake: 'Catatan Salah',
-                guide: 'Panduan'
-            },
-            th: {
-                brand: 'ในโลกใบนี้',
-                startBtn: 'ออกเดินทางสำรวจโลก',
-                step1: '1. เลือกรูปแบบควิซ',
-                step2: '2. เลือกระยะทางเดินทาง',
-                regionHeader: 'ภูมิภาค',
-                encyclopedia: 'สารานุกรม',
-                ranking: 'อันดับ',
-                mission: 'ภารกิจ',
-                mistake: 'ทบทวน',
-                guide: 'คู่มือ'
+                guide: 'Panduan',
+                globeBtn: '🌐 Globe 3D',
+                satBtn: '🛰️ Peta Satelit',
+                searchBtn: 'Cari Lokasi',
+                footerInquiry: 'Kontak · Kemitraan',
+                nextBtn: 'Terbang ke Kota Berikutnya'
             }
         };
 
@@ -1000,31 +1102,34 @@
             { name: 'BGM 1: 세계 탐험', notes: ['C4', 'E4', 'G4', 'B4', 'A4', 'G4', 'E4', 'D4'], tempo: 380 },
             { name: 'BGM 2: 동방의 새벽', notes: ['D4', 'F#4', 'A4', 'D5', 'B4', 'A4', 'F#4', 'E4'], tempo: 420 },
             { name: 'BGM 3: 대서양 횡단', notes: ['G3', 'B3', 'D4', 'G4', 'F#4', 'D4', 'B3', 'A3'], tempo: 350 },
-            { name: 'BGM 4: 사막의 별빛', notes: ['A3', 'C4', 'E4', 'G4', 'F4', 'E4', 'C4', 'B3'], tempo: 450 },
-            { name: 'BGM 5: 오세아니아 바람', notes: ['F3', 'A3', 'C4', 'E4', 'D4', 'C4', 'A3', 'G3'], tempo: 400 }
+            { name: 'BGM 4: 사하라 별빛', notes: ['A3', 'C4', 'E4', 'G4', 'F4', 'E4', 'C4', 'B3'], tempo: 450 },
+            { name: 'BGM 5: 남태평양 바람', notes: ['F3', 'A3', 'C4', 'E4', 'D4', 'C4', 'A3', 'G3'], tempo: 400 }
         ];
 
         /* =========================================================================
-           2. 61개국 글로벌 데이터베이스 (신규 대만 TW + 한국 인천·부산·제주 등 확장 도시 포함)
+           2. 글로벌 국가 데이터베이스 (아프리카 9개국·18개 도시, 한국·대만 확장, 2026 IMF·GFP·국제기구 지표 포함)
         ========================================================================= */
         const COUNTRIES_DATA = [
-            // --- 아시아 (21개국) ---
+            // --- 아시아 ---
             {
                 id: 'KR', name: '대한민국', nameEn: 'South Korea', continent: 'ASIA', continentName: '아시아', flag: '🇰🇷',
                 currency: 'KRW (대한민국 원)', population: '약 5,170만 명', tz: 'Asia/Seoul', greeting: '안녕하세요!', ttsLang: 'ko-KR',
-                summary: '한반도 남부에 위치한 첨단 IT·문화 강국으로, 5천 년 역사의 궁궐 유산과 K-컬처, 세계 최고 수준의 관문 공항과 항만 도시가 조화를 이룹니다.',
+                imfGdp: '세계 12위 · 1인당 $37,400', gfpRank: '세계 5위 (PwrIndx 0.1416)', intlOrgs: 'UN · G20 · OECD · APEC',
+                summary: '한반도 남부에 위치한 첨단 IT·반도체·문화 강국으로, 5천 년 역사의 궁궐 유산과 K-컬처, 세계 최고 수준의 관문 공항과 항만 도시가 조화를 이룹니다.',
                 cities: [
                     { name: '서울', nameEn: 'Seoul', lat: 37.5665, lng: 126.9780, isCapital: true, clue: '600년 역사의 경복궁과 한강이 흐르는 대한민국의 수도이자 글로벌 메가시티', aliases: ['서울', 'Seoul', 'ソウル'] },
                     { name: '인천', nameEn: 'Incheon', lat: 37.4563, lng: 126.7052, isCapital: false, clue: '송도 국제도시와 인천대교, 세계 최고 수준의 인천국제공항이 자리한 동북아 관문 항구 도시', aliases: ['인천', 'Incheon', '仁川'] },
                     { name: '부산', nameEn: 'Busan', lat: 35.1796, lng: 129.0756, isCapital: false, clue: '해운대와 광안대교, 국제영화제로 유명한 대한민국 제2의 도시이자 최대 해양 항구 도시', aliases: ['부산', 'Busan', '釜山'] },
                     { name: '제주', nameEn: 'Jeju', lat: 33.4996, lng: 126.5312, isCapital: false, clue: '한라산과 성산일출봉, 화산 용암동굴로 유네스코 세계자연유산에 등재된 대한민국 최대의 섬', aliases: ['제주', '제주시', 'Jeju'] },
-                    { name: '경주', nameEn: 'Gyeongju', lat: 35.8562, lng: 129.2247, isCapital: false, clue: '천년 신라의 수도로 불국사, 석굴암, 첨성대가 보존된 지붕 없는 박물관 도시', aliases: ['경주', 'Gyeongju'] }
+                    { name: '경주', nameEn: 'Gyeongju', lat: 35.8562, lng: 129.2247, isCapital: false, clue: '천년 신라의 수도로 불국사, 석굴암, 첨성대가 보존된 지붕 없는 박물관 도시', aliases: ['경주', 'Gyeongju'] },
+                    { name: '평창', nameEn: 'Pyeongchang', lat: 37.3705, lng: 128.3902, isCapital: false, clue: '2018 동계올림픽이 개최된 태백산맥 고원 지대의 아시아 동계 스포츠 중심 도시', aliases: ['평창', 'Pyeongchang'] }
                 ]
             },
             {
                 id: 'TW', name: '대만', nameEn: 'Taiwan', continent: 'ASIA', continentName: '아시아', flag: '🇹🇼',
                 currency: 'TWD (신타이완 달러)', population: '약 2,340만 명', tz: 'Asia/Taipei', greeting: '你好! (니하오)', ttsLang: 'zh-TW',
-                summary: '동아시아의 보물섬으로 불리며, 세계적인 반도체 산업 허브이자 국립고궁박물원의 유산과 활기찬 야시장 미식 문화를 간직한 나라입니다.',
+                imfGdp: '세계 21위 · 1인당 $35,500', gfpRank: '세계 22위 (PwrIndx 0.3120)', intlOrgs: 'APEC · WTO · ADB',
+                summary: '동아시아의 보물섬으로 불리며, 세계 최첨단 반도체 파운드리 허브이자 국립고궁박물원의 유산과 활기찬 야시장 미식 문화를 간직한 나라입니다.',
                 cities: [
                     { name: '타이베이', nameEn: 'Taipei', lat: 25.0330, lng: 121.5654, isCapital: true, clue: '초고층 빌딩 타이베이 101과 국립고궁박물원, 스린 야시장으로 유명한 대만의 수도', aliases: ['타이베이', 'Taipei', '台北'] },
                     { name: '가오슝', nameEn: 'Kaohsiung', lat: 22.6273, lng: 120.3014, isCapital: false, clue: '보얼예술특구와 롄츠탄 용호탑이 있는 대만 남부 최대의 항구 도시', aliases: ['가오슝', 'Kaohsiung', '高雄'] },
@@ -1034,6 +1139,7 @@
             {
                 id: 'JP', name: '일본', nameEn: 'Japan', continent: 'ASIA', continentName: '아시아', flag: '🇯🇵',
                 currency: 'JPY (일본 엔)', population: '약 1억 2,380만 명', tz: 'Asia/Tokyo', greeting: 'こんにちは! (곤니치와)', ttsLang: 'ja-JP',
+                imfGdp: '세계 4위 · 1인당 $34,800', gfpRank: '세계 7위 (PwrIndx 0.1601)', intlOrgs: 'UN · G7 · G20 · OECD · APEC',
                 summary: '동아시아의 섬나라로, 전통 목조건축과 다도·장인 정신에서부터 현대 애니메이션, 고속철도(신칸센) 기술까지 폭넓은 문화를 보유하고 있습니다.',
                 cities: [
                     { name: '도쿄', nameEn: 'Tokyo', lat: 35.6762, lng: 139.6503, isCapital: true, clue: '아사쿠사 센소지와 시부야 스크램블 교차로, 도쿄 타워가 공존하는 일본의 수도', aliases: ['도쿄', '동경', 'Tokyo', '東京'] },
@@ -1046,6 +1152,7 @@
             {
                 id: 'VN', name: '베트남', nameEn: 'Vietnam', continent: 'ASIA', continentName: '아시아', flag: '🇻🇳',
                 currency: 'VND (베트남 동)', population: '약 1억 30만 명', tz: 'Asia/Ho_Chi_Minh', greeting: 'Xin chào! (씬 짜오)', ttsLang: 'vi-VN',
+                imfGdp: '세계 34위 · 1인당 $4,950', gfpRank: '세계 23위 (PwrIndx 0.3158)', intlOrgs: 'UN · ASEAN · APEC · WTO',
                 summary: '인도차이나반도 동쪽 해안을 따라 길게 뻗은 국가로, 천년 고도 하노이의 역사와 하롱베이의 비경, 역동적인 경제 성장을 자랑합니다.',
                 cities: [
                     { name: '하노이', nameEn: 'Hanoi', lat: 21.0285, lng: 105.8542, isCapital: true, clue: '호안끼엠 호수와 문묘, 36거리 구시가지가 있는 천년 역사의 베트남 수도', aliases: ['하노이', 'Hanoi'] },
@@ -1058,6 +1165,7 @@
             {
                 id: 'TH', name: '태국', nameEn: 'Thailand', continent: 'ASIA', continentName: '아시아', flag: '🇹🇭',
                 currency: 'THB (태국 바트)', population: '약 7,180만 명', tz: 'Asia/Bangkok', greeting: 'สวัสดีครับ/ค่ะ (사와디 캅/카)', ttsLang: 'th-TH',
+                imfGdp: '세계 29위 · 1인당 $7,900', gfpRank: '세계 25위 (PwrIndx 0.3389)', intlOrgs: 'UN · ASEAN · APEC · WTO',
                 summary: '동남아시아 중앙에 위치한 불교 문화의 중심지로, 화려한 황금 사원과 왕궁, 세계인이 사랑하는 미식과 환대 문화를 갖추고 있습니다.',
                 cities: [
                     { name: '방콕', nameEn: 'Bangkok', lat: 13.7563, lng: 100.5018, isCapital: true, clue: '짜오프라야강변의 왕궁과 왓 아룬(새벽 사원)이 빛나는 태국의 수도', aliases: ['방콕', 'Bangkok'] },
@@ -1070,6 +1178,7 @@
             {
                 id: 'ID', name: '인도네시아', nameEn: 'Indonesia', continent: 'ASIA', continentName: '아시아', flag: '🇮🇩',
                 currency: 'IDR (인도네시아 루피아)', population: '약 2억 7,980만 명', tz: 'Asia/Jakarta', greeting: 'Halo! Apa kabar? (할로)', ttsLang: 'id-ID',
+                imfGdp: '세계 16위 · 1인당 $5,250', gfpRank: '세계 13위 (PwrIndx 0.2251)', intlOrgs: 'UN · G20 · ASEAN · APEC · OIC',
                 summary: '1만 7천여 개의 섬으로 이루어진 세계 최대의 군도 국가로, 보로부두르 불교 사원부터 발리의 힌두 예술까지 다채로운 문명이 공존합니다.',
                 cities: [
                     { name: '자카르타', nameEn: 'Jakarta', lat: -6.2088, lng: 106.8456, isCapital: true, clue: '독립기념탑(모나스)과 코타 투아 구시가지가 있는 자바섬 북서부의 수도', aliases: ['자카르타', 'Jakarta'] },
@@ -1082,6 +1191,7 @@
             {
                 id: 'CN', name: '중국', nameEn: 'China', continent: 'ASIA', continentName: '아시아', flag: '🇨🇳',
                 currency: 'CNY (위안화)', population: '약 14억 900만 명', tz: 'Asia/Shanghai', greeting: '你好! (니하오)', ttsLang: 'zh-CN',
+                imfGdp: '세계 2위 · 1인당 $13,800', gfpRank: '세계 3위 (PwrIndx 0.0706)', intlOrgs: 'UN 안보리 상임이사국 · G20 · BRICS · APEC',
                 summary: '만리장성과 자금성, 병마용 등 유구한 문명 유산과 상하이의 초현대적 스카이라인을 함께 지닌 동아시아의 대국입니다.',
                 cities: [
                     { name: '베이징', nameEn: 'Beijing', lat: 39.9042, lng: 116.4074, isCapital: true, clue: '자금성과 천안문 광장, 만리장성 팔달령이 위치한 중국의 수도', aliases: ['베이징', '북경', 'Beijing'] },
@@ -1092,6 +1202,7 @@
             {
                 id: 'SG', name: '싱가포르', nameEn: 'Singapore', continent: 'ASIA', continentName: '아시아', flag: '🇸🇬',
                 currency: 'SGD (싱가포르 달러)', population: '약 600만 명', tz: 'Asia/Singapore', greeting: 'Hello! Selamat!', ttsLang: 'en-SG',
+                imfGdp: '세계 27위 · 1인당 $91,100', gfpRank: '세계 30위 (PwrIndx 0.4087)', intlOrgs: 'UN · ASEAN · APEC · 영연방',
                 summary: '말레이반도 남단의 도시국가로, 아시아 금융·물류의 중심지이자 정원 속의 도시(가든스 바이 더 베이)로 불립니다.',
                 cities: [
                     { name: '싱가포르', nameEn: 'Singapore', lat: 1.3521, lng: 103.8198, isCapital: true, clue: '마리나 베이 샌즈와 머라이언 공원, 창이 국제공항으로 유명한 도시국가', aliases: ['싱가포르', 'Singapore'] }
@@ -1100,6 +1211,7 @@
             {
                 id: 'MY', name: '말레이시아', nameEn: 'Malaysia', continent: 'ASIA', continentName: '아시아', flag: '🇲🇾',
                 currency: 'MYR (링깃)', population: '약 3,450만 명', tz: 'Asia/Kuala_Lumpur', greeting: 'Selamat pagi!', ttsLang: 'ms-MY',
+                imfGdp: '세계 36위 · 1인당 $13,900', gfpRank: '세계 42위 (PwrIndx 0.5992)', intlOrgs: 'UN · ASEAN · APEC · OIC',
                 summary: '말레이반도와 보르네오섬에 걸쳐 있으며, 말레이·중국·인도 문화가 어우러진 다문화 국가입니다.',
                 cities: [
                     { name: '쿠알라룸푸르', nameEn: 'Kuala Lumpur', lat: 3.1390, lng: 101.6869, isCapital: true, clue: '페트로나스 트윈 타워와 바투 동굴이 상징인 말레이시아의 수도', aliases: ['쿠알라룸푸르', 'Kuala Lumpur'] },
@@ -1109,6 +1221,7 @@
             {
                 id: 'PH', name: '필리핀', nameEn: 'Philippines', continent: 'ASIA', continentName: '아시아', flag: '🇵🇭',
                 currency: 'PHP (필리핀 페소)', population: '약 1억 1,800만 명', tz: 'Asia/Manila', greeting: 'Kumusta! (쿠무스타)', ttsLang: 'en-PH',
+                imfGdp: '세계 32위 · 1인당 $4,350', gfpRank: '세계 34위 (PwrIndx 0.4691)', intlOrgs: 'UN · ASEAN · APEC · WTO',
                 summary: '7,600여 개의 섬으로 이루어진 나라로, 인트라무로스 성벽 도시와 에메랄드빛 해양 휴양지로 유명합니다.',
                 cities: [
                     { name: '마닐라', nameEn: 'Manila', lat: 14.5995, lng: 120.9842, isCapital: true, clue: '스페인 식민 시절 성벽 도시 인트라무로스와 리잘 공원이 있는 필리핀의 수도', aliases: ['마닐라', 'Manila'] },
@@ -1118,6 +1231,7 @@
             {
                 id: 'IN', name: '인도', nameEn: 'India', continent: 'ASIA', continentName: '아시아', flag: '🇮🇳',
                 currency: 'INR (인도 루피)', population: '약 14억 4,000만 명', tz: 'Asia/Kolkata', greeting: 'नमस्ते! (나마스떼)', ttsLang: 'hi-IN',
+                imfGdp: '세계 5위 · 1인당 $2,950', gfpRank: '세계 4위 (PwrIndx 0.1023)', intlOrgs: 'UN · G20 · BRICS · QUAD · 영연방',
                 summary: '인더스 문명의 발상지이자 세계 최대 인구 대국으로, 타지마할과 갠지스강, IT 산업 허브를 갖추고 있습니다.',
                 cities: [
                     { name: '뉴델리', nameEn: 'New Delhi', lat: 28.6139, lng: 77.2090, isCapital: true, clue: '인디아 게이트와 붉은 요새(랄 킬라), 꾸뜹 미나르가 있는 인도의 수도', aliases: ['뉴델리', '델리', 'New Delhi'] },
@@ -1126,52 +1240,9 @@
                 ]
             },
             {
-                id: 'KH', name: '캄보디아', nameEn: 'Cambodia', continent: 'ASIA', continentName: '아시아', flag: '🇰🇭',
-                currency: 'KHR (리엘)', population: '약 1,700만 명', tz: 'Asia/Phnom_Penh', greeting: 'ជំរាបសួរ (쭘립쑤어)', ttsLang: 'km-KH',
-                summary: '크메르 제국의 찬란한 석조 유산 앙코르 와트를 품은 메콩강 유역의 국가입니다.',
-                cities: [
-                    { name: '프놈펜', nameEn: 'Phnom Penh', lat: 11.5564, lng: 104.9282, isCapital: true, clue: '메콩강과 톤레삽강이 만나는 지점에 왕궁과 실버 파고다가 있는 수도', aliases: ['프놈펜', 'Phnom Penh'] },
-                    { name: '시엠립', nameEn: 'Siem Reap', lat: 13.3633, lng: 103.8564, isCapital: false, clue: '세계 최대의 석조 사원 단지 앙코르 와트와 앙코르 톰의 관문 도시', aliases: ['시엠립', 'Siem Reap'] }
-                ]
-            },
-            {
-                id: 'LA', name: '라오스', nameEn: 'Laos', continent: 'ASIA', continentName: '아시아', flag: '🇱🇦',
-                currency: 'LAK (킵)', population: '약 760만 명', tz: 'Asia/Vientiane', greeting: 'ສະບາຍດີ (사바이디)', ttsLang: 'lo-LA',
-                summary: '동남아시아 유일의 내륙국으로, 고요한 불교 사원과 탁발 의식, 꽝시 폭포의 자연이 보존되어 있습니다.',
-                cities: [
-                    { name: '비엔티안', nameEn: 'Vientiane', lat: 17.9757, lng: 102.6331, isCapital: true, clue: '황금 불탑 탓 루앙과 빠뚜사이 독립기념문이 있는 메콩강변 수도', aliases: ['비엔티안', 'Vientiane'] },
-                    { name: '루앙프라방', nameEn: 'Luang Prabang', lat: 19.8833, lng: 102.1387, isCapital: false, clue: '새벽 탁발 행렬과 꽝시 폭포로 유명한 도시 전체가 유네스코 세계유산인 고도', aliases: ['루앙프라방', 'Luang Prabang'] }
-                ]
-            },
-            {
-                id: 'MN', name: '몽골', nameEn: 'Mongolia', continent: 'ASIA', continentName: '아시아', flag: '🇲🇳',
-                currency: 'MNT (투그릭)', population: '약 350만 명', tz: 'Asia/Ulaanbaatar', greeting: 'Сайн байна уу! (새ン 배노)', ttsLang: 'mn-MN',
-                summary: '끝없는 푸른 초원과 게르 유목 문화, 칭기즈 칸의 역사가 살아 있는 중앙아시아의 국가입니다.',
-                cities: [
-                    { name: '울란바토르', nameEn: 'Ulaanbaatar', lat: 47.8864, lng: 106.9057, isCapital: true, clue: '수흐바타르 광장과 테를지 국립공원의 관문이 되는 세계에서 가장 추운 수도 중 하나', aliases: ['울란바토르', 'Ulaanbaatar'] }
-                ]
-            },
-            {
-                id: 'UZ', name: '우즈베키스탄', nameEn: 'Uzbekistan', continent: 'ASIA', continentName: '아시아', flag: '🇺🇿',
-                currency: 'UZS (숨)', population: '약 3,650만 명', tz: 'Asia/Tashkent', greeting: 'Assalomu alaykum!', ttsLang: 'uz-UZ',
-                summary: '실크로드 교역로의 중심지였던 중앙아시아 국가로, 푸른 타일 모스크 건축이 장관을 이룹니다.',
-                cities: [
-                    { name: '타슈켄트', nameEn: 'Tashkent', lat: 41.2995, lng: 69.2401, isCapital: true, clue: '초르수 바자르와 아름다운 지하철역으로 유명한 우즈베키스탄의 수도', aliases: ['타슈켄트', 'Tashkent'] },
-                    { name: '사마르칸트', nameEn: 'Samarkand', lat: 39.6270, lng: 66.9750, isCapital: false, clue: '푸른 돔의 레기스탄 광장과 티무르 제국의 찬란한 실크로드 유적이 남은 오아시스 도시', aliases: ['사마르칸트', 'Samarkand'] }
-                ]
-            },
-            {
-                id: 'KZ', name: '카자흐스탄', nameEn: 'Kazakhstan', continent: 'ASIA', continentName: '아시아', flag: '🇰🇿',
-                currency: 'KZT (텡게)', population: '약 2,000만 명', tz: 'Asia/Almaty', greeting: 'Сәлеметсіз бе! (살레메치즈 베)', ttsLang: 'kk-KZ',
-                summary: '세계에서 가장 넓은 내륙국으로, 광활한 스텝 초원과 미래지향적 건축물 바이테레크 타워를 보유하고 있습니다.',
-                cities: [
-                    { name: '아스타나', nameEn: 'Astana', lat: 51.1694, lng: 71.4491, isCapital: true, clue: '황금 구체 전망대 바이테레크 타워가 상징인 카자흐스탄의 계획 수도', aliases: ['아스타나', '누르술탄', 'Astana'] },
-                    { name: '알마티', nameEn: 'Almaty', lat: 43.2220, lng: 76.8512, isCapital: false, clue: '천산산맥 자락의 침불락 설산과 젠코프 대성당이 있는 문화·경제 중심 도시', aliases: ['알마티', 'Almaty'] }
-                ]
-            },
-            {
                 id: 'AE', name: '아랍에미리트', nameEn: 'UAE', continent: 'ASIA', continentName: '아시아', flag: '🇦🇪',
                 currency: 'AED (디르함)', population: '약 1,020만 명', tz: 'Asia/Dubai', greeting: 'مرحبا (마르하반)', ttsLang: 'ar-AE',
+                imfGdp: '세계 28위 · 1인당 $54,200', gfpRank: '세계 51위 (PwrIndx 0.8083)', intlOrgs: 'UN · OPEC · BRICS · GCC · OIC',
                 summary: '페르시아만 연안의 첨단 미래 도시국가 연합으로, 세계 최고층 빌딩과 셰이크 자이드 모스크가 유명합니다.',
                 cities: [
                     { name: '아부다비', nameEn: 'Abu Dhabi', lat: 24.4539, lng: 54.3773, isCapital: true, clue: '순백의 대리석 사원 셰이크 자이드 그랜드 모스크와 루브르 아부다비가 있는 수도', aliases: ['아부다비', 'Abu Dhabi'] },
@@ -1181,6 +1252,7 @@
             {
                 id: 'SA', name: '사우디아라비아', nameEn: 'Saudi Arabia', continent: 'ASIA', continentName: '아시아', flag: '🇸🇦',
                 currency: 'SAR (리얄)', population: '약 3,700만 명', tz: 'Asia/Riyadh', greeting: 'السلام عليكم (앗살라무 알라이쿰)', ttsLang: 'ar-SA',
+                imfGdp: '세계 19위 · 1인당 $33,500', gfpRank: '세계 23위 (PwrIndx 0.3235)', intlOrgs: 'UN · G20 · OPEC · GCC · OIC',
                 summary: '아라비아반도의 중심 국가로, 이슬람 성지와 고대 나바테아 유적 알울라, 사막의 마천루가 공존합니다.',
                 cities: [
                     { name: '리야드', nameEn: 'Riyadh', lat: 24.7136, lng: 46.6753, isCapital: true, clue: '킹덤 센터 스카이브리지와 마스막 요새가 있는 아라비아반도 내륙의 수도', aliases: ['리야드', 'Riyadh'] },
@@ -1188,36 +1260,21 @@
                 ]
             },
             {
-                id: 'QA', name: '카타르', nameEn: 'Qatar', continent: 'ASIA', continentName: '아시아', flag: '🇶🇦',
-                currency: 'QAR (카타르 리얄)', population: '약 280만 명', tz: 'Asia/Qatar', greeting: 'مرحبا (마르하반)', ttsLang: 'ar-QA',
-                summary: '페르시아만으로 돌출된 반도 국가로, 이슬람 예술 박물관과 수크 와키프 전통 시장이 조화를 이룹니다.',
-                cities: [
-                    { name: '도하', nameEn: 'Doha', lat: 25.2854, lng: 51.5310, isCapital: true, clue: '이슬람 예술 박물관과 코르니쉬 해변 산책로가 아름다운 카타르의 수도', aliases: ['도하', 'Doha'] }
-                ]
-            },
-            {
                 id: 'TR', name: '튀르키예', nameEn: 'Turkey', continent: 'ASIA', continentName: '아시아', flag: '🇹🇷',
                 currency: 'TRY (튀르키예 리라)', population: '약 8,550만 명', tz: 'Europe/Istanbul', greeting: 'Merhaba! (메르하바)', ttsLang: 'tr-TR',
+                imfGdp: '세계 17위 · 1인당 $15,600', gfpRank: '세계 8위 (PwrIndx 0.1697)', intlOrgs: 'UN · G20 · NATO · OECD · OIC',
                 summary: '아시아와 유럽을 잇는 보스포루스 해협의 나라로, 동로마·오스만 제국의 유산과 카파도키아의 기암괴석을 품고 있습니다.',
                 cities: [
                     { name: '앙카라', nameEn: 'Ankara', lat: 39.9334, lng: 32.8597, isCapital: true, clue: '아타튀르크 영묘(아느트카비르)와 아나톨리아 문명 박물관이 있는 튀르키예의 수도', aliases: ['앙카라', 'Ankara'] },
-                    { name: '이스탄불', nameEn: 'Istanbul', lat: 41.0082, lng: 28.9784, isCapital: false, clue: '아야 소피아와 블루 모스크, 그랜드 바자르가 자리한 유럽과 아시아의 교차 도시', aliases: ['이스탄불', '콘스탄티노플', 'Istanbul'] },
-                    { name: '카파도키아', nameEn: 'Cappadocia', lat: 38.6431, lng: 34.8289, isCapital: false, clue: '요정의 굴뚝이라 불리는 응회암 지형과 새벽 열기구 비행으로 유명한 내륙 고원', aliases: ['카파도키아', '괴레메', 'Cappadocia'] }
-                ]
-            },
-            {
-                id: 'NP', name: '네팔', nameEn: 'Nepal', continent: 'ASIA', continentName: '아시아', flag: '🇳🇵',
-                currency: 'NPR (네팔 루피)', population: '약 3,100만 명', tz: 'Asia/Kathmandu', greeting: 'नमस्ते! (나마스떼)', ttsLang: 'ne-NP',
-                summary: '세계 최고봉 에베레스트를 포함한 히말라야 산맥과 부처의 탄생지 룸비니를 품은 산악 국가입니다.',
-                cities: [
-                    { name: '카트만두', nameEn: 'Kathmandu', lat: 27.7172, lng: 85.3240, isCapital: true, clue: '스와얌부나트 사원과 더르바르 광장이 있는 히말라야 트레킹의 관문 수도', aliases: ['카트만두', 'Kathmandu'] }
+                    { name: '이스탄불', nameEn: 'Istanbul', lat: 41.0082, lng: 28.9784, isCapital: false, clue: '아야 소피아와 블루 모스크, 그랜드 바자르가 자리한 유럽과 아시아의 교차 도시', aliases: ['이스탄불', '콘스탄티노플', 'Istanbul'] }
                 ]
             },
 
-            // --- 유럽 (16개국) ---
+            // --- 유럽 ---
             {
                 id: 'GB', name: '영국', nameEn: 'United Kingdom', continent: 'EUROPE', continentName: '유럽', flag: '🇬🇧',
                 currency: 'GBP (파운드 스털링)', population: '약 6,830만 명', tz: 'Europe/London', greeting: 'Hello! Good day!', ttsLang: 'en-GB',
+                imfGdp: '세계 6위 · 1인당 $52,400', gfpRank: '세계 6위 (PwrIndx 0.1443)', intlOrgs: 'UN 안보리 상임이사국 · G7 · G20 · NATO · OECD',
                 summary: '산업혁명의 발상지이자 셰익스피어와 비틀즈, 입헌군주제 전통과 대영박물관을 보유한 섬나라입니다.',
                 cities: [
                     { name: '런던', nameEn: 'London', lat: 51.5074, lng: -0.1278, isCapital: true, clue: '빅벤과 타워 브리지, 대영박물관, 버킹엄 궁전이 자리한 템스강변의 수도', aliases: ['런던', 'London'] },
@@ -1227,6 +1284,7 @@
             {
                 id: 'FR', name: '프랑스', nameEn: 'France', continent: 'EUROPE', continentName: '유럽', flag: '🇫🇷',
                 currency: 'EUR (유로)', population: '약 6,840만 명', tz: 'Europe/Paris', greeting: 'Bonjour! (봉주르)', ttsLang: 'fr-FR',
+                imfGdp: '세계 7위 · 1인당 $48,200', gfpRank: '세계 11위 (PwrIndx 0.1878)', intlOrgs: 'UN 안보리 상임이사국 · G7 · G20 · EU · NATO',
                 summary: '예술과 미식, 프랑스 혁명과 계몽주의의 본고장으로, 전 세계에서 가장 많은 여행자가 찾는 문화 강국입니다.',
                 cities: [
                     { name: '파리', nameEn: 'Paris', lat: 48.8566, lng: 2.3522, isCapital: true, clue: '에펠탑과 루브르 박물관, 개선문, 센강이 어우러진 예술의 도시이자 프랑스의 수도', aliases: ['파리', 'Paris'] },
@@ -1236,6 +1294,7 @@
             {
                 id: 'IT', name: '이탈리아', nameEn: 'Italy', continent: 'EUROPE', continentName: '유럽', flag: '🇮🇹',
                 currency: 'EUR (유로)', population: '약 5,890만 명', tz: 'Europe/Rome', greeting: 'Ciao! Buongiorno!', ttsLang: 'it-IT',
+                imfGdp: '세계 8위 · 1인당 $40,200', gfpRank: '세계 10위 (PwrIndx 0.1863)', intlOrgs: 'UN · G7 · G20 · EU · NATO · OECD',
                 summary: '고대 로마 제국과 르네상스 예술이 꽃핀 반도 국가로, 세계에서 유네스코 세계유산을 가장 많이 보유하고 있습니다.',
                 cities: [
                     { name: '로마', nameEn: 'Rome', lat: 41.9028, lng: 12.4964, isCapital: true, clue: '콜로세움과 트레비 분수, 판테온이 살아 숨 쉬는 영원의 도시이자 이탈리아의 수도', aliases: ['로마', 'Rome'] },
@@ -1246,6 +1305,7 @@
             {
                 id: 'ES', name: '스페인', nameEn: 'Spain', continent: 'EUROPE', continentName: '유럽', flag: '🇪🇸',
                 currency: 'EUR (유로)', population: '약 4,860만 명', tz: 'Europe/Madrid', greeting: '¡Hola! (올라)', ttsLang: 'es-ES',
+                imfGdp: '세계 15위 · 1인당 $35,800', gfpRank: '세계 20위 (PwrIndx 0.2882)', intlOrgs: 'UN · EU · NATO · OECD · G20 초청국',
                 summary: '이베리아반도의 태양의 나라로, 가우디 건축과 알람브라 궁전, 플라멩코와 타파스 미식 문화가 매력적입니다.',
                 cities: [
                     { name: '마드리드', nameEn: 'Madrid', lat: 40.4168, lng: -3.7038, isCapital: true, clue: '프라도 미술관과 솔 광장, 마드리드 왕궁이 자리한 스페인의 수도', aliases: ['마드리드', 'Madrid'] },
@@ -1255,6 +1315,7 @@
             {
                 id: 'DE', name: '독일', nameEn: 'Germany', continent: 'EUROPE', continentName: '유럽', flag: '🇩🇪',
                 currency: 'EUR (유로)', population: '약 8,450만 명', tz: 'Europe/Berlin', greeting: 'Guten Tag! (구텐 탁)', ttsLang: 'de-DE',
+                imfGdp: '세계 3위 · 1인당 $56,100', gfpRank: '세계 19위 (PwrIndx 0.2847)', intlOrgs: 'UN · G7 · G20 · EU · NATO · OECD',
                 summary: '유럽 최대의 경제·산업 강국이자 베토벤과 괴테의 고향으로, 통일의 상징 브란덴부르크 문과 고성 가도가 유명합니다.',
                 cities: [
                     { name: '베를린', nameEn: 'Berlin', lat: 52.5200, lng: 13.4050, isCapital: true, clue: '브란덴부르크 문과 베를린 장벽 기념공원, 박물관 섬이 있는 독일의 수도', aliases: ['베를린', 'Berlin'] },
@@ -1264,6 +1325,7 @@
             {
                 id: 'CH', name: '스위스', nameEn: 'Switzerland', continent: 'EUROPE', continentName: '유럽', flag: '🇨🇭',
                 currency: 'CHF (스위스 프랑)', population: '약 890만 명', tz: 'Europe/Zurich', greeting: 'Grüezi! Bonjour!', ttsLang: 'de-CH',
+                imfGdp: '세계 20위 · 1인당 $106,500', gfpRank: '세계 44위 (PwrIndx 0.6097)', intlOrgs: 'UN · OECD · EFTA · BIS',
                 summary: '알프스 설산과 에메랄드빛 호수, 정밀 시계 산업과 산악 철도로 유명한 영세중립국입니다.',
                 cities: [
                     { name: '베른', nameEn: 'Bern', lat: 46.9480, lng: 7.4474, isCapital: true, clue: '아레강에 둘러싸인 중세 구시가지와 시계탑 치트글로게가 보존된 스위스의 수도', aliases: ['베른', 'Bern'] },
@@ -1271,105 +1333,33 @@
                 ]
             },
             {
-                id: 'NL', name: '네덜란드', nameEn: 'Netherlands', continent: 'EUROPE', continentName: '유럽', flag: '🇳🇱',
-                currency: 'EUR (유로)', population: '약 1,790만 명', tz: 'Europe/Amsterdam', greeting: 'Hallo! Goedendag!', ttsLang: 'nl-NL',
-                summary: '풍차와 튤립, 운하의 나라로 렘브란트와 반 고흐의 예술 유산과 해상 교역의 역사를 간직하고 있습니다.',
-                cities: [
-                    { name: '암스테르담', nameEn: 'Amsterdam', lat: 52.3676, lng: 4.9041, isCapital: true, clue: '반 고흐 미술관과 안네 프랑크의 집, 17세기 환상 운하가 어우러진 네덜란드의 수도', aliases: ['암스테르담', 'Amsterdam'] }
-                ]
-            },
-            {
-                id: 'AT', name: '오스트리아', nameEn: 'Austria', continent: 'EUROPE', continentName: '유럽', flag: '🇦🇹',
-                currency: 'EUR (유로)', population: '약 915만 명', tz: 'Europe/Vienna', greeting: 'Grüß Gott! (그뤼스 곳)', ttsLang: 'de-AT',
-                summary: '모차르트와 베토벤이 활동한 클래식 음악의 본고장이자 합스부르크 왕가의 쇤브룬 궁전을 품은 나라입니다.',
-                cities: [
-                    { name: '빈', nameEn: 'Vienna', lat: 48.2082, lng: 16.3738, isCapital: true, clue: '쇤브룬 궁전과 빈 국립 오페라 극장, 전통 카페 문화가 빛나는 음악의 수도', aliases: ['빈', '비엔나', 'Vienna'] }
-                ]
-            },
-            {
-                id: 'CZ', name: '체코', nameEn: 'Czech Republic', continent: 'EUROPE', continentName: '유럽', flag: '🇨🇿',
-                currency: 'CZK (체코 코루나)', population: '약 1,090만 명', tz: 'Europe/Prague', greeting: 'Ahoj! Dobrý den!', ttsLang: 'cs-CZ',
-                summary: '보헤미아의 심장부로, 붉은 지붕의 중세 건축물과 카를교가 원형 그대로 보존된 동유럽의 보석입니다.',
-                cities: [
-                    { name: '프라하', nameEn: 'Prague', lat: 50.0755, lng: 14.4378, isCapital: true, clue: '프라하 성과 카를교, 구시가지 천문시계가 백탑의 도시라 불리는 체코의 수도', aliases: ['프라하', 'Prague'] }
-                ]
-            },
-            {
                 id: 'GR', name: '그리스', nameEn: 'Greece', continent: 'EUROPE', continentName: '유럽', flag: '🇬🇷',
                 currency: 'EUR (유로)', population: '약 1,040만 명', tz: 'Europe/Athens', greeting: 'Γεια σας! (야사스)', ttsLang: 'el-GR',
+                imfGdp: '세계 51위 · 1인당 $24,800', gfpRank: '세계 32위 (PwrIndx 0.4349)', intlOrgs: 'UN · EU · NATO · OECD',
                 summary: '서양 민주주의와 철학, 올림픽의 발상지이자 에게해의 푸른 섬 산토리니를 품은 지중해 문명국입니다.',
                 cities: [
                     { name: '아테네', nameEn: 'Athens', lat: 37.9838, lng: 23.7275, isCapital: true, clue: '아크로폴리스 언덕 위의 파르테논 신전이 고대 문명을 증언하는 그리스의 수도', aliases: ['아테네', 'Athens'] },
                     { name: '산토리니', nameEn: 'Santorini', lat: 36.3932, lng: 25.4615, isCapital: false, clue: '하얀 벽과 파란 돔 지붕의 이아 마을 절벽 일몰로 유명한 에게해의 화산섬', aliases: ['산토리니', 'Santorini'] }
                 ]
             },
-            {
-                id: 'PT', name: '포르투갈', nameEn: 'Portugal', continent: 'EUROPE', continentName: '유럽', flag: '🇵🇹',
-                currency: 'EUR (유로)', population: '약 1,050만 명', tz: 'Europe/Lisbon', greeting: 'Olá! Bom dia!', ttsLang: 'pt-PT',
-                summary: '15세기 대항해시대를 연 해양 강국으로, 아줄레주 타일 건축과 파두 음악, 에그타르트가 유명합니다.',
-                cities: [
-                    { name: '리스본', nameEn: 'Lisbon', lat: 38.7223, lng: -9.1393, isCapital: true, clue: '벨렝탑과 제로니무스 수도원, 노란 트램 28번이 언덕을 오르는 대서양의 수도', aliases: ['리스본', 'Lisbon'] },
-                    { name: '포르투', nameEn: 'Porto', lat: 41.1579, lng: -8.6291, isCapital: false, clue: '동 루이스 1세 철교와 포트 와인 저장고가 도루강변을 수놓은 항구 도시', aliases: ['포르투', 'Porto'] }
-                ]
-            },
-            {
-                id: 'PL', name: '폴란드', nameEn: 'Poland', continent: 'EUROPE', continentName: '유럽', flag: '🇵🇱',
-                currency: 'PLN (즈워티)', population: '약 3,670만 명', tz: 'Europe/Warsaw', greeting: 'Dzień dobry! (졘 도브리)', ttsLang: 'pl-PL',
-                summary: '쇼팽과 코페르니쿠스의 고향으로, 전후 시민들의 힘으로 구시가지를 완벽히 복원한 강인한 역사의 나라입니다.',
-                cities: [
-                    { name: '바르샤바', nameEn: 'Warsaw', lat: 52.2297, lng: 21.0122, isCapital: true, clue: '복원된 구시가지 시장 광장과 쇼팽 박물관이 자리한 비스와강변의 수도', aliases: ['바르샤바', 'Warsaw'] },
-                    { name: '크라쿠프', nameEn: 'Krakow', lat: 50.0647, lng: 19.9450, isCapital: false, clue: '바벨 성채와 중앙 시장 광장이 보존된 폴란드 옛 왕국의 문화 수도', aliases: ['크라쿠프', 'Krakow'] }
-                ]
-            },
-            {
-                id: 'HU', name: '헝가리', nameEn: 'Hungary', continent: 'EUROPE', continentName: '유럽', flag: '🇭🇺',
-                currency: 'HUF (포린트)', population: '약 960만 명', tz: 'Europe/Budapest', greeting: 'Szia! Jó napot!', ttsLang: 'hu-HU',
-                summary: '다뉴브강의 진주라 불리는 야경과 온천 문화, 리스트의 클래식 음악을 간직한 중부 유럽 국가입니다.',
-                cities: [
-                    { name: '부다페스트', nameEn: 'Budapest', lat: 47.4979, lng: 19.0402, isCapital: true, clue: '세체니 다리와 황금빛 국회의사당 야경이 다뉴브강을 비추는 헝가리의 수도', aliases: ['부다페스트', 'Budapest'] }
-                ]
-            },
-            {
-                id: 'SE', name: '스웨덴', nameEn: 'Sweden', continent: 'EUROPE', continentName: '유럽', flag: '🇸🇪',
-                currency: 'SEK (스웨덴 크로나)', population: '약 1,060만 명', tz: 'Europe/Stockholm', greeting: 'Hej! God dag!', ttsLang: 'sv-SE',
-                summary: '노벨상 시상식이 열리는 북유럽 복지·디자인 강국으로, 14개 섬 위에 세워진 아름다운 수도를 자랑합니다.',
-                cities: [
-                    { name: '스톡홀름', nameEn: 'Stockholm', lat: 59.3293, lng: 18.0686, isCapital: true, clue: '감라스탄 구시가지와 노벨상 연회가 열리는 시청사가 있는 북유럽의 베네치아', aliases: ['스톡홀름', 'Stockholm'] }
-                ]
-            },
-            {
-                id: 'NO', name: '노르웨이', nameEn: 'Norway', continent: 'EUROPE', continentName: '유럽', flag: '🇳🇴',
-                currency: 'NOK (노르웨이 크로네)', population: '약 555만 명', tz: 'Europe/Oslo', greeting: 'Hei! God dag!', ttsLang: 'nb-NO',
-                summary: '웅장한 피오르 해안과 백야·오로라, 바이킹 항해의 역사와 평화의 도시를 품은 스칸디나비아 국가입니다.',
-                cities: [
-                    { name: '오슬로', nameEn: 'Oslo', lat: 59.9139, lng: 10.7522, isCapital: true, clue: '노벨 평화상 시상식과 뭉크 미술관, 오슬로 오페라 하우스가 있는 수도', aliases: ['오슬로', 'Oslo'] }
-                ]
-            },
-            {
-                id: 'IS', name: '아이슬란드', nameEn: 'Iceland', continent: 'EUROPE', continentName: '유럽', flag: '🇮🇸',
-                currency: 'ISK (아이슬란드 크로나)', population: '약 39만 명', tz: 'Atlantic/Reykjavik', greeting: 'Halló! Góðan dag!', ttsLang: 'is-IS',
-                summary: '불과 얼음의 나라로 불리며, 간헐천과 빙하, 지열 온천 블루라군, 신비로운 오로라를 만날 수 있는 북대서양 섬나라입니다.',
-                cities: [
-                    { name: '레이캬비크', nameEn: 'Reykjavik', lat: 64.1466, lng: -21.9426, isCapital: true, clue: '할그림스키르캬 교회와 블루라군 온천의 관문인 세계 최북단 수도', aliases: ['레이캬비크', 'Reykjavik'] }
-                ]
-            },
 
-            // --- 아메리카 (11개국) ---
+            // --- 아메리카 ---
             {
                 id: 'US', name: '미국', nameEn: 'United States', continent: 'AMERICAS', continentName: '아메리카', flag: '🇺🇸',
                 currency: 'USD (미국 달러)', population: '약 3억 3,600만 명', tz: 'America/New_York', greeting: 'Hello! Welcome!', ttsLang: 'en-US',
+                imfGdp: '세계 1위 · 1인당 $89,600', gfpRank: '세계 1위 (PwrIndx 0.0699)', intlOrgs: 'UN 안보리 상임이사국 · G7 · G20 · NATO · OECD · APEC',
                 summary: '북아메리카의 초강대국으로, 세계 경제·첨단 기술의 중심지이자 자유의 여신상, 금문교, 그랜드 캐니언 등 다채로운 명소를 보유하고 있습니다.',
                 cities: [
                     { name: '워싱턴 D.C.', nameEn: 'Washington D.C.', lat: 38.9072, lng: -77.0369, isCapital: true, clue: '백악관과 미국 국회의사당, 링컨 기념관과 스미스소니언 박물관이 모인 미국의 수도', aliases: ['워싱턴', '워싱턴 D.C.', 'Washington'] },
                     { name: '뉴욕', nameEn: 'New York', lat: 40.7128, lng: -74.0060, isCapital: false, clue: '자유의 여신상과 타임스 스퀘어, 센트럴 파크, 월스트리트가 있는 세계 경제·문화의 중심지', aliases: ['뉴욕', 'New York'] },
                     { name: '로스앤젤레스', nameEn: 'Los Angeles', lat: 34.0522, lng: -118.2437, isCapital: false, clue: '할리우드 영화 산업과 산타모니카 해변, 그리피스 천문대로 유명한 캘리포니아 최대 도시', aliases: ['로스앤젤레스', 'LA', 'Los Angeles'] },
-                    { name: '샌프란시스코', nameEn: 'San Francisco', lat: 37.7749, lng: -122.4194, isCapital: false, clue: '붉은 현수교 금문교와 알카트라즈 섬, 가파른 언덕의 케이블카로 유명한 실리콘밸리의 관문', aliases: ['샌프란시스코', 'San Francisco'] },
-                    { name: '시카고', nameEn: 'Chicago', lat: 41.8781, lng: -87.6298, isCapital: false, clue: '미시간호 연안의 마천루 스카이라인과 밀레니엄 파크 클라우드 게이트(더 빈)로 유명한 바람의 도시', aliases: ['시카고', 'Chicago'] }
+                    { name: '샌프란시스코', nameEn: 'San Francisco', lat: 37.7749, lng: -122.4194, isCapital: false, clue: '붉은 현수교 금문교와 알카트라즈 섬, 가파른 언덕의 케이블카로 유명한 실리콘밸리의 관문', aliases: ['샌프란시스코', 'San Francisco'] }
                 ]
             },
             {
                 id: 'CA', name: '캐나다', nameEn: 'Canada', continent: 'AMERICAS', continentName: '아메리카', flag: '🇨🇦',
                 currency: 'CAD (캐나다 달러)', population: '약 4,080만 명', tz: 'America/Toronto', greeting: 'Hello! Bonjour!', ttsLang: 'en-CA',
+                imfGdp: '세계 10위 · 1인당 $55,800', gfpRank: '세계 27위 (PwrIndx 0.3813)', intlOrgs: 'UN · G7 · G20 · NATO · OECD · APEC',
                 summary: '단풍잎 국기와 로키산맥, 나이아가라 폭포의 대자연을 간직한 북아메리카의 영어·프랑스어 공용국입니다.',
                 cities: [
                     { name: '오타와', nameEn: 'Ottawa', lat: 45.4215, lng: -75.6972, isCapital: true, clue: '고딕 양식의 국회의사당과 유네스코 세계유산 리도 운하가 있는 캐나다의 수도', aliases: ['오타와', 'Ottawa'] },
@@ -1380,6 +1370,7 @@
             {
                 id: 'MX', name: '멕시코', nameEn: 'Mexico', continent: 'AMERICAS', continentName: '아메리카', flag: '🇲🇽',
                 currency: 'MXN (멕시코 페소)', population: '약 1억 2,900만 명', tz: 'America/Mexico_City', greeting: '¡Hola! ¿Cómo estás?', ttsLang: 'es-MX',
+                imfGdp: '세계 13위 · 1인당 $14,800', gfpRank: '세계 31위 (PwrIndx 0.4274)', intlOrgs: 'UN · G20 · OECD · APEC · USMCA',
                 summary: '아즈텍과 마야 고대 문명의 유산, 열정적인 마리아치 음악과 타코 미식 문화를 자랑하는 라틴아메리카 대국입니다.',
                 cities: [
                     { name: '멕시코시티', nameEn: 'Mexico City', lat: 19.4326, lng: -99.1332, isCapital: true, clue: '소칼로 광장과 테오티우아칸 피라미드, 프리다 칼로 박물관이 있는 고원 수도', aliases: ['멕시코시티', 'Mexico City'] },
@@ -1389,16 +1380,17 @@
             {
                 id: 'BR', name: '브라질', nameEn: 'Brazil', continent: 'AMERICAS', continentName: '아메리카', flag: '🇧🇷',
                 currency: 'BRL (브라질 헤알)', population: '약 2억 1,700만 명', tz: 'America/Sao_Paulo', greeting: 'Olá! Tudo bem?', ttsLang: 'pt-BR',
+                imfGdp: '세계 9위 · 1인당 $11,100', gfpRank: '세계 12위 (PwrIndx 0.1944)', intlOrgs: 'UN · G20 · BRICS · MERCOSUR',
                 summary: '남아메리카 최대 국가로, 아마존 열대우림과 이구아수 폭포, 삼바 카니발과 축구의 열정을 품고 있습니다.',
                 cities: [
                     { name: '브라질리아', nameEn: 'Brasilia', lat: -15.7975, lng: -47.8919, isCapital: true, clue: '비행기 모양의 도시 설계와 현대 건축가 오스카르 니마이어의 작품으로 유네스코 유산에 등재된 수도', aliases: ['브라질리아', 'Brasilia'] },
-                    { name: '리우데자네이루', nameEn: 'Rio de Janeiro', lat: -22.9068, lng: -43.1729, isCapital: false, clue: '코르코바두 언덕의 거대 예수상과 코파카바나 해변, 카니발 축제로 유명한 미항', aliases: ['리우데자네이루', '리우', 'Rio de Janeiro'] },
-                    { name: '상파울루', nameEn: 'Sao Paulo', lat: -23.5505, lng: -46.6333, isCapital: false, clue: '파울리스타 대로를 중심으로 남미 최대의 경제·금융 규모를 자랑하는 메가시티', aliases: ['상파울루', 'Sao Paulo'] }
+                    { name: '리우데자네이루', nameEn: 'Rio de Janeiro', lat: -22.9068, lng: -43.1729, isCapital: false, clue: '코르코바두 언덕의 거대 예수상과 코파카바나 해변, 카니발 축제로 유명한 미항', aliases: ['리우데자네이루', '리우', 'Rio de Janeiro'] }
                 ]
             },
             {
                 id: 'AR', name: '아르헨티나', nameEn: 'Argentina', continent: 'AMERICAS', continentName: '아메리카', flag: '🇦🇷',
                 currency: 'ARS (아르헨티나 페소)', population: '약 4,670만 명', tz: 'America/Argentina/Buenos_Aires', greeting: '¡Hola! ¡Buen día!', ttsLang: 'es-AR',
+                imfGdp: '세계 24위 · 1인당 $13,900', gfpRank: '세계 28위 (PwrIndx 0.3823)', intlOrgs: 'UN · G20 · MERCOSUR · OAS',
                 summary: '탱고의 본고장이자 파타고니아의 페리토 모레노 빙하, 이구아수 폭포를 품은 남미의 문화 대국입니다.',
                 cities: [
                     { name: '부에노스아이레스', nameEn: 'Buenos Aires', lat: -34.6037, lng: -58.3816, isCapital: true, clue: '남미의 파리라 불리며 라 보카의 탱고 거리와 오벨리스크가 있는 아르헨티나의 수도', aliases: ['부에노스아이레스', 'Buenos Aires'] }
@@ -1407,57 +1399,19 @@
             {
                 id: 'PE', name: '페루', nameEn: 'Peru', continent: 'AMERICAS', continentName: '아메리카', flag: '🇵🇪',
                 currency: 'PEN (솔)', population: '약 3,450만 명', tz: 'America/Lima', greeting: '¡Hola! Allillanchu!', ttsLang: 'es-PE',
+                imfGdp: '세계 47위 · 1인당 $8,450', gfpRank: '세계 53위 (PwrIndx 0.8475)', intlOrgs: 'UN · APEC · 태평양동맹 · OAS',
                 summary: '찬란한 잉카 제국의 유산 마추픽추와 나스카 지상화, 세계 최고 수준의 미식 문화를 보유한 안데스 국가입니다.',
                 cities: [
                     { name: '리마', nameEn: 'Lima', lat: -12.0464, lng: -77.0428, isCapital: true, clue: '스페인 식민 시대 아르마스 광장과 태평양 절벽의 미라플로레스가 어우러진 페루의 수도', aliases: ['리마', 'Lima'] },
                     { name: '쿠스코', nameEn: 'Cusco', lat: -13.5319, lng: -71.9675, isCapital: false, clue: '잉카 제국의 옛 수도이자 공중 도시 마추픽추로 향하는 안데스 고원 도시', aliases: ['쿠스코', '마추픽추', 'Cusco'] }
                 ]
             },
-            {
-                id: 'CL', name: '칠레', nameEn: 'Chile', continent: 'AMERICAS', continentName: '아메리카', flag: '🇨🇱',
-                currency: 'CLP (칠레 페소)', population: '약 1,960만 명', tz: 'America/Santiago', greeting: '¡Hola! ¿Cómo está?', ttsLang: 'es-CL',
-                summary: '안데스산맥과 태평양 사이에 남북으로 길게 뻗은 나라로, 아타카마 사막과 모아이 석상의 이스터섬을 보유하고 있습니다.',
-                cities: [
-                    { name: '산티아고', nameEn: 'Santiago', lat: -33.4489, lng: -70.6693, isCapital: true, clue: '만년설의 안데스산맥을 배경으로 산크리스토발 언덕이 솟은 칠레의 수도', aliases: ['산티아고', 'Santiago'] }
-                ]
-            },
-            {
-                id: 'CO', name: '콜롬비아', nameEn: 'Colombia', continent: 'AMERICAS', continentName: '아메리카', flag: '🇨🇴',
-                currency: 'COP (콜롬비아 페소)', population: '약 5,230만 명', tz: 'America/Bogota', greeting: '¡Hola! ¿Qué más?', ttsLang: 'es-CO',
-                summary: '세계적인 아라비카 커피 생산국이자 황금 박물관, 카리브해 성벽 도시 카르타헤나를 품은 남미 북부의 관문입니다.',
-                cities: [
-                    { name: '보고타', nameEn: 'Bogota', lat: 4.7110, lng: -74.0721, isCapital: true, clue: '해발 2,640m 안데스 고원에 자리하며 황금 박물관과 몬세라테 언덕이 유명한 수도', aliases: ['보고타', 'Bogota'] }
-                ]
-            },
-            {
-                id: 'CU', name: '쿠바', nameEn: 'Cuba', continent: 'AMERICAS', continentName: '아메리카', flag: '🇨🇺',
-                currency: 'CUP (쿠바 페소)', population: '약 1,100만 명', tz: 'America/Havana', greeting: '¡Hola! ¿Qué bolá?', ttsLang: 'es-ES',
-                summary: '카리브해 최대의 섬나라로, 클래식 올드카가 달리는 올드 아바나와 살사 음악, 헤밍웨이의 발자취가 남아 있습니다.',
-                cities: [
-                    { name: '아바나', nameEn: 'Havana', lat: 23.1136, lng: -82.3666, isCapital: true, clue: '말레콘 해변 도로와 컬러풀한 식민 건축물, 클래식 올드카로 유명한 쿠바의 수도', aliases: ['아바나', '하바나', 'Havana'] }
-                ]
-            },
-            {
-                id: 'CR', name: '코스타리카', nameEn: 'Costa Rica', continent: 'AMERICAS', continentName: '아메리카', flag: '🇨🇷',
-                currency: 'CRC (콜론)', population: '약 520만 명', tz: 'America/Costa_Rica', greeting: '¡Pura Vida! (푸라 비다)', ttsLang: 'es-CR',
-                summary: '군대를 폐지하고 국토의 4분의 1 이상을 국립공원으로 보호하는 중미의 생태관광 선도국입니다.',
-                cities: [
-                    { name: '산호세', nameEn: 'San Jose', lat: 9.9281, lng: -84.0907, isCapital: true, clue: '국립극장과 선콜럼버스 황금 박물관이 있는 코스타리카 중앙 고원의 수도', aliases: ['산호세', 'San Jose'] }
-                ]
-            },
-            {
-                id: 'PA', name: '파나마', nameEn: 'Panama', continent: 'AMERICAS', continentName: '아메리카', flag: '🇵🇦',
-                currency: 'PAB (발보아 / USD)', population: '약 450만 명', tz: 'America/Panama', greeting: '¡Hola! Buenos días!', ttsLang: 'es-PA',
-                summary: '태평양과 대서양을 잇는 인류 공학의 걸작 파나마 운하가 관통하는 아메리카 대륙의 가교 국가입니다.',
-                cities: [
-                    { name: '파나마시티', nameEn: 'Panama City', lat: 8.9824, lng: -79.5199, isCapital: true, clue: '파나마 운하 미라플로레스 갑문과 카스코 비에호 구시가지가 공존하는 수도', aliases: ['파나마시티', 'Panama City'] }
-                ]
-            },
 
-            // --- 아프리카 (9개국) ---
+            // --- 아프리카 (9개국 · 18개 도시 완벽 구비) ---
             {
                 id: 'EG', name: '이집트', nameEn: 'Egypt', continent: 'AFRICA', continentName: '아프리카', flag: '🇪🇬',
                 currency: 'EGP (이집트 파운드)', population: '약 1억 1,300만 명', tz: 'Africa/Cairo', greeting: 'أهلاً وسهلاً (아흘란 와사흘란)', ttsLang: 'ar-EG',
+                imfGdp: '세계 42위 · 1인당 $3,600', gfpRank: '세계 15위 (PwrIndx 0.2283)', intlOrgs: 'UN · AU(아프리카연합) · BRICS · 아랍연맹',
                 summary: '나일강의 선물이라 불리는 고대 문명의 발상지로, 기자의 피라미드와 스핑크스, 룩소르 신전을 품고 있습니다.',
                 cities: [
                     { name: '카이로', nameEn: 'Cairo', lat: 30.0444, lng: 31.2357, isCapital: true, clue: '기자의 대피라미드와 스핑크스, 이집트 고고학 박물관이 있는 나일강변의 수도', aliases: ['카이로', 'Cairo'] },
@@ -1465,52 +1419,49 @@
                 ]
             },
             {
-                id: 'MA', name: '모로코', nameEn: 'Morocco', continent: 'AFRICA', continentName: '아프리카', flag: '🇲🇦',
-                currency: 'MAD (모로코 디르함)', population: '약 3,780만 명', tz: 'Africa/Casablanca', greeting: 'السلام عليكم (살람 알라이쿰)', ttsLang: 'ar-MA',
-                summary: '북아프리카의 보석으로, 붉은 성벽 도시 마라케시와 푸른 골목 셰프샤우엔, 사하라 사막의 관문을 품고 있습니다.',
+                id: 'ZA', name: '남아프리카공화국', nameEn: 'South Africa', continent: 'AFRICA', continentName: '아프리카', flag: '🇿🇦',
+                currency: 'ZAR (남아공 랜드)', population: '약 6,050만 명', tz: 'Africa/Johannesburg', greeting: 'Sawubona! Hello!', ttsLang: 'en-ZA',
+                imfGdp: '세계 38위 · 1인당 $6,400', gfpRank: '세계 33위 (PwrIndx 0.4632)', intlOrgs: 'UN · G20 · BRICS · AU · 영연방',
+                summary: '아프리카 최남단의 무지개 나라로, 테이블 마운틴과 희망봉, 크루거 국립공원의 야생 사파리로 유명합니다.',
                 cities: [
-                    { name: '라바트', nameEn: 'Rabat', lat: 34.0209, lng: -6.8416, isCapital: true, clue: '하산 탑과 우다야 카스바 요새가 대서양을 내려다보는 모로코의 수도', aliases: ['라바트', 'Rabat'] },
-                    { name: '마라케시', nameEn: 'Marrakesh', lat: 31.6295, lng: -7.9811, isCapital: false, clue: '제마 엘프나 광장의 활기찬 야시장과 쿠투비아 모스크로 유명한 붉은 도시', aliases: ['마라케시', 'Marrakesh'] },
-                    { name: '카사블랑카', nameEn: 'Casablanca', lat: 33.5731, lng: -7.5898, isCapital: false, clue: '바다 위에 세워진 웅장한 하산 2세 모스크가 상징인 모로코 최대 항구 경제 도시', aliases: ['카사블랑카', 'Casablanca'] }
+                    { name: '케이프타운', nameEn: 'Cape Town', lat: -33.9249, lng: 18.4241, isCapital: true, clue: '평평한 정상의 테이블 마운틴과 희망봉이 만나는 남아공의 입법 수도이자 미항', aliases: ['케이프타운', 'Cape Town'] },
+                    { name: '요하네스버그', nameEn: 'Johannesburg', lat: -26.2041, lng: 28.0473, isCapital: false, clue: '황금의 도시로 불리며 남아공 최대의 경제·금융 중심지이자 아파르트헤이트 박물관이 있는 도시', aliases: ['요하네스버그', 'Johannesburg'] }
                 ]
             },
             {
-                id: 'ZA', name: '남아프리카공화국', nameEn: 'South Africa', continent: 'AFRICA', continentName: '아프리카', flag: '🇿🇦',
-                currency: 'ZAR (남아공 랜드)', population: '약 6,050만 명', tz: 'Africa/Johannesburg', greeting: 'Sawubona! Hello!', ttsLang: 'en-ZA',
-                summary: '아프리카 최남단의 무지개 나라로, 테이블 마운틴과 희망봉, 크루거 국립공원의 야생 사파리로 유명합니다.',
+                id: 'MA', name: '모로코', nameEn: 'Morocco', continent: 'AFRICA', continentName: '아프리카', flag: '🇲🇦',
+                currency: 'MAD (모로코 디르함)', population: '약 3,780만 명', tz: 'Africa/Casablanca', greeting: 'السلام عليكم (살람 알라이쿰)', ttsLang: 'ar-MA',
+                imfGdp: '세계 58위 · 1인당 $4,250', gfpRank: '세계 61위 (PwrIndx 1.0081)', intlOrgs: 'UN · AU · 아랍연맹 · OIC',
+                summary: '북아프리카의 보석으로, 붉은 성벽 도시 마라케시와 하산 2세 모스크의 카사블랑카, 사하라 사막의 관문을 품고 있습니다.',
                 cities: [
-                    { name: '프리토리아', nameEn: 'Pretoria', lat: -25.7479, lng: 28.2293, isCapital: true, clue: '봄마다 자카란다 보랏빛 꽃이 만개하며 유니언 빌딩이 위치한 남아공의 행정 수도', aliases: ['프리토리아', 'Pretoria'] },
-                    { name: '케이프타운', nameEn: 'Cape Town', lat: -33.9249, lng: 18.4241, isCapital: false, clue: '평평한 정상의 테이블 마운틴과 희망봉이 만나는 남아공의 입법 수도이자 미항', aliases: ['케이프타운', 'Cape Town'] }
+                    { name: '마라케시', nameEn: 'Marrakesh', lat: 31.6295, lng: -7.9811, isCapital: false, clue: '제마 엘프나 광장의 활기찬 야시장과 쿠투비아 모스크로 유명한 붉은 도시', aliases: ['마라케시', 'Marrakesh'] },
+                    { name: '카사블랑카', nameEn: 'Casablanca', lat: 33.5731, lng: -7.5898, isCapital: false, clue: '대서양 바다 위에 세워진 웅장한 하산 2세 모스크가 상징인 모로코 최대 항구 경제 도시', aliases: ['카사블랑카', 'Casablanca'] }
                 ]
             },
             {
                 id: 'KE', name: '케냐', nameEn: 'Kenya', continent: 'AFRICA', continentName: '아프리카', flag: '🇰🇪',
                 currency: 'KES (케냐 실링)', population: '약 5,500만 명', tz: 'Africa/Nairobi', greeting: 'Jambo! Habari!', ttsLang: 'sw-KE',
+                imfGdp: '세계 64위 · 1인당 $2,280', gfpRank: '세계 84위 (PwrIndx 1.6742)', intlOrgs: 'UN · AU · EAC(동아프리카공동체) · 영연방',
                 summary: '동아프리카의 관문이자 마사이마라 국립보호구의 대자연 사파리와 세계 최고 장거리 육상 선수들의 고향입니다.',
                 cities: [
-                    { name: '나이로비', nameEn: 'Nairobi', lat: -1.2921, lng: 36.8219, isCapital: true, clue: '도심 바로 옆에 야생 동물 국립공원이 공존하는 동아프리카 최대 경제·사파리 거점 수도', aliases: ['나이로비', 'Nairobi'] }
+                    { name: '나이로비', nameEn: 'Nairobi', lat: -1.2921, lng: 36.8219, isCapital: true, clue: '도심 바로 옆에 야생 동물 국립공원이 공존하는 동아프리카 최대 경제·사파리 거점 수도', aliases: ['나이로비', 'Nairobi'] },
+                    { name: '몸바사', nameEn: 'Mombasa', lat: -4.0435, lng: 39.6682, isCapital: false, clue: '인도양 연안의 산호섬에 자리하며 포트 지저스 요새가 보존된 동아프리카 최대 항구 도시', aliases: ['몸바사', 'Mombasa'] }
                 ]
             },
             {
                 id: 'TZ', name: '탄자니아', nameEn: 'Tanzania', continent: 'AFRICA', continentName: '아프리카', flag: '🇹🇿',
                 currency: 'TZS (탄자니아 실링)', population: '약 6,750만 명', tz: 'Africa/Dar_es_Salaam', greeting: 'Jambo! Karibu!', ttsLang: 'sw-TZ',
+                imfGdp: '세계 74위 · 1인당 $1,350', gfpRank: '세계 91위 (PwrIndx 1.8920)', intlOrgs: 'UN · AU · EAC · SADC · 영연방',
                 summary: '아프리카 최고봉 킬리만자로산과 세렝게티 초원, 향신료의 섬 잔지바르를 품은 동아프리카 자연의 보고입니다.',
                 cities: [
-                    { name: '도도마', nameEn: 'Dodoma', lat: -6.1630, lng: 35.7516, isCapital: true, clue: '탄자니아 국토 중앙 고원에 자리한 행정 수도', aliases: ['도도마', 'Dodoma'] },
-                    { name: '다르에스살람', nameEn: 'Dar es Salaam', lat: -6.7924, lng: 39.2083, isCapital: false, clue: '인도양 연안의 평화의 항구이자 잔지바르와 킬리만자로 탐험의 관문 도시', aliases: ['다르에스살람', 'Dar es Salaam'] }
-                ]
-            },
-            {
-                id: 'ET', name: '에티오피아', nameEn: 'Ethiopia', continent: 'AFRICA', continentName: '아프리카', flag: '🇪🇹',
-                currency: 'ETB (에티오피아 비르)', population: '약 1억 2,650만 명', tz: 'Africa/Addis_Ababa', greeting: 'ሰላም (셀람)', ttsLang: 'am-ET',
-                summary: '아라비카 커피의 원산지이자 랄리벨라 암굴 교회와 고유의 달력·문자를 지켜온 아프리카의 유서 깊은 국가입니다.',
-                cities: [
-                    { name: '아디스아바바', nameEn: 'Addis Ababa', lat: 9.0320, lng: 38.7469, isCapital: true, clue: '아프리카 연합(AU) 본부가 자리하며 인류 조상 루시 화석이 전시된 고원 수도', aliases: ['아디스아바바', 'Addis Ababa'] }
+                    { name: '다르에스살람', nameEn: 'Dar es Salaam', lat: -6.7924, lng: 39.2083, isCapital: false, clue: '인도양 연안의 평화의 항구이자 잔지바르 섬 탐험의 관문인 탄자니아 최대 경제 도시', aliases: ['다르에스살람', 'Dar es Salaam'] },
+                    { name: '아루샤', nameEn: 'Arusha', lat: -3.3869, lng: 36.6830, isCapital: false, clue: '세렝게티 국립공원과 응고롱고로 분화구, 킬리만자로 등반의 출발점인 사파리 수도', aliases: ['아루샤', 'Arusha'] }
                 ]
             },
             {
                 id: 'NG', name: '나이지리아', nameEn: 'Nigeria', continent: 'AFRICA', continentName: '아프리카', flag: '🇳🇬',
                 currency: 'NGN (나이라)', population: '약 2억 2,400만 명', tz: 'Africa/Lagos', greeting: 'Hello! Sannu!', ttsLang: 'en-NG',
+                imfGdp: '세계 49위 · 1인당 $1,250', gfpRank: '세계 39위 (PwrIndx 0.5619)', intlOrgs: 'UN · AU · OPEC · ECOWAS · 영연방',
                 summary: '아프리카 최대 인구 대국이자 아프로비츠 음악과 놀리우드 영화 산업으로 세계 문화를 선도하는 서아프리카 중심국입니다.',
                 cities: [
                     { name: '아부자', nameEn: 'Abuja', lat: 9.0765, lng: 7.3986, isCapital: true, clue: '거대한 화강암 바위 아소 록이 도시를 굽어보는 나이지리아의 계획 수도', aliases: ['아부자', 'Abuja'] },
@@ -1518,26 +1469,41 @@
                 ]
             },
             {
+                id: 'ET', name: '에티오피아', nameEn: 'Ethiopia', continent: 'AFRICA', continentName: '아프리카', flag: '🇪🇹',
+                currency: 'ETB (에티오피아 비르)', population: '약 1억 2,650만 명', tz: 'Africa/Addis_Ababa', greeting: 'ሰላም (셀람)', ttsLang: 'am-ET',
+                imfGdp: '세계 56위 · 1인당 $1,420', gfpRank: '세계 49위 (PwrIndx 0.7938)', intlOrgs: 'UN · AU 본부 소재국 · BRICS · IGAD',
+                summary: '아라비카 커피의 원산지이자 랄리벨라 암굴 교회와 고유의 달력·문자를 지켜온 아프리카의 유서 깊은 국가입니다.',
+                cities: [
+                    { name: '아디스아바바', nameEn: 'Addis Ababa', lat: 9.0320, lng: 38.7469, isCapital: true, clue: '아프리카 연합(AU) 본부가 자리하며 인류 조상 루시 화석이 전시된 고원 수도', aliases: ['아디스아바바', 'Addis Ababa'] },
+                    { name: '랄리벨라', nameEn: 'Lalibela', lat: 12.0319, lng: 39.0476, isCapital: false, clue: '거대한 붉은 응회암 암반을 위에서 아래로 파내어 만든 11개의 경이로운 암굴 교회 유산 도시', aliases: ['랄리벨라', 'Lalibela'] }
+                ]
+            },
+            {
                 id: 'GH', name: '가나', nameEn: 'Ghana', continent: 'AFRICA', continentName: '아프리카', flag: '🇬🇭',
                 currency: 'GHS (가나 세디)', population: '약 3,410만 명', tz: 'Africa/Accra', greeting: 'Akwaaba! (아콰바)', ttsLang: 'en-GH',
+                imfGdp: '세계 76위 · 1인당 $2,450', gfpRank: '세계 110위 (PwrIndx 2.3410)', intlOrgs: 'UN · AU · ECOWAS · 영연방',
                 summary: '카카오 생산과 황금 해안의 역사, 따뜻한 환대 문화 아콰바로 유명한 서아프리카의 모범 민주국가입니다.',
                 cities: [
-                    { name: '아크라', nameEn: 'Accra', lat: 5.6037, lng: -0.1870, isCapital: true, clue: '독립 아치 블랙 스타 게이트와 활기찬 마콜라 시장이 있는 기니만 연안의 수도', aliases: ['아크라', 'Accra'] }
+                    { name: '아크라', nameEn: 'Accra', lat: 5.6037, lng: -0.1870, isCapital: true, clue: '독립 아치 블랙 스타 게이트와 활기찬 마콜라 시장이 있는 기니만 연안의 수도', aliases: ['아크라', 'Accra'] },
+                    { name: '케이프코스트', nameEn: 'Cape Coast', lat: 5.1315, lng: -1.2795, isCapital: false, clue: '대서양 해안의 케이프코스트 성과 카쿰 국립공원 열대우림 캐노피 워크로 유명한 역사 도시', aliases: ['케이프코스트', 'Cape Coast'] }
                 ]
             },
             {
                 id: 'TN', name: '튀니지', nameEn: 'Tunisia', continent: 'AFRICA', continentName: '아프리카', flag: '🇹🇳',
                 currency: 'TND (튀니지 디나르)', population: '약 1,240만 명', tz: 'Africa/Tunis', greeting: 'عسلامة (아슬라마)', ttsLang: 'ar-TN',
+                imfGdp: '세계 89위 · 1인당 $4,420', gfpRank: '세계 74위 (PwrIndx 1.4310)', intlOrgs: 'UN · AU · 아랍연맹 · OIC',
                 summary: '고대 해양 제국 카르타고의 유적과 파란 창문의 시디 부 사이드, 사하라 사막이 어우러진 지중해 연안 국가입니다.',
                 cities: [
-                    { name: '튀니스', nameEn: 'Tunis', lat: 36.8065, lng: 10.1815, isCapital: true, clue: '고대 카르타고 유적과 바르도 모자이크 박물관, 메디나 구시가지가 있는 수도', aliases: ['튀니스', 'Tunis'] }
+                    { name: '튀니스', nameEn: 'Tunis', lat: 36.8065, lng: 10.1815, isCapital: true, clue: '고대 카르타고 유적과 바르도 모자이크 박물관, 메디나 구시가지가 있는 수도', aliases: ['튀니스', 'Tunis'] },
+                    { name: '시디 부 사이드', nameEn: 'Sidi Bou Said', lat: 36.8687, lng: 10.3417, isCapital: false, clue: '눈부신 하얀 벽과 코발트블루 대문·창문이 지중해를 내려다보는 예술가들의 절벽 마을', aliases: ['시디 부 사이드', 'Sidi Bou Said'] }
                 ]
             },
 
-            // --- 오세아니아 (4개국) ---
+            // --- 오세아니아 ---
             {
                 id: 'AU', name: '호주', nameEn: 'Australia', continent: 'OCEANIA', continentName: '오세아니아', flag: '🇦🇺',
                 currency: 'AUD (호주 달러)', population: '약 2,680만 명', tz: 'Australia/Sydney', greeting: "G'day mate! (그다이 메이트)", ttsLang: 'en-AU',
+                imfGdp: '세계 14위 · 1인당 $66,800', gfpRank: '세계 16위 (PwrIndx 0.2515)', intlOrgs: 'UN · G20 · OECD · APEC · QUAD · 영연방',
                 summary: '오세아니아 대륙 전체를 차지하는 나라로, 시드니 오페라 하우스와 그레이트 배리어 리프, 울룰루와 고유 유대류 동물을 품고 있습니다.',
                 cities: [
                     { name: '캔버라', nameEn: 'Canberra', lat: -35.2809, lng: 149.1300, isCapital: true, clue: '시드니와 멜버른 사이의 계획도시로 호주 국회의사당과 전쟁기념관이 위치한 호주의 수도', aliases: ['캔버라', 'Canberra'] },
@@ -1548,6 +1514,7 @@
             {
                 id: 'NZ', name: '뉴질랜드', nameEn: 'New Zealand', continent: 'OCEANIA', continentName: '오세아니아', flag: '🇳🇿',
                 currency: 'NZD (뉴질랜드 달러)', population: '약 525만 명', tz: 'Pacific/Auckland', greeting: 'Kia ora! (키아 오라)', ttsLang: 'en-NZ',
+                imfGdp: '세계 50위 · 1인당 $49,200', gfpRank: '세계 88위 (PwrIndx 1.7920)', intlOrgs: 'UN · OECD · APEC · 영연방',
                 summary: '마오리족 전통 문화와 반지의 제왕 촬영지로 유명한 만년설·피오르 대자연을 간직한 남태평양의 섬나라입니다.',
                 cities: [
                     { name: '웰링턴', nameEn: 'Wellington', lat: -41.2865, lng: 174.7762, isCapital: true, clue: '테 파파 국립박물관과 붉은 케이블카가 있는 세계 최남단의 수도', aliases: ['웰링턴', 'Wellington'] },
@@ -1557,23 +1524,16 @@
             {
                 id: 'FJ', name: '피지', nameEn: 'Fiji', continent: 'OCEANIA', continentName: '오세아니아', flag: '🇫🇯',
                 currency: 'FJD (피지 달러)', population: '약 93만 명', tz: 'Pacific/Fiji', greeting: 'Bula! (불라)', ttsLang: 'en-FJ',
+                imfGdp: '세계 154위 · 1인당 $6,100', gfpRank: '세계 135위 (PwrIndx 3.1200)', intlOrgs: 'UN · PIF(태평양도서국포럼) · 영연방',
                 summary: '330여 개의 산호섬으로 이루어진 남태평양의 낙원으로, 따뜻한 인사 불라(Bula)와 산호초 바다로 유명합니다.',
                 cities: [
                     { name: '수바', nameEn: 'Suva', lat: -18.1416, lng: 178.4419, isCapital: true, clue: '비티레부섬 남동부 해안에 자리하며 피지 박물관과 남태평양 대학이 있는 수도', aliases: ['수바', 'Suva'] }
-                ]
-            },
-            {
-                id: 'PG', name: '파푸아뉴기니', nameEn: 'Papua New Guinea', continent: 'OCEANIA', continentName: '오세아니아', flag: '🇵🇬',
-                currency: 'PGK (키나)', population: '약 1,030만 명', tz: 'Pacific/Port_Moresby', greeting: 'Gude! Halo!', ttsLang: 'en-PG',
-                summary: '800개 이상의 고유 언어가 사용되는 세계 최고 수준의 문화·생태 다양성을 간직한 오세아니아 국가입니다.',
-                cities: [
-                    { name: '포트모르즈비', nameEn: 'Port Moresby', lat: -9.4438, lng: 147.1803, isCapital: true, clue: '코럴해 연안에 자리하며 전통 건축 양식의 국회의사당이 있는 파푸아뉴기니의 수도', aliases: ['포트모르즈비', 'Port Moresby'] }
                 ]
             }
         ];
 
         /* =========================================================================
-           3. 세계 28개 대표 랜드마크 핀 데이터 (한국 인천·부산·제주 및 대만 타이베이101·지우펀 포함)
+           3. 세계 32개 대표 랜드마크 핀 데이터
         ========================================================================= */
         const WORLD_LANDMARKS = [
             { name: '경복궁 & 남산서울타워', country: '대한민국 서울', lat: 37.5796, lng: 126.9770, icon: '🏯' },
@@ -1583,16 +1543,13 @@
             { name: '타이베이 101 타워', country: '대만 타이베이', lat: 25.0339, lng: 121.5645, icon: '🏙️' },
             { name: '지우펀 홍등 옛거리', country: '대만 신베이', lat: 25.1099, lng: 121.8452, icon: '🏮' },
             { name: '후지산 & 도쿄 타워', country: '일본', lat: 35.3606, lng: 138.7274, icon: '🗻' },
-            { name: '교토 금각사 (킨카쿠지)', country: '일본 교토', lat: 35.0394, lng: 135.7292, icon: '⛩️' },
+            { name: '교토 금각사', country: '일본 교토', lat: 35.0394, lng: 135.7292, icon: '⛩️' },
             { name: '다낭 바나힐 골든 브리지', country: '베트남 다낭', lat: 15.9950, lng: 107.9960, icon: '🤲' },
             { name: '하롱베이 석회암 군도', country: '베트남 꽝닌', lat: 20.9101, lng: 107.1839, icon: '⛵' },
             { name: '방콕 왓 아룬 & 왕궁', country: '태국 방콕', lat: 13.7437, lng: 100.4889, icon: '🛕' },
-            { name: '아유타야 역사 공원', country: '태국 아유타야', lat: 14.3569, lng: 100.5689, icon: '🧱' },
             { name: '발리 울루와뚜 절벽 사원', country: '인도네시아 발리', lat: -8.8291, lng: 115.0849, icon: '🌺' },
-            { name: '보로부두르 불교 사원', country: '인도네시아 자바', lat: -7.6079, lng: 110.2038, icon: '🗿' },
             { name: '만리장성 팔달령', country: '중국 베이징', lat: 40.3598, lng: 116.0200, icon: '🧱' },
             { name: '타지마할', country: '인도 아그라', lat: 27.1751, lng: 78.0421, icon: '🕌' },
-            { name: '앙코르 와트', country: '캄보디아 시엠립', lat: 13.4125, lng: 103.8670, icon: '🏛️' },
             { name: '에펠탑', country: '프랑스 파리', lat: 48.8584, lng: 2.2945, icon: '🗼' },
             { name: '콜로세움', country: '이탈리아 로마', lat: 41.8902, lng: 12.4922, icon: '🏟️' },
             { name: '빅벤 & 타워 브리지', country: '영국 런던', lat: 51.5007, lng: -0.1246, icon: '🕰️' },
@@ -1600,9 +1557,12 @@
             { name: '파르테논 신전', country: '그리스 아테네', lat: 37.9715, lng: 23.7257, icon: '🏛️' },
             { name: '자유의 여신상', country: '미국 뉴욕', lat: 40.6892, lng: -74.0445, icon: '🗽' },
             { name: '금문교 (골든 게이트 브리지)', country: '미국 샌프란시스코', lat: 37.8199, lng: -122.4783, icon: '🌉' },
-            { name: '그랜드 캐니언 국립공원', country: '미국 애리조나', lat: 36.1069, lng: -112.1129, icon: '🏜️' },
             { name: '마추픽추 공중 도시', country: '페루 쿠스코', lat: -13.1631, lng: -72.5450, icon: '🏔️' },
             { name: '기자의 대피라미드', country: '이집트 카이로', lat: 29.9792, lng: 31.1342, icon: '🔺' },
+            { name: '테이블 마운틴 & 희망봉', country: '남아프리카공화국 케이프타운', lat: -33.9628, lng: 18.4098, icon: '⛰️' },
+            { name: '하산 2세 모스크', country: '모로코 카사블랑카', lat: 33.6085, lng: -7.6327, icon: '🕌' },
+            { name: '킬리만자로 & 세렝게티', country: '탄자니아 아루샤', lat: -3.0674, lng: 37.3556, icon: '🦁' },
+            { name: '랄리벨라 암굴 교회', country: '에티오피아 랄리벨라', lat: 12.0319, lng: 39.0476, icon: '⛪' },
             { name: '시드니 오페라 하우스', country: '호주 시드니', lat: -33.8568, lng: 151.2153, icon: '🎭' }
         ];
 
@@ -1611,7 +1571,7 @@
             { id: 'asia_master', icon: '🐉', name: '아시아 실크로드 정복자', reqDesc: '아시아 5개국 이상 수집', check: (ids) => countByContinent(ids, 'ASIA') >= 5 },
             { id: 'europe_master', icon: '👑', name: '유럽 그랜드 투어리스트', reqDesc: '유럽 4개국 이상 수집', check: (ids) => countByContinent(ids, 'EUROPE') >= 4 },
             { id: 'americas_master', icon: '🦅', name: '아메리카 대륙 개척자', reqDesc: '아메리카 3개국 이상 수집', check: (ids) => countByContinent(ids, 'AMERICAS') >= 3 },
-            { id: 'africa_master', icon: '🦁', name: '아프리카 사파리 탐험가', reqDesc: '아프리카 2개국 이상 수집', check: (ids) => countByContinent(ids, 'AFRICA') >= 2 },
+            { id: 'africa_master', icon: '🦁', name: '아프리카 사파리 탐험가', reqDesc: '아프리카 3개국 이상 수집', check: (ids) => countByContinent(ids, 'AFRICA') >= 3 },
             { id: 'oceania_master', icon: '🌊', name: '남태평양 항해왕', reqDesc: '오세아니아 2개국 이상 수집', check: (ids) => countByContinent(ids, 'OCEANIA') >= 2 },
             { id: 'globe_legend', icon: '🌌', name: '지구안에서 전설의 파일럿', reqDesc: '전세계 20개국 이상 수집', check: (ids) => ids.length >= 20 }
         ];
@@ -1645,6 +1605,9 @@
                     tz: c.tz,
                     greeting: c.greeting,
                     ttsLang: c.ttsLang,
+                    imfGdp: c.imfGdp,
+                    gfpRank: c.gfpRank,
+                    intlOrgs: c.intlOrgs,
                     summary: c.summary,
                     city: city.name,
                     cityEn: city.nameEn,
@@ -1657,10 +1620,12 @@
             });
         });
 
-        let selectedPlayType = 'choice'; // 'choice' | 'ox' | 'flag'
-        let selectedMode = '5'; // '5' | '10' | 'survival'
-        let selectedRegionFilter = 'ALL'; // 'ALL' | 'ASIA' | 'EUROPE' | 'AMERICAS' | 'AFRICA' | 'OCEANIA'
+        let selectedPlayType = 'choice';
+        let selectedMode = '5';
+        let selectedDifficulty = 'normal';
+        let selectedRegionFilter = 'ALL';
         let isTypingInputMode = false;
+        let isDailyTourMode = false;
 
         let currentQuestions = [];
         let currentRoundIndex = 0;
@@ -1676,7 +1641,6 @@
         let timerInterval = null;
         let timeLeft = 15;
 
-        // 사용자 출발지 (기본: 대한민국 인천)
         let userHomeLocation = JSON.parse(localStorage.getItem('g9in_home_origin') || 'null') || {
             countryId: 'KR',
             label: '대한민국 인천',
@@ -1685,25 +1649,20 @@
         };
         let lastFlightPoint = { lat: userHomeLocation.lat, lng: userHomeLocation.lng };
 
-        // 비행기 스킨 & 항로 색상
         let activeVehicleSkin = localStorage.getItem('g9in_vehicle_skin') || '✈️';
         let activeRouteColor = localStorage.getItem('g9in_route_color') || '#38bdf8';
-
-        // AI 현지 가이드 관심 분야 선택 상태 (네모칸 체크박스)
         let selectedAiTopics = new Set(['food', 'history']);
 
-        // 지도 & 3D 지구본 인스턴스
         let worldMap = null;
         let worldGlobe = null;
         let globeFlightArcs = [];
-        let activeMapEngineMode = localStorage.getItem('g9in_map_style') || 'globe';
+        let activeMapEngineMode = localStorage.getItem('g9in_map_style') === 'satellite' ? 'satellite' : 'globe';
         let currentTileLayer = null;
+        let currentOverlayLayer = null;
         let mapLayersGroup = null;
         let capitalDotsLayerGroup = null;
         let landmarkMarkersGroup = null;
-        let worldBoundaryLayer = null;
 
-        // 사운드 & Tone.js BGM 상태
         let soundEnabled = localStorage.getItem('g9in_sound') !== 'off';
         let currentBgmIdx = parseInt(localStorage.getItem('g9in_bgm_idx') || '0', 10);
         let bgmInterval = null;
@@ -1713,7 +1672,7 @@
         function getUnlockedCountryIds() {
             const saved = JSON.parse(localStorage.getItem('g9in_unlocked_countries') || 'null');
             if (Array.isArray(saved) && saved.length > 0) return saved;
-            const initial = ['KR', 'TW', 'JP', 'VN', 'TH', 'ID', 'US'];
+            const initial = ['KR', 'TW', 'JP', 'VN', 'TH', 'ID', 'US', 'EG'];
             localStorage.setItem('g9in_unlocked_countries', JSON.stringify(initial));
             return initial;
         }
@@ -1742,19 +1701,6 @@
             const next = getTotalMileage() + Math.round(km);
             localStorage.setItem('g9in_total_mileage', String(next));
             updateFlightMileageUI();
-        }
-
-        function getMistakeList() {
-            return JSON.parse(localStorage.getItem('g9in_mistakes') || '[]');
-        }
-
-        function addMistakeRecord(item) {
-            const list = getMistakeList();
-            if (!list.some(m => m.city === item.city && m.country === item.country)) {
-                list.unshift({ countryId: item.id, flag: item.flag, country: item.country, city: item.city, clue: item.clue });
-                localStorage.setItem('g9in_mistakes', JSON.stringify(list.slice(0, 30)));
-            }
-            refreshAllCollectionBadges();
         }
 
         function showToast(msg, type = 'info') {
@@ -1823,13 +1769,10 @@
             if (!soundEnabled) return;
             const track = BGM_TRACKS[currentBgmIdx % BGM_TRACKS.length];
             bgmInterval = setInterval(() => {
-                if (!soundEnabled) return;
-                if (!ensureAudioReady()) return;
+                if (!soundEnabled || !ensureAudioReady()) return;
                 const note = track.notes[bgmNoteStep % track.notes.length];
                 bgmNoteStep++;
-                try {
-                    toneSynth.triggerAttackRelease(note, '16n');
-                } catch (e) {}
+                try { toneSynth.triggerAttackRelease(note, '16n'); } catch (e) {}
             }, track.tempo);
         }
 
@@ -1872,19 +1815,13 @@
             const icon = document.getElementById('sound-icon');
             const label = document.getElementById('sound-label');
             const bgmLabel = document.getElementById('bgm-track-label');
-            if (icon) {
-                icon.className = soundEnabled ? 'fa-solid fa-volume-high text-emerald-400' : 'fa-solid fa-volume-xmark text-rose-400';
-            }
-            if (label) {
-                label.textContent = soundEnabled ? '사운드 ON' : '사운드 OFF';
-            }
-            if (bgmLabel) {
-                bgmLabel.textContent = BGM_TRACKS[currentBgmIdx % BGM_TRACKS.length].name;
-            }
+            if (icon) icon.className = soundEnabled ? 'fa-solid fa-volume-high text-emerald-400' : 'fa-solid fa-volume-xmark text-rose-400';
+            if (label) label.textContent = soundEnabled ? '사운드 ON' : '사운드 OFF';
+            if (bgmLabel) bgmLabel.textContent = BGM_TRACKS[currentBgmIdx % BGM_TRACKS.length].name;
         }
 
         /* =========================================================================
-           6. 3D 입체 지구본(Globe.gl) & 2D Leaflet 하이브리드 지도 엔진
+           6. 3D 입체 지구본(Globe.gl) & 2D 위성 지도(Leaflet) 2모드 엔진
         ========================================================================= */
         const BUILTIN_GEOAPIFY_KEY = 'bbe60ded85c3494ab2c045e8f810d335';
 
@@ -1898,33 +1835,15 @@
             return cityObj.nameEn || cityObj.name;
         }
 
-        function getTileLayerInstance(styleKey) {
-            if (styleKey === 'satellite') {
-                return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                    attribution: 'Tiles © Esri',
-                    maxZoom: 18
-                });
-            }
-            if (styleKey === 'street') {
-                return L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                    attribution: '© OpenStreetMap © CARTO',
-                    maxZoom: 18
-                });
-            }
-            return L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                attribution: '© OpenStreetMap © CARTO',
-                maxZoom: 18
-            });
-        }
-
         function switchMapTile(styleKey) {
-            activeMapEngineMode = styleKey;
-            localStorage.setItem('g9in_map_style', styleKey);
+            const mode = styleKey === 'satellite' ? 'satellite' : 'globe';
+            activeMapEngineMode = mode;
+            localStorage.setItem('g9in_map_style', mode);
 
             const globeDiv = document.getElementById('world-3d-globe');
             const mapDiv = document.getElementById('world-hero-map');
 
-            if (styleKey === 'globe' && worldGlobe) {
+            if (mode === 'globe' && worldGlobe) {
                 globeDiv?.classList.remove('hidden');
                 mapDiv?.classList.add('hidden');
                 resizeGlobeToContainer();
@@ -1933,23 +1852,20 @@
                 mapDiv?.classList.remove('hidden');
                 if (worldMap) {
                     setTimeout(() => worldMap.invalidateSize(), 60);
-                    if (currentTileLayer) {
-                        worldMap.removeLayer(currentTileLayer);
-                    }
-                    currentTileLayer = getTileLayerInstance(styleKey === 'globe' ? 'satellite' : styleKey);
-                    currentTileLayer.addTo(worldMap);
                 }
             }
 
-            ['globe', 'satellite', 'street'].forEach(k => {
-                const btn = document.getElementById(`tile-btn-${k}`);
-                if (!btn) return;
-                if (k === styleKey) {
-                    btn.className = 'px-2.5 py-1 rounded-full text-[10px] font-black bg-sky-500 text-slate-950 transition cursor-pointer whitespace-nowrap shadow-md';
+            const btnGlobe = document.getElementById('tile-btn-globe');
+            const btnSat = document.getElementById('tile-btn-satellite');
+            if (btnGlobe && btnSat) {
+                if (mode === 'globe') {
+                    btnGlobe.className = 'px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-black bg-sky-500 text-slate-950 transition cursor-pointer whitespace-nowrap shadow-md';
+                    btnSat.className = 'glass-pill px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap';
                 } else {
-                    btn.className = `${k === 'street' ? 'hidden sm:inline-block ' : ''}glass-pill px-2 py-1 rounded-full text-[10px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap`;
+                    btnSat.className = 'px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-black bg-sky-500 text-slate-950 transition cursor-pointer whitespace-nowrap shadow-md';
+                    btnGlobe.className = 'glass-pill px-2.5 sm:px-3 py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold text-slate-200 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap';
                 }
-            });
+            }
         }
 
         function initWorldHeroMap() {
@@ -1960,15 +1876,22 @@
             worldMap = L.map('world-hero-map', {
                 center: [24, 122],
                 zoom: isMobile ? 2.1 : 2.6,
-                minZoom: 1.3,
+                minZoom: 1.5,
                 maxZoom: 14,
                 zoomControl: false,
                 worldCopyJump: true
             });
 
-            const initial2DStyle = (activeMapEngineMode === 'globe') ? 'satellite' : activeMapEngineMode;
-            currentTileLayer = getTileLayerInstance(initial2DStyle);
-            currentTileLayer.addTo(worldMap);
+            // 2D 위성 지도 레이어 (ArcGIS World Imagery + 경계·지명 하이브리드 오버레이)
+            currentTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles © Esri',
+                maxZoom: 18
+            }).addTo(worldMap);
+
+            currentOverlayLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 18,
+                opacity: 0.9
+            }).addTo(worldMap);
 
             mapLayersGroup = L.layerGroup().addTo(worldMap);
             capitalDotsLayerGroup = L.layerGroup().addTo(worldMap);
@@ -2243,7 +2166,6 @@
                     .bindPopup(`<div class="text-xs font-black text-white flex items-center gap-1.5">${getFlagImgHtml(targetCityObj.id, targetCityObj.flag, 'w-5 h-3.5')} <span>${getLocalizedCountryName(targetCityObj)} · ${getLocalizedCityName({ name: targetCityObj.city, nameEn: targetCityObj.cityEn })}</span></div>`)
                     .addTo(mapLayersGroup);
 
-                // 2D 지도가 숨김(hidden) 상태일 때 flyTo 호출 시 컨테이너 크기(0x0)로 인한 NaN 오류 방지
                 const mapEl = document.getElementById('world-hero-map');
                 if (mapEl && !mapEl.classList.contains('hidden') && mapEl.offsetWidth > 0 && mapEl.offsetHeight > 0) {
                     worldMap.flyTo([end.lat, end.lng], 4.5, { duration: 1.1 });
@@ -2271,7 +2193,7 @@
         }
 
         /* =========================================================================
-           7. 게임 진행, 문제 출제, 채점, 거리 레이더 로직
+           7. 게임 진행, 오늘의 세계일주, 난이도 3단계, 채점 로직
         ========================================================================= */
         function selectPlayType(type) {
             playSound('click');
@@ -2279,11 +2201,9 @@
             ['choice', 'ox', 'flag'].forEach(t => {
                 const btn = document.getElementById(`type-btn-${t}`);
                 if (!btn) return;
-                if (t === type) {
-                    btn.className = 'p-3 rounded-2xl border-2 border-sky-400 bg-sky-500/15 text-left transition cursor-pointer';
-                } else {
-                    btn.className = 'p-3 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-left transition cursor-pointer';
-                }
+                btn.className = t === type
+                    ? 'p-3 rounded-2xl border-2 border-sky-400 bg-sky-500/15 text-left transition cursor-pointer'
+                    : 'p-3 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-left transition cursor-pointer';
             });
         }
 
@@ -2293,31 +2213,47 @@
             ['5', '10', 'survival'].forEach(m => {
                 const btn = document.getElementById(`mode-btn-${m}`);
                 if (!btn) return;
-                if (m === mode) {
-                    btn.className = 'p-2.5 sm:p-3 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-center transition cursor-pointer';
-                } else {
-                    btn.className = 'p-2.5 sm:p-3 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-center transition cursor-pointer';
-                }
+                btn.className = m === mode
+                    ? 'p-2.5 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-center transition cursor-pointer'
+                    : 'p-2.5 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-center transition cursor-pointer';
             });
         }
 
-        function shuffleArray(arr) {
+        function selectDifficulty(diff) {
+            playSound('click');
+            selectedDifficulty = diff;
+            ['easy', 'normal', 'master'].forEach(d => {
+                const btn = document.getElementById(`diff-btn-${d}`);
+                if (!btn) return;
+                btn.className = d === diff
+                    ? 'p-2.5 rounded-2xl border-2 border-emerald-400 bg-emerald-500/15 text-center transition cursor-pointer'
+                    : 'p-2.5 rounded-2xl border border-slate-700/80 bg-slate-900/70 hover:border-slate-500 text-center transition cursor-pointer';
+            });
+        }
+
+        function shuffleArray(arr, seed = null) {
             const copy = [...arr];
+            let s = seed;
+            const rand = () => {
+                if (s === null) return Math.random();
+                s = (s * 9301 + 49297) % 233280;
+                return s / 233280;
+            };
             for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
+                const j = Math.floor(rand() * (i + 1));
                 [copy[i], copy[j]] = [copy[j], copy[i]];
             }
             return copy;
         }
 
-        function buildQuizDeck() {
+        function buildQuizDeck(customSeed = null) {
             let pool = QUIZ_CITY_POOL;
-            if (selectedRegionFilter !== 'ALL') {
+            if (selectedRegionFilter !== 'ALL' && customSeed === null) {
                 const filtered = QUIZ_CITY_POOL.filter(x => x.continent === selectedRegionFilter);
                 if (filtered.length >= 4) pool = filtered;
             }
-            const count = selectedMode === 'survival' ? 30 : parseInt(selectedMode, 10);
-            const shuffled = shuffleArray(pool);
+            const count = customSeed !== null ? 7 : (selectedMode === 'survival' ? 30 : parseInt(selectedMode, 10));
+            const shuffled = shuffleArray(pool, customSeed);
             const selected = [];
             while (selected.length < count) {
                 selected.push(...shuffled);
@@ -2325,11 +2261,20 @@
             return selected.slice(0, count);
         }
 
-        function startGame() {
+        function startDailyWorldTour() {
+            const todayNum = parseInt(new Date().toISOString().slice(0, 10).replace(/-/g, ''), 10);
+            isDailyTourMode = true;
+            selectedPlayType = 'choice';
+            startGame(todayNum);
+            showToast('📅 오늘의 세계일주(전세계 동일 7문제 시드)가 시작되었습니다!', 'info');
+        }
+
+        function startGame(customSeed = null) {
+            if (customSeed === null) isDailyTourMode = false;
             playSound('fly');
             if (soundEnabled) startBgmLoop();
 
-            currentQuestions = buildQuizDeck();
+            currentQuestions = buildQuizDeck(customSeed);
             currentRoundIndex = 0;
             currentScore = 0;
             currentCombo = 0;
@@ -2351,7 +2296,7 @@
             document.getElementById('game-hud')?.classList.remove('hidden');
 
             const survBar = document.getElementById('survival-hearts-bar');
-            if (selectedMode === 'survival') {
+            if (selectedMode === 'survival' && !isDailyTourMode) {
                 survBar?.classList.remove('hidden');
                 updateSurvivalHeartsUI();
             } else {
@@ -2372,8 +2317,7 @@
             currentQuestionObj = currentQuestions[currentRoundIndex];
             currentQuestionCountryId = currentQuestionObj.id;
 
-            // HUD 갱신
-            const totalText = selectedMode === 'survival' ? '∞' : currentQuestions.length;
+            const totalText = (selectedMode === 'survival' && !isDailyTourMode) ? '∞' : currentQuestions.length;
             document.getElementById('hud-round').textContent = `${currentRoundIndex + 1} / ${totalText}`;
             document.getElementById('hud-score').textContent = currentScore;
 
@@ -2385,12 +2329,10 @@
                 comboBadge.classList.add('hidden');
             }
 
-            // 결과 카드 숨김 및 문제 카드 초기화
             document.getElementById('round-result-card')?.classList.add('hidden');
             document.getElementById('hint-display')?.classList.add('hidden');
             document.getElementById('question-continent-badge').textContent = currentQuestionObj.continentName;
 
-            // 직전 출발지 기준 거리·방위 레이더 힌트
             const radarBox = document.getElementById('distance-radar-box');
             if (lastFlightPoint) {
                 const dist = Math.round(calcHaversineKm(lastFlightPoint.lat, lastFlightPoint.lng, currentQuestionObj.lat, currentQuestionObj.lng));
@@ -2434,7 +2376,7 @@
                     { label: '❌ X (아니다)', isCorrect: !isStatementTrue }
                 ]);
             } else {
-                catBadge.textContent = '🏛️ 대표 도시 & 역사 탐험 퀴즈';
+                catBadge.textContent = isDailyTourMode ? '📅 오늘의 세계일주 챌린지' : '🏛️ 대표 도시 & 역사 탐험 퀴즈';
                 flagBox.classList.add('hidden');
                 qTextEl.innerHTML = `<span class="inline-flex items-center gap-1.5 mr-1.5 px-2 py-0.5 rounded-lg bg-slate-800/90 border border-slate-700 text-xs sm:text-sm align-middle">${getFlagImgHtml(currentQuestionObj.id, currentQuestionObj.flag, 'w-5 h-3.5')} <span class="text-sky-300 font-black">${currentQuestionObj.country}</span></span> ${currentQuestionObj.clue} — 이 도시는 어디일까요?`;
 
@@ -2520,14 +2462,14 @@
             hintUsedThisRound = true;
             const hintEl = document.getElementById('hint-display');
             const firstChar = currentQuestionObj.city.charAt(0);
-            hintEl.innerHTML = `💡 힌트: 국가 [${getFlagImgHtml(currentQuestionObj.id, currentQuestionObj.flag, 'w-4 h-3')} ${currentQuestionObj.country}] · 도시 첫 글자 "${firstChar}..." · 통화 ${currentQuestionObj.currency}`;
+            hintEl.innerHTML = `💡 힌트: 국가 [${getFlagImgHtml(currentQuestionObj.id, currentQuestionObj.flag, 'w-4 h-3')} ${currentQuestionObj.country}] · 도시 첫 글자 "${firstChar}..." · IMF ${currentQuestionObj.imfGdp}`;
             hintEl.classList.remove('hidden');
             playSound('click');
         }
 
         function startRoundTimer() {
             clearInterval(timerInterval);
-            timeLeft = 15;
+            timeLeft = selectedDifficulty === 'easy' ? 20 : (selectedDifficulty === 'master' ? 10 : 15);
             updateTimerUI();
             timerInterval = setInterval(() => {
                 if (roundAnswered) {
@@ -2548,11 +2490,9 @@
             const pill = document.getElementById('hud-timer-pill');
             if (el) el.textContent = `${Math.max(0, timeLeft)}s`;
             if (pill) {
-                if (timeLeft <= 5) {
-                    pill.className = 'glass-pill px-3 py-1.5 rounded-full text-xs font-black text-rose-400 animate-pulse flex items-center gap-1.5';
-                } else {
-                    pill.className = 'glass-pill px-3 py-1.5 rounded-full text-xs font-black text-emerald-400 flex items-center gap-1.5';
-                }
+                pill.className = timeLeft <= 5
+                    ? 'glass-pill px-3 py-1.5 rounded-full text-xs font-black text-rose-400 animate-pulse flex items-center gap-1.5'
+                    : 'glass-pill px-3 py-1.5 rounded-full text-xs font-black text-emerald-400 flex items-center gap-1.5';
             }
         }
 
@@ -2561,7 +2501,6 @@
             roundAnswered = true;
             clearInterval(timerInterval);
 
-            // 객관식 버튼 시각 피드백
             document.querySelectorAll('.choice-opt-btn').forEach(btn => {
                 btn.disabled = true;
                 if (btn.dataset.correct === '1') {
@@ -2571,12 +2510,9 @@
                 }
             });
 
-            // 지도 및 3D 지구본 비행 항로 애니메이션 실행
             const distKm = animateFlightRouteOnMap(currentQuestionObj);
             sessionFlightDistance += distKm;
             addTotalMileage(distKm);
-
-            // 국가 도감 해금
             unlockCountryId(currentQuestionObj.id);
 
             const resIcon = document.getElementById('result-status-icon');
@@ -2588,7 +2524,8 @@
                 playSound('correct');
                 correctCount++;
                 currentCombo++;
-                const earned = (hintUsedThisRound ? 80 : 120) + (timeLeft * 5) + (currentCombo * 15);
+                const diffMult = selectedDifficulty === 'master' ? 1.5 : (selectedDifficulty === 'easy' ? 0.9 : 1.0);
+                const earned = Math.round(((hintUsedThisRound ? 80 : 120) + (timeLeft * 5) + (currentCombo * 15)) * diffMult);
                 currentScore += earned;
 
                 resIcon.textContent = '🎉';
@@ -2600,16 +2537,15 @@
             } else {
                 playSound('wrong');
                 currentCombo = 0;
-                addMistakeRecord(currentQuestionObj);
 
-                if (selectedMode === 'survival') {
+                if (selectedMode === 'survival' && !isDailyTourMode) {
                     survivalHearts--;
                     updateSurvivalHeartsUI();
                 }
 
                 resIcon.textContent = isTimeout ? '⏰' : '🧭';
                 resIcon.className = 'w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center text-2xl shrink-0';
-                resTitle.textContent = isTimeout ? '시간 초과! 다음 기회에 도전하세요' : '아쉽습니다! 오답 여권에 기록되었습니다';
+                resTitle.textContent = isTimeout ? '시간 초과! 다음 도시로 이동합니다' : '아쉽습니다! 핵심 지표를 확인해 보세요';
                 resTitle.className = 'font-black text-base sm:text-lg text-rose-400';
                 resPts.textContent = '+0 PTS';
                 resCard.className = 'glass-panel rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 border-2 border-rose-500/40 animate-pop-in';
@@ -2618,6 +2554,9 @@
             document.getElementById('hud-score').textContent = currentScore;
             document.getElementById('result-subtitle').innerHTML = `<span class="inline-flex items-center gap-1.5">${getFlagImgHtml(currentQuestionObj.id, currentQuestionObj.flag, 'w-5 h-3.5')} <span>${currentQuestionObj.country} · ${currentQuestionObj.city} (비행 거리 ${distKm.toLocaleString()} km)</span></span>`;
             document.getElementById('result-explanation').textContent = `${currentQuestionObj.clue}. ${currentQuestionObj.summary}`;
+            document.getElementById('result-imf-gdp').textContent = currentQuestionObj.imfGdp || 'IMF 주요 회원국';
+            document.getElementById('result-gfp-rank').textContent = currentQuestionObj.gfpRank || 'GFP 글로벌 평가 대상국';
+            document.getElementById('result-intl-orgs').textContent = currentQuestionObj.intlOrgs || 'UN 회원국';
             document.getElementById('result-currency').textContent = currentQuestionObj.currency;
             document.getElementById('result-greeting').textContent = currentQuestionObj.greeting;
 
@@ -2636,10 +2575,10 @@
             document.getElementById('ai-guide-output').textContent = '원하는 관심 주제의 네모칸을 체크한 뒤 버튼을 누르면, 해당 도시의 현지 문화와 여행 팁을 즉시 브리핑해 드립니다.';
 
             const nextBtnText = document.getElementById('next-round-btn-text');
-            if ((selectedMode === 'survival' && survivalHearts <= 0) || currentRoundIndex + 1 >= currentQuestions.length) {
+            if ((selectedMode === 'survival' && !isDailyTourMode && survivalHearts <= 0) || currentRoundIndex + 1 >= currentQuestions.length) {
                 nextBtnText.textContent = '탐험 결과 및 인증 카드 확인하기';
             } else {
-                nextBtnText.textContent = '다음 도시로 비행하기';
+                nextBtnText.textContent = (I18N[currentLang] || I18N.ko).nextBtn;
             }
 
             resCard.classList.remove('hidden');
@@ -2654,7 +2593,7 @@
 
         function nextRound() {
             playSound('fly');
-            if (selectedMode === 'survival' && survivalHearts <= 0) {
+            if (selectedMode === 'survival' && !isDailyTourMode && survivalHearts <= 0) {
                 finishGame();
                 return;
             }
@@ -2726,7 +2665,7 @@
         }
 
         /* =========================================================================
-           8. AI 현지 가이드 (Gemini API & 네모칸 관심 주제 체크 선택 UI)
+           8. AI 현지 가이드 (네모칸 관심 주제 체크 선택 UI)
         ========================================================================= */
         function toggleAiTopic(topicKey) {
             playSound('click');
@@ -2807,7 +2746,7 @@
                     currentQuestionObj.clue,
                     currentQuestionObj.greeting
                 );
-            }, 320);
+            }, 300);
         }
 
         let activeDetailCountryId = 'KR';
@@ -2820,11 +2759,11 @@
             out.textContent = '✨ 맞춤 브리핑 생성 중...';
             setTimeout(() => {
                 out.textContent = generateLocalAiBriefing(c.name, c.cities[0].name, c.cities[0].clue, c.greeting);
-            }, 300);
+            }, 280);
         }
 
         /* =========================================================================
-           9. 탐험 도감, 국가 프로필 모달, Geoapify 검색 & 800x680 PNG 카드 생성
+           9. 탐험 도감, 국가 프로필 모달, 지명 검색, PNG 인증 카드 생성
         ========================================================================= */
         let encycContinentFilter = 'ALL';
 
@@ -2936,9 +2875,7 @@
             const equippedId = localStorage.getItem('g9in_equipped_title') || 'novice';
             const found = CONTINENT_TITLES.find(t => t.id === equippedId) || CONTINENT_TITLES[0];
             const badge = document.getElementById('equipped-title-badge');
-            if (badge) {
-                badge.innerHTML = `<span class="truncate">${found.icon} ${found.name}</span>`;
-            }
+            if (badge) badge.innerHTML = `<span class="truncate">${found.icon} ${found.name}</span>`;
         }
 
         function openCountryDetailModal(countryId) {
@@ -2950,9 +2887,11 @@
             document.getElementById('detail-flag').innerHTML = getFlagImgHtml(c.id, c.flag, 'w-12 h-8');
             document.getElementById('detail-name').textContent = `${c.name} (${c.nameEn})`;
             const cap = c.cities.find(x => x.isCapital) || c.cities[0];
-            document.getElementById('detail-continent').textContent = `${c.continentName} · 수도: ${cap.name}`;
+            document.getElementById('detail-continent').textContent = `${c.continentName} · 거점: ${cap.name}`;
             document.getElementById('detail-population').textContent = c.population;
             document.getElementById('detail-currency').textContent = c.currency;
+            document.getElementById('detail-imf').textContent = c.imfGdp || 'IMF 주요 회원국';
+            document.getElementById('detail-gfp').textContent = `${c.gfpRank || ''} · ${c.intlOrgs || ''}`;
             document.getElementById('detail-summary').textContent = c.summary;
 
             const citiesList = document.getElementById('detail-cities-list');
@@ -3010,26 +2949,10 @@
         function openGeoapifySampleModal() {
             playSound('click');
             document.getElementById('geoapify-modal')?.classList.remove('hidden');
-            runMapApiHealthCheck();
         }
 
         function closeGeoapifySampleModal() {
             document.getElementById('geoapify-modal')?.classList.add('hidden');
-        }
-
-        async function runMapApiHealthCheck() {
-            const statusEl = document.getElementById('api-health-status-text');
-            if (statusEl) statusEl.textContent = '⏳ 연결 점검 중...';
-            const t0 = performance.now();
-            try {
-                const resp = await fetch(`https://api.geoapify.com/v1/geocode/search?text=Incheon&limit=1&apiKey=${BUILTIN_GEOAPIFY_KEY}`);
-                const ms = Math.round(performance.now() - t0);
-                if (resp.ok && statusEl) {
-                    statusEl.textContent = `● 정상 연결됨 (${ms}ms · Geoapify + 3D Globe 활성)`;
-                }
-            } catch (e) {
-                if (statusEl) statusEl.textContent = '● 오프라인 내장 61개국 지도 DB 모드로 정상 작동 중';
-            }
         }
 
         async function searchPlaceViaGeoapify() {
@@ -3116,7 +3039,6 @@
             canvas.height = 680;
             const ctx = canvas.getContext('2d');
 
-            // 배경 그라데이션
             const grad = ctx.createLinearGradient(0, 0, 800, 680);
             grad.addColorStop(0, '#071326');
             grad.addColorStop(0.5, '#0f172a');
@@ -3124,7 +3046,6 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 800, 680);
 
-            // 테두리 프레임
             ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 4;
             ctx.strokeRect(24, 24, 752, 632);
@@ -3145,7 +3066,6 @@
             ctx.font = 'bold 24px Inter, sans-serif';
             ctx.fillText(`보유 칭호: ${titleObj.name}`, 52, 180);
 
-            // 통계 박스
             const stats = [
                 { label: '최종 탐험 점수', val: `${currentScore.toLocaleString()} PTS` },
                 { label: '누적 비행 마일리지', val: `${getTotalMileage().toLocaleString()} km` },
@@ -3171,7 +3091,6 @@
                 ctx.fillText(st.val, x + 20, y + 72);
             });
 
-            // 수집된 국기 스탬프 배지
             ctx.fillStyle = '#34d399';
             ctx.font = 'bold 18px Inter, sans-serif';
             ctx.fillText('수집 완료 국가 스탬프:', 52, 495);
@@ -3182,7 +3101,7 @@
 
             ctx.fillStyle = '#64748b';
             ctx.font = '15px Inter, sans-serif';
-            ctx.fillText(`발급 일시: ${new Date().toLocaleDateString('ko-KR')} · 지구안에서 공식 탐험 기록`, 52, 625);
+            ctx.fillText(`발급 일시: ${new Date().toLocaleDateString('ko-KR')} · WWW.G9IN.COM 공식 탐험 기록`, 52, 625);
 
             lastGeneratedCardDataUrl = canvas.toDataURL('image/png');
             if (openModal) {
@@ -3205,8 +3124,44 @@
         }
 
         /* =========================================================================
-           11. 유틸리티 모달 (랭킹, 미션, 오답 여권, 조작법, 백업) & 초기화
+           11. 1:1 배틀, 랭킹, 공식 푸터 이메일 복사 & 1:1 문의·제휴접수 모달
         ========================================================================= */
+        function copyOfficialEmail() {
+            const email = 'info@g9in.com';
+            const tmp = document.createElement('textarea');
+            tmp.value = email;
+            document.body.appendChild(tmp);
+            tmp.select();
+            try {
+                document.execCommand('copy');
+                showToast('📋 공식 이메일(info@g9in.com)이 클립보드에 복사되었습니다!', 'success');
+            } catch (e) {
+                showToast('이메일: info@g9in.com', 'info');
+            }
+            document.body.removeChild(tmp);
+        }
+
+        function openInquiryModal() {
+            playSound('click');
+            document.getElementById('inquiry-modal')?.classList.remove('hidden');
+        }
+
+        function closeInquiryModal() {
+            document.getElementById('inquiry-modal')?.classList.add('hidden');
+        }
+
+        function submitInquiryForm(e) {
+            e.preventDefault();
+            const cat = document.getElementById('inquiry-category')?.value || '';
+            const name = document.getElementById('inquiry-name')?.value || '';
+            const email = document.getElementById('inquiry-email')?.value || '';
+            const msg = document.getElementById('inquiry-message')?.value || '';
+            closeInquiryModal();
+            showToast(`✅ [${cat}] ${name}님의 문의가 info@g9in.com으로 정상 접수되었습니다!`, 'success');
+            const mailtoUrl = `mailto:info@g9in.com?subject=${encodeURIComponent(`[WWW.G9IN.COM] ${cat} - ${name}`)}&body=${encodeURIComponent(`회신 이메일: ${email}\n\n${msg}`)}`;
+            setTimeout(() => { window.location.href = mailtoUrl; }, 450);
+        }
+
         function openUtilityModal(title, htmlBody) {
             playSound('click');
             document.getElementById('utility-modal-title').textContent = title;
@@ -3218,13 +3173,27 @@
             document.getElementById('utility-modal')?.classList.add('hidden');
         }
 
+        function openBattleRoomModal() {
+            const code = Math.floor(100000 + Math.random() * 900000);
+            openUtilityModal('⚔️ 1:1 실시간 대결 방 코드', `
+                <p class="text-xs text-slate-300">친구에게 아래 6자리 방 코드를 공유하면 동일한 문제 세트로 1:1 점수 대결을 펼칠 수 있습니다.</p>
+                <div class="p-4 rounded-2xl bg-slate-900 border border-purple-400/50 text-center">
+                    <div class="text-[11px] text-purple-300 font-bold">생성된 대결 코드</div>
+                    <div class="text-2xl font-black tracking-widest text-white mt-1">${code}</div>
+                </div>
+                <button onclick="closeUtilityModal(); startGame(${code});" class="w-full py-3 rounded-2xl bg-purple-500 hover:bg-purple-400 text-white font-black text-xs cursor-pointer">
+                    🚀 이 방 코드로 즉시 대결 출발하기
+                </button>
+            `);
+        }
+
         function openLeaderboardModal() {
             const myBest = parseInt(localStorage.getItem('g9in_best_score') || '0', 10);
             const rows = [
-                { rank: '🥇 1위', name: '인천항공파일럿', score: Math.max(2450, myBest + 320), badge: '🐉 아시아 정복자' },
-                { rank: '🥈 2위', name: '타이베이탐험가', score: 2120, badge: '👑 유럽 투어리스트' },
-                { rank: '🥉 3위', name: '나(My Record)', score: myBest, badge: '🧭 세계여행자' },
-                { rank: '4위', name: '한강드림플라이어', score: 1480, badge: '🦅 대륙 개척자' }
+                { name: '인천항공파일럿', score: Math.max(2450, myBest + 320), badge: '🐉 아시아 정복자' },
+                { name: '타이베이탐험가', score: 2120, badge: '👑 유럽 투어리스트' },
+                { name: '케이프타운사파리', score: 1890, badge: '🦁 아프리카 탐험가' },
+                { name: '나(My Record)', score: myBest, badge: '🧭 세계여행자' }
             ].sort((a, b) => b.score - a.score);
 
             openUtilityModal('🏆 글로벌 탐험 랭킹 보드', rows.map((r, i) => `
@@ -3239,65 +3208,14 @@
             `).join(''));
         }
 
-        function openDailyMissionModal() {
-            const unlocked = getUnlockedCountryIds().length;
-            const mileage = getTotalMileage();
-            const mistakes = getMistakeList().length;
-            openUtilityModal('📅 오늘의 세계 탐험 미션', `
-                <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <div>
-                        <div class="font-bold text-white">1. 세계 7개국 이상 여권 스탬프 수집</div>
-                        <div class="text-xs text-slate-400">현재 ${unlocked} / 7개국 달성</div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full text-xs font-black ${unlocked >= 7 ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">${unlocked >= 7 ? '완료' : '진행중'}</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <div>
-                        <div class="font-bold text-white">2. 누적 비행 거리 10,000 km 달성</div>
-                        <div class="text-xs text-slate-400">현재 ${mileage.toLocaleString()} / 10,000 km</div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full text-xs font-black ${mileage >= 10000 ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">${mileage >= 10000 ? '완료' : '진행중'}</span>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-                    <div>
-                        <div class="font-bold text-white">3. 오답 여권 0건 유지하기</div>
-                        <div class="text-xs text-slate-400">현재 복습 대기 ${mistakes}건</div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full text-xs font-black ${mistakes === 0 ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500/20 text-amber-300'}">${mistakes === 0 ? '완벽' : '복습필요'}</span>
-                </div>
-            `);
-        }
-
-        function openMistakeNotebookModal() {
-            const list = getMistakeList();
-            if (list.length === 0) {
-                openUtilityModal('📕 오답 복습 여권', '<p class="text-center py-6 text-slate-400">아직 기록된 오답이 없습니다. 완벽한 탐험 중입니다!</p>');
-                return;
-            }
-            openUtilityModal('📕 오답 복습 여권', list.map(m => `
-                <div class="p-3 rounded-2xl bg-slate-900 border border-rose-500/30 space-y-1">
-                    <div class="font-black text-white flex items-center gap-1.5">${getFlagImgHtml(m.countryId, m.flag, 'w-5 h-3.5')} <span>${m.country} · ${m.city}</span></div>
-                    <div class="text-xs text-slate-300">${m.clue}</div>
-                </div>
-            `).join('') + `<button onclick="localStorage.removeItem('g9in_mistakes'); refreshAllCollectionBadges(); closeUtilityModal();" class="w-full py-2.5 rounded-xl bg-rose-500/20 text-rose-300 font-bold text-xs cursor-pointer">오답 기록 비우기</button>`);
-        }
-
         function openShortcutsModal() {
             openUtilityModal('⌨️ PC 키보드 단축키 & 모바일 조작법', `
                 <ul class="space-y-2 text-xs">
                     <li>• <strong>숫자키 1 ~ 4</strong>: 객관식 4지선다 보기 즉시 선택</li>
                     <li>• <strong>O / X 키</strong>: 스피드 O/X 퀴즈 즉시 선택</li>
                     <li>• <strong>Enter / Space</strong>: 해설 확인 후 다음 도시로 즉시 비행</li>
-                    <li>• <strong>3D 지구본 & 지도</strong>: 마우스 드래그/터치로 회전·줌, 도시 점 클릭 시 국가 프로필 열람</li>
+                    <li>• <strong>3D 지구본 & 위성 지도</strong>: 드래그·핀치 줌으로 회전하며 빨간 점(수도)·노란 점(도시)을 탭하면 국가 상세 프로필과 2026 IMF·GFP 지표를 열람할 수 있습니다.</li>
                 </ul>
-            `);
-        }
-
-        function openSaveManageModal() {
-            openUtilityModal('⚙️ 탐험 데이터 관리', `
-                <p class="text-xs text-slate-300">수집한 61개국 도감과 누적 비행 마일리지는 브라우저에 자동 저장됩니다.</p>
-                <button onclick="generateExpeditionCardPNG(true); closeUtilityModal();" class="w-full py-3 rounded-2xl bg-sky-500 text-slate-950 font-black text-xs cursor-pointer">🪪 현재 기록으로 800×680 PNG 인증 카드 발급</button>
-                <button onclick="localStorage.clear(); location.reload();" class="w-full py-2.5 rounded-2xl bg-rose-950 border border-rose-500/40 text-rose-300 font-bold text-xs cursor-pointer">전체 탐험 데이터 초기화</button>
             `);
         }
 
@@ -3305,13 +3223,6 @@
             const unlocked = getUnlockedCountryIds();
             const badge = document.getElementById('collected-badge-count');
             if (badge) badge.textContent = `${unlocked.length}/${COUNTRIES_DATA.length}`;
-
-            const mBadge = document.getElementById('mistake-badge-count');
-            if (mBadge) mBadge.textContent = String(getMistakeList().length);
-
-            const missionDone = (unlocked.length >= 7 ? 1 : 0) + (getTotalMileage() >= 10000 ? 1 : 0) + (getMistakeList().length === 0 ? 1 : 0);
-            const misBadge = document.getElementById('mission-badge-count');
-            if (misBadge) misBadge.textContent = `${missionDone}/3`;
         }
 
         function updateHomeOriginUI() {
@@ -3333,6 +3244,15 @@
             if (!I18N[lang]) return;
             currentLang = lang;
             localStorage.setItem('g9in_lang', lang);
+
+            ['ko', 'en', 'es', 'zh', 'ja', 'vi', 'id'].forEach(code => {
+                const btn = document.getElementById(`lang-btn-${code}`);
+                if (!btn) return;
+                btn.className = code === lang
+                    ? 'px-2 py-1 rounded-full text-[10px] font-black bg-sky-500 text-slate-950 transition cursor-pointer shrink-0'
+                    : 'px-2 py-1 rounded-full text-[10px] font-bold text-slate-300 hover:text-white transition cursor-pointer shrink-0';
+            });
+
             applyTranslations();
             renderAllWorldCapitalMarkers();
             refreshGlobeDataLayers();
@@ -3348,12 +3268,17 @@
             setTxt('start-btn-text', dict.startBtn);
             setTxt('step1-label', dict.step1);
             setTxt('step2-label', dict.step2);
+            setTxt('step3-label', dict.step3);
             setTxt('region-header-label', dict.regionHeader);
             setTxt('btn-encyclopedia-label', dict.encyclopedia);
+            setTxt('btn-daily-tour-label', dict.dailyTour);
+            setTxt('btn-battle-label', dict.battle);
             setTxt('btn-ranking-label', dict.ranking);
-            setTxt('btn-mission-label', dict.mission);
-            setTxt('btn-mistake-label', dict.mistake);
             setTxt('btn-guide-label', dict.guide);
+            setTxt('tile-btn-globe', dict.globeBtn);
+            setTxt('tile-btn-satellite', dict.satBtn);
+            setTxt('btn-map-settings-label', dict.searchBtn);
+            setTxt('footer-inquiry-btn-label', dict.footerInquiry);
         }
 
         // 키보드 단축키 바인딩
@@ -3381,11 +3306,7 @@
             }
         });
 
-        // 페이지 로드 시 초기화
         window.addEventListener('DOMContentLoaded', () => {
-            const langSel = document.getElementById('language-selector');
-            if (langSel) langSel.value = currentLang;
-
             document.getElementById('active-vehicle-icon').textContent = activeVehicleSkin;
             const bestScore = parseInt(localStorage.getItem('g9in_best_score') || '0', 10);
             document.getElementById('total-records-text').textContent = `최고 기록: ${bestScore.toLocaleString()}점`;
@@ -3395,7 +3316,7 @@
             updateHomeOriginUI();
             refreshAllCollectionBadges();
             syncAiTopicCheckboxesUI();
-            applyTranslations();
+            setLanguage(currentLang);
             initWorldHeroMap();
         });
     </script>
