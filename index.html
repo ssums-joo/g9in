@@ -2381,8 +2381,32 @@
         }
 
         function initHeroViewport() {
+            initThreeGlobe();
+
+            const wrapper = document.getElementById('hero-viewport');
+            window.addEventListener('resize', () => {
+                if (threeRenderer && threeCamera && wrapper) {
+                    threeCamera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+                    threeCamera.updateProjectionMatrix();
+                    threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+                }
+                if (leafletInstance) {
+                    const satEl = document.getElementById('satellite-map-container');
+                    if (satEl && !satEl.classList.contains('hidden') && satEl.clientWidth > 0 && satEl.clientHeight > 0) {
+                        leafletInstance.invalidateSize();
+                    }
+                }
+            });
+
+            setHeroMapMode(heroMode);
+        }
+
+        function ensureLeafletMap() {
             const satEl = document.getElementById('satellite-map-container');
-            if (satEl && typeof L !== 'undefined') {
+            if (!satEl || typeof L === 'undefined' || satEl.classList.contains('hidden')) return false;
+            if (satEl.clientWidth === 0 || satEl.clientHeight === 0) return false;
+
+            if (!leafletInstance) {
                 leafletInstance = L.map('satellite-map-container', {
                     center: [24, 122],
                     zoom: window.innerWidth < 768 ? 2 : 2.5,
@@ -2404,21 +2428,10 @@
                 leafletPinLayer = L.layerGroup().addTo(leafletInstance);
                 leafletArcLayer = L.layerGroup().addTo(leafletInstance);
                 renderLeafletPins();
+            } else {
+                leafletInstance.invalidateSize();
             }
-
-            initThreeGlobe();
-
-            const wrapper = document.getElementById('hero-viewport');
-            window.addEventListener('resize', () => {
-                if (threeRenderer && threeCamera && wrapper) {
-                    threeCamera.aspect = wrapper.clientWidth / wrapper.clientHeight;
-                    threeCamera.updateProjectionMatrix();
-                    threeRenderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
-                }
-                if (leafletInstance) leafletInstance.invalidateSize();
-            });
-
-            setHeroMapMode(heroMode);
+            return true;
         }
 
         function setHeroMapMode(mode) {
@@ -2446,7 +2459,9 @@
                 sDiv.classList.remove('hidden');
                 btnS.className = 'px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full bg-sky-400 text-slate-950 font-black text-[11px] sm:text-xs transition cursor-pointer shadow-lg whitespace-nowrap';
                 btnG.className = 'hud-pill hover:bg-slate-800 px-2.5 sm:px-3.5 h-8 sm:h-9 rounded-full text-slate-200 font-bold text-[11px] sm:text-xs transition cursor-pointer whitespace-nowrap';
-                if (leafletInstance) setTimeout(() => leafletInstance.invalidateSize(), 50);
+                requestAnimationFrame(() => {
+                    ensureLeafletMap();
+                });
             }
         }
 
@@ -2530,7 +2545,7 @@
             const target = camMap[contKey] || camMap.ALL;
             rotateThreeGlobeTo(target.lat, target.lng);
             if (contKey === 'ALL') autoRotateGlobe = true;
-            if (leafletInstance) {
+            if (heroMode === 'satellite' && ensureLeafletMap() && leafletInstance) {
                 leafletInstance.flyTo([target.lat, target.lng], target.zoom, { duration: 1.0 });
             }
         }
@@ -2581,7 +2596,7 @@
             }
 
             // 2) 2D 위성 지도 곡선 비행 항로 + 실시간 비행기 마커 애니메이션
-            if (leafletInstance && leafletArcLayer) {
+            if (heroMode === 'satellite' && ensureLeafletMap() && leafletInstance && leafletArcLayer) {
                 const curvePts = createCurvedLatLngs([prevPoint.lat, prevPoint.lng], [targetCity.lat, targetCity.lng], 48);
                 L.polyline(curvePts, {
                     color: '#38BDF8',
@@ -3107,7 +3122,7 @@
                 return `
                     <div class="bg-slate-950/90 border border-slate-800 rounded-xl py-1.5 px-1">
                         <div class="font-bold text-slate-400 text-[10px] truncate">${getContinentLabel(k)}</div>
-                        <div class="font-black text-sky-400 text-xs">${done}/${total}</div>
+                        <div class="font-black text-sky-400 mt-0.5">${done}/${total}</div>
                     </div>
                 `;
             }).join('');
@@ -3119,11 +3134,15 @@
             ['ALL', 'VISITED', 'UNVISITED', 'OLYMPICS'].forEach(k => {
                 const el = document.getElementById(`afilt-${k}`);
                 if (!el) return;
-                el.className = k === f
-                    ? 'px-2.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-black text-[11px] cursor-pointer shrink-0'
-                    : k === 'OLYMPICS'
+                if (k === f) {
+                    el.className = k === 'OLYMPICS'
+                        ? 'px-2.5 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-[11px] cursor-pointer shrink-0'
+                        : 'px-2.5 py-2 rounded-xl bg-sky-500 text-slate-950 font-black text-[11px] cursor-pointer shrink-0';
+                } else {
+                    el.className = k === 'OLYMPICS'
                         ? 'px-2.5 py-2 rounded-xl bg-slate-900 text-amber-300 border border-amber-500/40 font-bold text-[11px] cursor-pointer shrink-0'
                         : 'px-2.5 py-2 rounded-xl bg-slate-900 text-slate-300 border border-slate-700 font-bold text-[11px] cursor-pointer shrink-0';
+                }
             });
             renderAtlasCards();
         }
@@ -3147,49 +3166,59 @@
             const visited = getVisitedCountries();
             const d = I18N[currentLang] || I18N.ko;
 
-            const filtered = COUNTRIES_DATA.filter(c => {
+            const list = COUNTRIES_DATA.filter(c => {
                 const isVis = visited.includes(c.id);
                 const oly = c.olympics || { summer: [], winter: [] };
                 const hasOly = (oly.summer.length + oly.winter.length) > 0;
+
                 if (atlasFilter === 'VISITED' && !isVis) return false;
                 if (atlasFilter === 'UNVISITED' && isVis) return false;
                 if (atlasFilter === 'OLYMPICS' && !hasOly) return false;
                 if (atlasCont !== 'ALL' && c.continent !== atlasCont) return false;
+
                 if (q) {
-                    const olyStr = [...oly.summer, ...oly.winter].map(e => `${e.year} ${e.city} ${e.cityEn}`).join(' ').toLowerCase();
-                    const hay = `${c.name} ${c.nameEn} ${c.cities.map(x => `${x.name} ${x.nameEn}`).join(' ')} ${olyStr}`.toLowerCase();
+                    const olyText = [...oly.summer, ...oly.winter].map(o => `${o.year} ${o.city} ${o.cityEn}`).join(' ').toLowerCase();
+                    const hay = `${c.name} ${c.nameEn} ${c.cities.map(x => x.name + ' ' + x.nameEn).join(' ')} ${olyText}`.toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
             });
 
-            grid.innerHTML = filtered.map(c => {
+            grid.innerHTML = list.map(c => {
                 const isVis = visited.includes(c.id);
                 const oly = c.olympics || { summer: [], winter: [] };
-                const sBadge = oly.summer.length > 0
-                    ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-[10px]">${d.summerOly} ${oly.summer.length}${d.olyUnit}</span>`
-                    : '';
-                const wBadge = oly.winter.length > 0
-                    ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-black text-[10px]">${d.winterOly} ${oly.winter.length}${d.olyUnit}</span>`
-                    : '';
+                const summerStr = oly.summer.map(o => `${o.year} ${currentLang === 'ko' ? o.city : o.cityEn}`).join(', ');
+                const winterStr = oly.winter.map(o => `${o.year} ${currentLang === 'ko' ? o.city : o.cityEn}`).join(', ');
+
+                let olyBadgeHtml = '';
+                if (oly.summer.length > 0 || oly.winter.length > 0) {
+                    olyBadgeHtml = `<div class="mt-2 pt-2 border-t border-slate-800/90 space-y-1 text-[10px]">`;
+                    if (oly.summer.length > 0) {
+                        olyBadgeHtml += `<div class="text-amber-300 font-bold truncate">☀️ ${d.summerOly} (${oly.summer.length}${d.olyUnit}): <span class="text-slate-200">${summerStr}</span></div>`;
+                    }
+                    if (oly.winter.length > 0) {
+                        olyBadgeHtml += `<div class="text-cyan-300 font-bold truncate">❄️ ${d.winterOly} (${oly.winter.length}${d.olyUnit}): <span class="text-slate-200">${winterStr}</span></div>`;
+                    }
+                    olyBadgeHtml += `</div>`;
+                }
 
                 return `
-                    <div onclick="openCountryDetailModal('${c.id}')" class="p-3 rounded-2xl border ${isVis ? 'border-emerald-500/40 bg-slate-900/90' : 'border-slate-800 bg-slate-950/75 opacity-85'} hover:border-sky-400 transition cursor-pointer space-y-1.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <img src="${getFlagUrl(c.id)}" alt="" class="w-7 h-5 object-cover rounded border border-white/20 shrink-0">
-                                <div class="font-extrabold text-xs text-white truncate">${getCountryDisplayName(c)}</div>
+                    <button type="button" onclick="openCountryDetailModal('${c.id}')" class="p-3 rounded-2xl border ${isVis ? 'border-emerald-500/40 bg-slate-900/95' : 'border-slate-800 bg-slate-950/75 opacity-85'} hover:border-sky-400 text-left transition cursor-pointer flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <img src="${getFlagUrl(c.id)}" alt="" class="w-7 h-5 object-cover rounded border border-white/20 shrink-0">
+                                    <span class="font-extrabold text-xs sm:text-sm text-white truncate">${getCountryDisplayName(c)}</span>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${isVis ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
+                                    ${isVis ? '✓' : '🔒'}
+                                </span>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${isVis ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">
-                                ${isVis ? '✓' : 'LOCK'}
-                            </span>
+                            <div class="text-[11px] text-slate-400 mt-1.5 truncate">${c.cities.map(x => getCityDisplayName(x)).join(' · ')}</div>
+                            <div class="text-[10px] text-sky-400 font-bold mt-1 truncate">IMF ${c.imfGdp} · GFP ${c.gfpRank}</div>
                         </div>
-                        <div class="text-[11px] text-slate-400 truncate">${c.cities.map(x => getCityDisplayName(x)).join(' · ')}</div>
-                        <div class="flex items-center justify-between gap-1 pt-0.5 flex-wrap">
-                            <span class="text-[10px] font-bold text-sky-400">${c.imfGdp}</span>
-                            <div class="flex items-center gap-1">${sBadge}${wBadge}</div>
-                        </div>
-                    </div>
+                        ${olyBadgeHtml}
+                    </button>
                 `;
             }).join('');
         }
@@ -3201,41 +3230,40 @@
             modalCountryObj = c;
             const d = I18N[currentLang] || I18N.ko;
 
+            const cap = c.cities.find(x => x.isCapital) || c.cities[0];
             document.getElementById('cm-flag').src = getFlagUrl(c.id, 160);
             document.getElementById('cm-name').textContent = getCountryDisplayName(c);
-            const cap = c.cities.find(x => x.isCapital) || c.cities[0];
             document.getElementById('cm-sub').textContent = `${getContinentLabel(c.continent)} · ${getCityDisplayName(cap)}`;
             document.getElementById('cm-imf').textContent = c.imfGdp;
             document.getElementById('cm-gfp').textContent = c.gfpRank;
             document.getElementById('cm-orgs').textContent = c.intlOrgs;
+            document.getElementById('cm-summary').textContent = currentLang === 'ko'
+                ? c.summary
+                : `${getCountryDisplayName(c)} (${getContinentLabel(c.continent)}) — ${c.cities.map(x => getCityDisplayName(x)).join(', ')}`;
 
-            // 하계 · 동계 올림픽 개최 정보 상세 렌더링
+            // 하계 · 동계 올림픽 상세 렌더링
             const oly = c.olympics || { summer: [], winter: [] };
-            const sList = oly.summer.length > 0
-                ? oly.summer.map(e => `${e.year} ${currentLang === 'ko' ? e.city : e.cityEn}`).join(', ')
+            const summerTxt = oly.summer.length > 0
+                ? oly.summer.map(o => `${o.year} ${currentLang === 'ko' ? o.city : o.cityEn}`).join(', ')
                 : d.olyNone;
-            const wList = oly.winter.length > 0
-                ? oly.winter.map(e => `${e.year} ${currentLang === 'ko' ? e.city : e.cityEn}`).join(', ')
+            const winterTxt = oly.winter.length > 0
+                ? oly.winter.map(o => `${o.year} ${currentLang === 'ko' ? o.city : o.cityEn}`).join(', ')
                 : d.olyNone;
 
             document.getElementById('cm-oly-grid').innerHTML = `
-                <div class="px-2.5 py-2 rounded-xl bg-slate-950/90 border border-amber-500/30">
-                    <div class="text-[10px] font-black text-amber-300">${d.summerOly} (${oly.summer.length}${d.olyUnit})</div>
-                    <div class="text-[11px] font-bold text-slate-200 mt-0.5">${sList}</div>
+                <div class="bg-slate-950/90 border border-amber-500/30 rounded-xl p-2">
+                    <div class="text-[10px] font-black text-amber-300">☀️ ${d.summerOly} (${oly.summer.length}${d.olyUnit})</div>
+                    <div class="text-[11px] font-bold text-slate-200 mt-0.5">${summerTxt}</div>
                 </div>
-                <div class="px-2.5 py-2 rounded-xl bg-slate-950/90 border border-cyan-500/30">
-                    <div class="text-[10px] font-black text-cyan-300">${d.winterOly} (${oly.winter.length}${d.olyUnit})</div>
-                    <div class="text-[11px] font-bold text-slate-200 mt-0.5">${wList}</div>
+                <div class="bg-slate-950/90 border border-cyan-500/30 rounded-xl p-2">
+                    <div class="text-[10px] font-black text-cyan-300">❄️ ${d.winterOly} (${oly.winter.length}${d.olyUnit})</div>
+                    <div class="text-[11px] font-bold text-slate-200 mt-0.5">${winterTxt}</div>
                 </div>
             `;
 
-            document.getElementById('cm-summary').textContent = currentLang === 'ko'
-                ? c.summary
-                : `${getCountryDisplayName(c)} (${getContinentLabel(c.continent)}) — ${c.imfGdp}, ${c.gfpRank}.`;
-
             document.getElementById('cm-cities').innerHTML = c.cities.map(city => `
                 <span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200">
-                    ${city.isCapital ? '★ ' : '📍 '}${getCityDisplayName(city)}
+                    ${city.isCapital ? '⭐ ' : '📍 '}${getCityDisplayName(city)}
                 </span>
             `).join('');
 
@@ -3258,10 +3286,9 @@
             };
             localStorage.setItem('g9in_home', JSON.stringify(userHomeLocation));
             prevPoint = { lat: cap.lat, lng: cap.lng };
-            refreshHomeHud();
+            refreshHomeHudDisplay();
             closeCountryDetailModal();
-            closeAtlasModal();
-            flyToModalCountry();
+            showToast(`🛫 ${getCountryDisplayName(modalCountryObj)} ${getCityDisplayName(cap)}`, 'success');
         }
 
         function flyToModalCountry() {
@@ -3270,41 +3297,40 @@
             closeCountryDetailModal();
             closeAtlasModal();
             rotateThreeGlobeTo(cap.lat, cap.lng);
-            if (leafletInstance) leafletInstance.flyTo([cap.lat, cap.lng], 5, { duration: 1.0 });
-        }
-
-        function refreshHomeHud() {
-            const c = COUNTRIES_DATA.find(x => x.id === userHomeLocation.countryId) || COUNTRIES_DATA[0];
-            const flagEl = document.getElementById('hud-origin-flag');
-            const txtEl = document.getElementById('hud-origin-text');
-            if (flagEl) flagEl.innerHTML = `<img src="${getFlagUrl(c.id)}" alt="" class="w-4 h-3 rounded-sm object-cover">`;
-            const cityDisplay = currentLang === 'ko' ? userHomeLocation.cityKo : userHomeLocation.cityEn;
-            if (txtEl) txtEl.textContent = `${getCountryDisplayName(c)} ${cityDisplay}`;
+            if (heroMode === 'satellite' && ensureLeafletMap() && leafletInstance) {
+                leafletInstance.flyTo([cap.lat, cap.lng], 6, { duration: 1.1 });
+            }
         }
 
         /* =========================================================================
-           9. 1:1 대결 방 & 800x680 PNG 인증 카드 & 공식 이메일/문의
+           9. 1:1 배틀 모달 · 800x680 PNG 인증 카드 · 1:1 문의 & 다국어 UI 적용
         ========================================================================= */
         function openBattleModal() {
             triggerSfx('click');
-            if (!document.getElementById('battle-code-input').value) randomizeBattleCode();
+            const inp = document.getElementById('battle-code-input');
+            if (inp && !inp.value.trim()) randomizeBattleCode();
             document.getElementById('battle-modal').classList.remove('hidden');
         }
+
         function closeBattleModal() {
             document.getElementById('battle-modal').classList.add('hidden');
         }
+
         function randomizeBattleCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let out = '';
-            for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
-            document.getElementById('battle-code-input').value = out;
+            let code = '';
+            for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            const inp = document.getElementById('battle-code-input');
+            if (inp) inp.value = code;
         }
+
         function launchBattleGame() {
-            const code = (document.getElementById('battle-code-input').value || 'G9IN26').toUpperCase();
+            const raw = (document.getElementById('battle-code-input').value || 'G9IN26').trim().toUpperCase();
             let seed = 0;
-            for (let i = 0; i < code.length; i++) seed = seed * 31 + code.charCodeAt(i);
+            for (let i = 0; i < raw.length; i++) seed = (seed * 31 + raw.charCodeAt(i)) % 233280;
             closeBattleModal();
-            startExpedition(seed, true);
+            showToast(`⚡ Room [${raw}] Battle Start!`, 'info');
+            startExpedition(seed || 2026, true);
         }
 
         function openCertificateModal() {
@@ -3315,67 +3341,79 @@
             const ctx = canvas.getContext('2d');
 
             const grad = ctx.createLinearGradient(0, 0, 800, 680);
-            grad.addColorStop(0, '#070D1D');
-            grad.addColorStop(0.5, '#0F1C3A');
+            grad.addColorStop(0, '#060913');
+            grad.addColorStop(0.5, '#0D1B36');
             grad.addColorStop(1, '#060913');
             ctx.fillStyle = grad;
             ctx.fillRect(0, 0, 800, 680);
 
             ctx.strokeStyle = '#38BDF8';
-            ctx.lineWidth = 5;
+            ctx.lineWidth = 4;
             ctx.strokeRect(24, 24, 752, 632);
 
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(38, 38, 724, 604);
+
             ctx.fillStyle = '#38BDF8';
-            ctx.font = 'bold 17px sans-serif';
-            ctx.fillText('WWW.G9IN.COM  |  GLOBAL EXPLORATION CERTIFICATE', 52, 74);
+            ctx.font = 'bold 18px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('WWW.G9IN.COM · GLOBAL EXPEDITION CERTIFICATE', 400, 92);
 
             ctx.fillStyle = '#FFFFFF';
-            ctx.font = '900 36px sans-serif';
-            ctx.fillText('WORLD EXPLORER PASSPORT', 52, 128);
+            ctx.font = 'bold 38px sans-serif';
+            ctx.fillText('세계 탐험 인증서', 400, 148);
 
             const visited = getVisitedCountries();
             const totalKm = parseInt(localStorage.getItem('g9in_total_km') || '0', 10);
-            const best = parseInt(localStorage.getItem('g9in_best_pts') || '0', 10);
+            const bestPts = parseInt(localStorage.getItem('g9in_best_pts') || '0', 10);
+            const d = I18N[currentLang] || I18N.ko;
 
-            const boxes = [
-                { label: 'ATLAS UNLOCKED', val: `${visited.length} / 80 COUNTRIES`, color: '#10B981' },
-                { label: 'FLIGHT MILEAGE', val: `${totalKm.toLocaleString()} KM`, color: '#38BDF8' },
-                { label: 'HIGHEST SCORE', val: `${best.toLocaleString()} PTS`, color: '#F59E0B' }
+            const stats = [
+                { label: d.sumCol || '도감 수집', val: `${visited.length} / 80` },
+                { label: d.sumDist || '누적 비행', val: `${totalKm.toLocaleString()} km` },
+                { label: d.sumScore || '최고 점수', val: `${bestPts.toLocaleString()} PTS` }
             ];
-            boxes.forEach((b, idx) => {
-                const bx = 52 + idx * 238;
+            stats.forEach((st, idx) => {
+                const bx = 75 + idx * 225;
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-                ctx.fillRect(bx, 168, 220, 108);
-                ctx.strokeStyle = b.color;
-                ctx.lineWidth = 2;
-                ctx.strokeRect(bx, 168, 220, 108);
+                ctx.fillRect(bx, 195, 200, 110);
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(bx, 195, 200, 110);
+
                 ctx.fillStyle = '#94A3B8';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.fillText(b.label, bx + 16, 202);
-                ctx.fillStyle = b.color;
-                ctx.font = '900 20px sans-serif';
-                ctx.fillText(b.val, bx + 16, 244);
+                ctx.font = 'bold 15px sans-serif';
+                ctx.fillText(st.label, bx + 100, 232);
+
+                ctx.fillStyle = '#FBBF24';
+                ctx.font = 'bold 24px sans-serif';
+                ctx.fillText(st.val, bx + 100, 275);
             });
 
             ctx.fillStyle = '#E2E8F0';
-            ctx.font = 'bold 15px sans-serif';
-            ctx.fillText('VERIFIED REGIONS: ASIA · EUROPE · AMERICAS · AFRICA · OCEANIA', 52, 326);
+            ctx.font = 'bold 17px sans-serif';
+            ctx.fillText(`UNLOCKED COUNTRIES (${visited.length}/80)`, 400, 355);
+
+            const sampleNames = visited.slice(0, 18).map(code => {
+                const found = COUNTRIES_DATA.find(c => c.id === code);
+                return found ? getCountryDisplayName(found) : code;
+            }).join('  ·  ');
+
+            ctx.fillStyle = '#38BDF8';
+            ctx.font = '15px sans-serif';
+            const mid = Math.ceil(sampleNames.length / 2);
+            const splitIdx = sampleNames.indexOf('·', mid);
+            if (splitIdx > 0) {
+                ctx.fillText(sampleNames.slice(0, splitIdx).trim(), 400, 395);
+                ctx.fillText(sampleNames.slice(splitIdx + 1).trim(), 400, 425);
+            } else {
+                ctx.fillText(sampleNames, 400, 405);
+            }
+
             ctx.fillStyle = '#94A3B8';
             ctx.font = '14px sans-serif';
-            ctx.fillText(`ISSUED ON: ${new Date().toISOString().slice(0, 10)}  |  80 COUNTRIES · 200 CITIES · OLYMPICS ARCHIVE`, 52, 358);
-
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
-            ctx.fillRect(52, 396, 696, 175);
-            ctx.fillStyle = '#38BDF8';
-            ctx.font = 'bold 15px sans-serif';
-            ctx.fillText('OFFICIAL CERTIFICATION BY WWW.G9IN.COM', 76, 434);
-            ctx.fillStyle = '#CBD5E1';
-            ctx.font = '14px sans-serif';
-            ctx.fillText('This explorer has navigated the 3D Interactive Globe & Satellite Map,', 76, 470);
-            ctx.fillText('mastering world capitals, 2026 IMF/GFP indicators, and Olympic host cities.', 76, 498);
-            ctx.fillStyle = '#F59E0B';
-            ctx.font = 'bold 14px sans-serif';
-            ctx.fillText('CONTACT & PARTNERSHIP: info@g9in.com', 76, 540);
+            ctx.fillText(`Issued Date: ${new Date().toISOString().slice(0, 10)}   |   Contact: info@g9in.com`, 400, 585);
 
             document.getElementById('cert-preview-img').src = canvas.toDataURL('image/png');
             document.getElementById('cert-modal').classList.remove('hidden');
@@ -3390,80 +3428,98 @@
             if (!img || !img.src) return;
             const a = document.createElement('a');
             a.href = img.src;
-            a.download = `G9IN_Explorer_800x680_${new Date().toISOString().slice(0, 10)}.png`;
+            a.download = `G9IN_Explorer_Card_${new Date().toISOString().slice(0, 10)}.png`;
             a.click();
+            showToast('📥 PNG 인증 카드가 저장되었습니다.', 'success');
         }
 
         function copyOfficialEmail() {
-            triggerSfx('click');
             const email = 'info@g9in.com';
-            const tmp = document.createElement('textarea');
-            tmp.value = email;
-            document.body.appendChild(tmp);
-            tmp.select();
+            const ta = document.createElement('textarea');
+            ta.value = email;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
             try {
                 document.execCommand('copy');
                 showToast('📋 info@g9in.com 복사 완료!', 'success');
             } catch (e) {
                 showToast('✉️ info@g9in.com', 'info');
             }
-            document.body.removeChild(tmp);
+            ta.remove();
         }
 
         function openInquiryModal() {
             triggerSfx('click');
             document.getElementById('inquiry-modal').classList.remove('hidden');
         }
+
         function closeInquiryModal() {
             document.getElementById('inquiry-modal').classList.add('hidden');
         }
+
         function submitInquiry() {
             const type = document.getElementById('inq-type').value;
-            const reply = document.getElementById('inq-reply-email').value;
-            const body = document.getElementById('inq-body').value;
+            const reply = (document.getElementById('inq-reply-email').value || '').trim();
+            const body = (document.getElementById('inq-body').value || '').trim();
+            if (!body) {
+                showToast('문의 내용을 입력해 주세요.', 'warn');
+                return;
+            }
             const subject = encodeURIComponent(`[WWW.G9IN.COM] ${type}`);
-            const mailBody = encodeURIComponent(`Reply Email: ${reply}\n\n${body}`);
-            window.open(`mailto:info@g9in.com?subject=${subject}&body=${mailBody}`, '_blank');
+            const content = encodeURIComponent(`Reply-To: ${reply}\n\n${body}`);
+            window.open(`mailto:info@g9in.com?subject=${subject}&body=${content}`, '_blank');
             closeInquiryModal();
+            showToast('✉️ 메일 클라이언트 또는 info@g9in.com으로 접수 준비되었습니다.', 'success');
         }
 
-        /* =========================================================================
-           10. 7개 국어 드롭다운 제어 & UI 동기화
-        ========================================================================= */
         function toggleLangDropdown(e) {
             if (e) e.stopPropagation();
-            triggerSfx('click');
-            document.getElementById('lang-dropdown-menu').classList.toggle('hidden');
+            const menu = document.getElementById('lang-dropdown-menu');
+            if (menu) menu.classList.toggle('hidden');
         }
 
-        function changeLanguage(langCode) {
-            currentLang = I18N[langCode] ? langCode : 'ko';
-            localStorage.setItem('g9in_lang', currentLang);
-            document.getElementById('lang-dropdown-menu').classList.add('hidden');
-            applyLanguageUI();
-            if (!document.getElementById('quiz-view').classList.contains('hidden') && currentQ) {
-                renderQuizRound();
+        document.addEventListener('click', (e) => {
+            const box = document.getElementById('lang-dropdown-box');
+            const menu = document.getElementById('lang-dropdown-menu');
+            if (box && menu && !box.contains(e.target)) {
+                menu.classList.add('hidden');
             }
-            if (!document.getElementById('atlas-modal').classList.contains('hidden')) {
-                renderAtlasMastery();
-                renderAtlasCards();
+        });
+
+        function changeLanguage(lang) {
+            currentLang = I18N[lang] ? lang : 'ko';
+            localStorage.setItem('g9in_lang', currentLang);
+            const menu = document.getElementById('lang-dropdown-menu');
+            if (menu) menu.classList.add('hidden');
+            triggerSfx('click');
+            applyLanguageUI();
+        }
+
+        function refreshHomeHudDisplay() {
+            const homeCountry = COUNTRIES_DATA.find(c => c.id === userHomeLocation.countryId) || COUNTRIES_DATA[0];
+            const flagEl = document.getElementById('hud-origin-flag');
+            const txtEl = document.getElementById('hud-origin-text');
+            if (flagEl) flagEl.innerHTML = `<img src="${getFlagUrl(homeCountry.id)}" alt="" class="w-4 h-3 rounded-sm object-cover">`;
+            if (txtEl) {
+                const cityLabel = currentLang === 'ko' ? userHomeLocation.cityKo : (userHomeLocation.cityEn || userHomeLocation.cityKo);
+                txtEl.textContent = `${getCountryDisplayName(homeCountry)} ${cityLabel}`;
             }
         }
 
         function applyLanguageUI() {
             const d = I18N[currentLang] || I18N.ko;
-            document.getElementById('current-lang-label').textContent = currentLang.toUpperCase();
-
-            document.querySelectorAll('.lang-item').forEach(btn => {
-                btn.className = btn.dataset.lang === currentLang
-                    ? 'lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between text-sky-400 cursor-pointer'
-                    : 'lang-item w-full px-3.5 py-2 text-left text-xs font-bold hover:bg-slate-800 flex items-center justify-between text-slate-200 cursor-pointer';
-            });
-
             const setText = (id, val) => {
                 const el = document.getElementById(id);
                 if (el && val !== undefined) el.textContent = val;
             };
+
+            setText('current-lang-label', currentLang.toUpperCase());
+            document.querySelectorAll('.lang-item').forEach(btn => {
+                btn.classList.toggle('text-sky-400', btn.dataset.lang === currentLang);
+                btn.classList.toggle('text-slate-200', btn.dataset.lang !== currentLang);
+            });
 
             setText('hero-brand-badge', d.brandBadge);
             setText('btn-mode-globe', d.modeGlobe);
@@ -3479,7 +3535,6 @@
             setText('btn-atlas-txt', d.atlasBtn);
             setText('btn-daily-txt', d.dailyBtn);
             setText('btn-battle-txt', d.battleBtn);
-
             setText('lbl-step1', d.step1);
             setText('lbl-step2', d.step2);
             setText('lbl-step3', d.step3);
@@ -3515,9 +3570,9 @@
             setText('btn-fb-profile', d.fbProfileBtn);
             setText('fb-lbl-orgs', d.fbOrgsLbl);
             setText('fb-lbl-oly', d.fbOlyLbl);
-            setText('btn-next-round-txt', d.nextRoundBtn);
             setText('lbl-ai-guide-title', d.aiGuideTitle);
             setText('btn-ai-briefing', d.aiBriefBtn);
+            setText('btn-next-round-txt', d.nextRoundBtn);
 
             setText('sum-main-title', d.sumTitle);
             setText('sum-lbl-score', d.sumScore);
@@ -3537,8 +3592,8 @@
             setText('afilt-UNVISITED', d.afiltUnvisited);
             setText('afilt-OLYMPICS', d.afiltOlympics);
 
-            setText('cm-lbl-orgs', d.fbOrgsLbl);
             setText('cm-oly-heading', d.olyHeading);
+            setText('cm-lbl-orgs', d.fbOrgsLbl);
             setText('cm-lbl-hist', d.cmHistLbl);
             setText('cm-lbl-cities', d.cmCitiesLbl);
             setText('btn-cm-home', d.cmHomeBtn);
@@ -3565,31 +3620,27 @@
             setText('footer-tagline', d.footerTag);
             setText('btn-footer-inquiry', d.footerInq);
 
+            refreshHomeHudDisplay();
             renderAiTopicCheckboxes();
-            refreshHomeHud();
             renderGlobeData();
             renderLeafletPins();
         }
 
-        document.addEventListener('click', (e) => {
-            const box = document.getElementById('lang-dropdown-box');
-            const menu = document.getElementById('lang-dropdown-menu');
-            if (box && menu && !box.contains(e.target)) {
-                menu.classList.add('hidden');
-            }
-        });
-
+        /* =========================================================================
+           13. 초기 부팅
+        ========================================================================= */
         window.onload = function () {
-            const best = parseInt(localStorage.getItem('g9in_best_pts') || '0', 10);
-            document.getElementById('lbl-best-score').textContent = `BEST: ${best.toLocaleString()} PTS`;
-
-            const totalKm = parseInt(localStorage.getItem('g9in_total_km') || '0', 10);
-            document.getElementById('hud-mileage-text').textContent = `${totalKm.toLocaleString()} km`;
-
-            updateAtlasPill();
-            applyLanguageUI();
             initHeroViewport();
             animateThreeLoop();
+
+            const totalKm = parseInt(localStorage.getItem('g9in_total_km') || '0', 10);
+            const bestPts = parseInt(localStorage.getItem('g9in_best_pts') || '0', 10);
+            document.getElementById('hud-mileage-text').textContent = `${totalKm.toLocaleString()} km`;
+            document.getElementById('lbl-best-score').textContent = `BEST: ${bestPts.toLocaleString()} PTS`;
+
+            document.getElementById('lbl-sfx-state').textContent = sfxOn ? 'SFX ON' : 'SFX OFF';
+            updateAtlasPill();
+            applyLanguageUI();
         };
     </script>
 </body>
