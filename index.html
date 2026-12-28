@@ -91,17 +91,17 @@
     .maplibregl-ctrl-attrib-button { background-color: rgba(148, 163, 184, 0.3) !important; }
 
     .glass {
-      background: rgba(7, 13, 26, 0.78);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48);
+      background: rgba(7, 13, 26, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.5);
     }
     .pill {
       background: rgba(9, 16, 31, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.16);
     }
     .glow-btn {
       background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #fbbf24 100%);
@@ -120,7 +120,7 @@
     .subtle-scroll::-webkit-scrollbar { width: 4px; }
     .subtle-scroll::-webkit-scrollbar-track { background: transparent; }
     .subtle-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.25);
+      background: rgba(148, 163, 184, 0.22);
       border-radius: 9999px;
     }
   </style>
@@ -145,7 +145,7 @@
       </div>
       <span class="hidden md:inline text-xs text-slate-400">I am G9in · I was G9in</span>
       <span id="total-count-badge" class="pill px-2.5 py-0.5 rounded-full text-[11px] font-medium text-sky-200 shrink-0">
-        20 Glowing
+        18 Glowing
       </span>
       <button id="btn-about" type="button" title="About G9in.com"
         class="text-[11px] text-slate-400/90 hover:text-white transition px-1 py-0.5 shrink-0">
@@ -155,7 +155,6 @@
 
     <!-- Right: Compact Unified Controls + Magic Link Account -->
     <div class="pointer-events-auto flex items-center gap-1.5">
-      <!-- Compact Tool Group -->
       <div class="pill rounded-full p-1 flex items-center gap-0.5">
         <button id="btn-drift" type="button" title="Drift to a stranger's light"
           class="h-7 px-2 sm:px-2.5 rounded-full flex items-center gap-1 text-[11px] font-medium text-amber-200/90 hover:text-amber-100 hover:bg-white/10 transition">
@@ -175,6 +174,13 @@
           class="h-7 w-7 rounded-full flex items-center justify-center text-sky-300 hover:text-white hover:bg-white/10 transition">
           <span id="rotate-icon-wrap" class="inline-flex items-center">
             <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+          </span>
+        </button>
+        <button id="btn-sound" type="button" title="Quiet Starlight Sound (Off)"
+          aria-pressed="false"
+          class="h-7 w-7 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition">
+          <span id="sound-icon-wrap" class="inline-flex items-center">
+            <i data-lucide="volume-x" class="w-3.5 h-3.5"></i>
           </span>
         </button>
       </div>
@@ -221,104 +227,104 @@
 
   <!-- Bottom Floating Area: Selected Card + Clean Single Dock -->
   <div class="fixed bottom-4 sm:bottom-6 left-0 right-0 z-20 pointer-events-none px-3 sm:px-6 flex flex-col items-center gap-3">
-    <!-- Selected Light Detail Card -->
-    <div id="detail-card" class="hidden pointer-events-auto glass rounded-2xl p-4 w-full max-w-md animate-fade-up max-h-[70vh] flex flex-col">
-      <!-- Top Row (Poetic & Uncluttered: Only show 'My Light' for owner) -->
+    <!-- Selected Light Detail Card (Spacious & Poetic: No View-Only/Lang Pill Clutter) -->
+    <div id="detail-card" class="hidden pointer-events-auto glass rounded-3xl p-5 sm:p-6 w-full max-w-md animate-fade-up max-h-[72vh] flex flex-col">
+      <!-- Top Row: Pure G9in# Identity + Quiet 'My Light' Indicator (Owner Only) -->
       <div class="flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span id="detail-dot" class="h-2.5 w-2.5 rounded-full bg-amber-300 shrink-0"></span>
-          <span id="detail-id" class="text-sm font-semibold text-white">G9in#142</span>
-          <span id="detail-era" class="text-[11px] text-amber-200/80">I am G9in</span>
-          <span id="detail-ownership-badge" class="hidden inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30 font-medium">
-            My Light
-          </span>
+        <div class="flex items-center gap-2.5">
+          <span id="detail-dot" class="h-2.5 w-2.5 rounded-full bg-amber-300 shrink-0 shadow-[0_0_10px_currentColor]"></span>
+          <span id="detail-id" class="text-sm sm:text-[15px] font-semibold tracking-tight text-white">G9in#142</span>
+          <span id="detail-ownership-badge" class="hidden text-[11px] font-medium text-amber-200/85">· My Light</span>
         </div>
-        <button id="btn-close-detail" type="button" class="text-slate-400 hover:text-white p-0.5">
+        <button id="btn-close-detail" type="button" class="text-slate-400 hover:text-white p-1 -mr-1 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- Greeting + Subtle Translate -->
-      <div class="mt-3 shrink-0">
-        <div class="flex items-start justify-between gap-2.5">
-          <p id="detail-message" dir="auto" class="text-base sm:text-[17px] font-normal text-white leading-relaxed break-words flex-1"></p>
+      <!-- Hero Greeting with Generous Breathing Room -->
+      <div class="mt-4 mb-1 shrink-0">
+        <div class="flex items-start justify-between gap-3">
+          <p id="detail-message" dir="auto" class="text-[17px] sm:text-lg font-normal text-white leading-relaxed break-words flex-1"></p>
           <button id="btn-translate-greeting" type="button" title="Translate"
-            class="mt-0.5 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] text-sky-200/90 flex items-center gap-1 shrink-0 transition">
-            <i data-lucide="languages" class="w-3 h-3"></i>
-            <span>Translate</span>
+            class="mt-1 p-1.5 rounded-lg text-slate-400 hover:text-sky-200 hover:bg-white/10 shrink-0 transition">
+            <i data-lucide="languages" class="w-3.5 h-3.5"></i>
           </button>
         </div>
-        <p id="detail-message-translated" dir="auto" class="hidden mt-1.5 text-xs text-sky-300/90 leading-relaxed"></p>
+        <p id="detail-message-translated" dir="auto" class="hidden mt-2 text-xs text-sky-300/90 leading-relaxed"></p>
+      </div>
+
+      <!-- Quiet Metadata Line (Era · Coordinates · Date, No Pill Clutter) -->
+      <div class="mt-3 flex items-center justify-between gap-2 text-[11px] text-slate-400 shrink-0">
+        <div class="flex items-center gap-1.5 truncate">
+          <span id="detail-era" class="text-amber-200/75 font-medium">I am G9in</span>
+          <span class="text-slate-600">·</span>
+          <span id="detail-coords" class="font-mono text-slate-400 truncate"></span>
+        </div>
+        <span id="detail-date" class="text-slate-500 shrink-0"></span>
       </div>
 
       <!-- SNS Link (Optional) -->
-      <div id="detail-sns-wrap" class="hidden mt-2.5 flex items-center gap-1.5 shrink-0">
+      <div id="detail-sns-wrap" class="hidden mt-3 flex items-center gap-1.5 shrink-0">
         <a id="detail-sns-link" href="#" target="_blank" rel="noopener noreferrer"
-          class="flex-1 min-w-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-sky-100 transition">
-          <span id="detail-sns-platform" class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-amber-200 shrink-0">SNS</span>
-          <span id="detail-sns-display" class="truncate font-mono text-[11px] text-slate-200"></span>
+          class="flex-1 min-w-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs text-sky-100 transition">
+          <span id="detail-sns-platform" class="text-[10px] text-amber-200/80 font-medium shrink-0">SNS</span>
+          <span id="detail-sns-display" class="truncate font-mono text-[11px] text-slate-300"></span>
           <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-auto"></i>
         </a>
         <button id="btn-copy-sns" type="button" title="Copy SNS"
-          class="h-8 w-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition">
+          class="h-8 w-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition">
           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
         </button>
       </div>
 
-      <!-- Coords & Date -->
-      <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
-        <span id="detail-coords" class="font-mono text-sky-200/85"></span>
-        <span id="detail-date"></span>
-      </div>
-
       <!-- Multilingual Comments -->
-      <div class="mt-3 pt-2.5 border-t border-slate-700/50 flex flex-col min-h-0">
-        <div class="flex items-center justify-between gap-2 mb-1.5 shrink-0">
-          <span class="text-[11px] font-medium text-slate-300">
-            Comments <span id="detail-comment-count" class="font-mono text-slate-500">(0)</span>
+      <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-col min-h-0">
+        <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
+          <span class="text-[11px] font-medium text-slate-400">
+            Notes <span id="detail-comment-count" class="font-mono text-slate-500">0</span>
           </span>
           <select id="translate-target-select" aria-label="Target translation language"
-            class="bg-slate-900/90 border border-slate-700/70 rounded-md px-1.5 py-0.5 text-[10px] text-sky-200 focus:outline-none">
-            <option value="en">EN</option>
-            <option value="ko">한국어</option>
-            <option value="ja">日本語</option>
-            <option value="zh-CN">中文</option>
-            <option value="es">Español</option>
-            <option value="fr">Français</option>
+            class="bg-transparent text-[10px] text-slate-400 hover:text-sky-200 focus:outline-none cursor-pointer">
+            <option value="en" class="bg-slate-900 text-white">Translate → EN</option>
+            <option value="ko" class="bg-slate-900 text-white">번역 → 한국어</option>
+            <option value="ja" class="bg-slate-900 text-white">翻訳 → 日本語</option>
+            <option value="zh-CN" class="bg-slate-900 text-white">翻译 → 中文</option>
+            <option value="es" class="bg-slate-900 text-white">Traducir → ES</option>
+            <option value="fr" class="bg-slate-900 text-white">Traduire → FR</option>
           </select>
         </div>
         <div id="detail-comments-list" class="subtle-scroll overflow-y-auto max-h-28 space-y-1.5 pr-1"></div>
-        <form id="comment-form" class="mt-2 flex items-center gap-1.5 shrink-0">
+        <form id="comment-form" class="mt-2.5 flex items-center gap-1.5 shrink-0">
           <input id="comment-input" type="text" maxlength="80" autocomplete="off" dir="auto"
-            placeholder="Leave a note in any language..."
-            class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-slate-900/80 border border-slate-700/70 focus:border-sky-400 focus:outline-none text-xs text-white placeholder-slate-500 transition" />
-          <button type="submit" title="Post Comment"
-            class="h-8 px-2.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/30 text-sky-100 flex items-center shrink-0 transition">
+            placeholder="Leave a quiet note in any language..."
+            class="flex-1 min-w-0 h-8 px-3 rounded-xl bg-slate-900/70 border border-slate-700/60 focus:border-sky-400/70 focus:outline-none text-xs text-white placeholder-slate-500 transition" />
+          <button type="submit" title="Post Note"
+            class="h-8 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/25 text-sky-100 flex items-center shrink-0 transition">
             <i data-lucide="send" class="w-3 h-3"></i>
           </button>
         </form>
       </div>
 
       <!-- Bottom Card Actions -->
-      <div class="mt-3 pt-2.5 border-t border-slate-700/50 flex items-center justify-between gap-1.5 shrink-0">
+      <div class="mt-3.5 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-1.5 shrink-0">
         <button id="btn-resonate" type="button"
-          class="flex-1 py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-amber-200 flex items-center justify-center gap-1.5 transition">
+          class="flex-1 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-amber-200 flex items-center justify-center gap-1.5 transition">
           <i data-lucide="sparkle" class="w-3.5 h-3.5"></i>
           <span>I'm here</span>
           <span id="detail-pulses" class="font-mono text-slate-300">0</span>
         </button>
         <button id="btn-edit-from-detail" type="button"
-          class="hidden py-2 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/35 text-xs font-medium text-amber-200 flex items-center gap-1 transition">
+          class="hidden py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-xs font-medium text-amber-200 flex items-center gap-1 transition">
           <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
           <span>Manage</span>
         </button>
         <button id="btn-open-cert-from-detail" type="button"
-          class="hidden py-2 px-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-xs font-medium text-sky-200 flex items-center gap-1 transition">
+          class="hidden py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-xs font-medium text-sky-200 flex items-center gap-1 transition">
           <i data-lucide="id-card" class="w-3.5 h-3.5"></i>
           <span>Passport</span>
         </button>
         <button id="btn-share-other-link" type="button"
-          class="py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center gap-1 transition">
+          class="py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-slate-300 flex items-center gap-1 transition">
           <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
           <span>Link</span>
         </button>
@@ -404,7 +410,7 @@
       </div>
 
       <form id="plant-form" class="mt-4 space-y-3.5">
-        <!-- Coordinates -->
+        <!-- Coordinates with Privacy Blur Notice -->
         <div class="rounded-2xl bg-slate-900/75 border border-slate-700/60 p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-medium text-slate-300">Location</span>
@@ -421,7 +427,7 @@
               class="w-full px-2.5 py-2 rounded-lg bg-slate-950/80 border border-slate-700/70 focus:border-sky-400 focus:outline-none text-xs font-mono text-white" />
           </div>
           <p class="text-[11px] text-slate-400/90 leading-snug">
-            프라이버시를 위해 GPS 위치는 반경 약 500m 내로 살짝 흐려집니다.
+            프라이버시를 위해 위치가 살짝 흐려집니다 (±300~800m).
           </p>
         </div>
 
@@ -445,7 +451,7 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 focus:border-sky-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
         </div>
 
-        <!-- Era & Color in Clean Compact Row -->
+        <!-- Era & Color -->
         <div class="grid grid-cols-2 gap-2">
           <label class="cursor-pointer">
             <input type="radio" name="era" value="present" checked class="peer sr-only" />
@@ -553,7 +559,7 @@
       </div>
       <p class="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-slate-800/80">
         로그인 이메일은 본인 확인에만 쓰이며 절대 공개되지 않습니다.<br />
-        GPS 위치는 프라이버시를 위해 반경 약 500m 내로 살짝 흐려집니다.
+        프라이버시를 위해 GPS 위치는 ±300~800m 내로 살짝 흐려집니다.
       </p>
       <button id="btn-close-about" type="button"
         class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
@@ -569,11 +575,15 @@
     import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
 
     // ============================================================
-    // 1. Supabase Client (Magic Link Auth + RLS Protected DB)
+    // 1. Supabase Client & Real-Only Auto Transition Settings
     // ============================================================
     const SUPABASE_URL = 'https://btcufhublvylefgurcxw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ykpIX1LEmVLaD92ni1m4YA_h_jG0okk';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ★ 실제 지구인이 이 숫자(기본 10명) 이상 모이면 예시 별빛(SEED_EARTHLINGS)을 자동으로 숨기고
+    //   100% 실제 지구인의 빛으로만 채웁니다. (지금 당장 실제 빛만 보고 싶다면 0으로 바꾸세요!)
+    const REAL_ONLY_THRESHOLD = 10;
 
     const COMMENTS_STORAGE_KEY = 'g9in_comments_v1';
     const ADMIN_RESERVED_MAX = 100;
@@ -585,34 +595,36 @@
       /카톡|텔레그램|오픈채팅|도박|바카라|토토|대출|광고|casino|crypto\s*giveaway/i
     ];
 
-    // Showcase seed lights (read-only background constellation; DB rows override any matching ID)
+    // 초기 오픈용 예시 별빛 (실제 지구인이 REAL_ONLY_THRESHOLD 이상 모이면 자동으로 사라짐)
     const SEED_EARTHLINGS = [
-      { id: 104, user_id: null, lat: 37.5665, lng: 126.9780, message: '서울의 밤, 조용히 불빛을 켠다.', sns: 'https://instagram.com/seoul.firstlight', era: 'present', color: '#fbbf24', date: '2026.11.01', pulses: 84, comments: [{ id: 'c104-1', author: 'G9in#215', lang: 'en', text: 'Warm greetings from New York!', date: '2026.11.03' }] },
-      { id: 118, user_id: null, lat: 35.6762, lng: 139.6503, message: '東京の雨音と小さな星明かり。', sns: 'https://x.com/tokyo_afterglow', era: 'present', color: '#38bdf8', date: '2026.11.04', pulses: 31, comments: [] },
-      { id: 142, user_id: null, lat: 37.3827, lng: 126.6435, message: 'Still breathing under the same sky.', sns: 'https://instagram.com/g9in.no142', era: 'present', color: '#fbbf24', date: '2026.11.25', pulses: 96, comments: [{ id: 'c142-1', author: 'G9in#104', lang: 'ko', text: '같은 하늘 아래 오늘도 화이팅입니다!', date: '2026.11.26' }, { id: 'c142-2', author: 'G9in#189', lang: 'fr', text: 'Douce nuit depuis Paris ✨', date: '2026.11.27' }] },
-      { id: 189, user_id: null, lat: 48.8566, lng: 2.3522, message: 'Une pause paisible au bord de la Seine.', sns: 'https://threads.net/@paris.slownotes', era: 'past', color: '#a78bfa', date: '2026.11.09', pulses: 45, comments: [] },
-      { id: 215, user_id: null, lat: 40.7128, lng: -74.0060, message: 'A tiny dot in a sleepless city.', sns: 'https://instagram.com/nyc.smallstar', era: 'present', color: '#fbbf24', date: '2026.11.12', pulses: 27, comments: [] },
-      { id: 248, user_id: null, lat: -33.8688, lng: 151.2093, message: 'Warm southern breeze tonight.', sns: 'https://instagram.com/sydney.harborlight', era: 'present', color: '#34d399', date: '2026.11.15', pulses: 19, comments: [] },
-      { id: 293, user_id: null, lat: 51.5074, lng: -0.1278, message: 'Rainy afternoon and warm Earl Grey.', sns: 'https://x.com/london_teacup', era: 'past', color: '#a78bfa', date: '2026.11.18', pulses: 22, comments: [] },
-      { id: 317, user_id: null, lat: 35.1587, lng: 129.1604, message: '부산 밤바다 파도 소리가 좋아.', sns: 'https://instagram.com/busan.nightwaves', era: 'present', color: '#38bdf8', date: '2026.11.22', pulses: 53, comments: [] },
-      { id: 362, user_id: null, lat: 64.1466, lng: -21.9426, message: 'Thinking of you beneath the aurora.', sns: 'https://threads.net/@reykjavik.north', era: 'past', color: '#34d399', date: '2026.11.29', pulses: 64, comments: [] },
-      { id: 409, user_id: null, lat: 37.7749, lng: -122.4194, message: 'Tomorrow waits beyond the fog.', sns: 'https://x.com/sf_baymist', era: 'present', color: '#38bdf8', date: '2026.12.02', pulses: 18, comments: [] },
-      { id: 451, user_id: null, lat: -22.9068, lng: -43.1729, message: 'Espero que estés bien al otro lado.', sns: 'https://instagram.com/rio.horizons', era: 'present', color: '#fb7185', date: '2026.12.05', pulses: 29, comments: [] },
-      { id: 512, user_id: null, lat: 1.3521, lng: 103.8198, message: '赤道的夜晚总是很温柔。', sns: 'https://instagram.com/sg.equator', era: 'present', color: '#fbbf24', date: '2026.12.08', pulses: 15, comments: [] },
-      { id: 578, user_id: null, lat: 30.0444, lng: 31.2357, message: 'نقطة ضوء صغيرة تحت سماء قديمة.', sns: 'https://instagram.com/cairo.stardust', era: 'past', color: '#a78bfa', date: '2026.12.11', pulses: 41, comments: [] },
-      { id: 624, user_id: null, lat: 41.9028, lng: 12.4964, message: 'Walking slowly down old stone lanes.', sns: 'https://threads.net/@roma.quietwalk', era: 'past', color: '#fb7185', date: '2026.12.14', pulses: 24, comments: [] },
-      { id: 739, user_id: null, lat: 59.3293, lng: 18.0686, message: 'A single candle in the long winter.', sns: 'https://x.com/stockholm_ember', era: 'present', color: '#fbbf24', date: '2026.12.20', pulses: 28, comments: [] },
-      { id: 792, user_id: null, lat: 33.4996, lng: 126.5312, message: '제주의 바람을 오래 기억해 줘.', sns: 'https://instagram.com/jeju.windlog', era: 'past', color: '#38bdf8', date: '2026.12.22', pulses: 51, comments: [] },
-      { id: 845, user_id: null, lat: 49.2827, lng: -123.1207, message: 'It is okay to live quietly.', sns: 'https://youtube.com/@vancouverpine', era: 'present', color: '#a78bfa', date: '2026.12.24', pulses: 67, comments: [] },
-      { id: 964, user_id: null, lat: -41.2865, lng: 174.7762, message: 'We are all brief travelers here.', sns: 'https://instagram.com/wellington.drift', era: 'past', color: '#fb7185', date: '2026.12.27', pulses: 72, comments: [] }
+      { id: 104, user_id: null, isSeed: true, lat: 37.5665, lng: 126.9780, message: '서울의 밤, 조용히 불빛을 켠다.', sns: 'https://instagram.com/seoul.firstlight', era: 'present', color: '#fbbf24', date: '2026.11.01', pulses: 84, comments: [{ id: 'c104-1', author: 'G9in#215', lang: 'en', text: 'Warm greetings from New York!', date: '2026.11.03' }] },
+      { id: 118, user_id: null, isSeed: true, lat: 35.6762, lng: 139.6503, message: '東京の雨音と小さな星明かり。', sns: 'https://x.com/tokyo_afterglow', era: 'present', color: '#38bdf8', date: '2026.11.04', pulses: 31, comments: [] },
+      { id: 142, user_id: null, isSeed: true, lat: 37.3827, lng: 126.6435, message: 'Still breathing under the same sky.', sns: 'https://instagram.com/g9in.no142', era: 'present', color: '#fbbf24', date: '2026.11.25', pulses: 96, comments: [{ id: 'c142-1', author: 'G9in#104', lang: 'ko', text: '같은 하늘 아래 오늘도 화이팅입니다!', date: '2026.11.26' }, { id: 'c142-2', author: 'G9in#189', lang: 'fr', text: 'Douce nuit depuis Paris ✨', date: '2026.11.27' }] },
+      { id: 189, user_id: null, isSeed: true, lat: 48.8566, lng: 2.3522, message: 'Une pause paisible au bord de la Seine.', sns: 'https://threads.net/@paris.slownotes', era: 'past', color: '#a78bfa', date: '2026.11.09', pulses: 45, comments: [] },
+      { id: 215, user_id: null, isSeed: true, lat: 40.7128, lng: -74.0060, message: 'A tiny dot in a sleepless city.', sns: 'https://instagram.com/nyc.smallstar', era: 'present', color: '#fbbf24', date: '2026.11.12', pulses: 27, comments: [] },
+      { id: 248, user_id: null, isSeed: true, lat: -33.8688, lng: 151.2093, message: 'Warm southern breeze tonight.', sns: 'https://instagram.com/sydney.harborlight', era: 'present', color: '#34d399', date: '2026.11.15', pulses: 19, comments: [] },
+      { id: 293, user_id: null, isSeed: true, lat: 51.5074, lng: -0.1278, message: 'Rainy afternoon and warm Earl Grey.', sns: 'https://x.com/london_teacup', era: 'past', color: '#a78bfa', date: '2026.11.18', pulses: 22, comments: [] },
+      { id: 317, user_id: null, isSeed: true, lat: 35.1587, lng: 129.1604, message: '부산 밤바다 파도 소리가 좋아.', sns: 'https://instagram.com/busan.nightwaves', era: 'present', color: '#38bdf8', date: '2026.11.22', pulses: 53, comments: [] },
+      { id: 362, user_id: null, isSeed: true, lat: 64.1466, lng: -21.9426, message: 'Thinking of you beneath the aurora.', sns: 'https://threads.net/@reykjavik.north', era: 'past', color: '#34d399', date: '2026.11.29', pulses: 64, comments: [] },
+      { id: 409, user_id: null, isSeed: true, lat: 37.7749, lng: -122.4194, message: 'Tomorrow waits beyond the fog.', sns: 'https://x.com/sf_baymist', era: 'present', color: '#38bdf8', date: '2026.12.02', pulses: 18, comments: [] },
+      { id: 451, user_id: null, isSeed: true, lat: -22.9068, lng: -43.1729, message: 'Espero que estés bien al otro lado.', sns: 'https://instagram.com/rio.horizons', era: 'present', color: '#fb7185', date: '2026.12.05', pulses: 29, comments: [] },
+      { id: 512, user_id: null, isSeed: true, lat: 1.3521, lng: 103.8198, message: '赤道的夜晚总是很温柔。', sns: 'https://instagram.com/sg.equator', era: 'present', color: '#fbbf24', date: '2026.12.08', pulses: 15, comments: [] },
+      { id: 578, user_id: null, isSeed: true, lat: 30.0444, lng: 31.2357, message: 'نقطة ضوء صغيرة تحت سماء قديمة.', sns: 'https://instagram.com/cairo.stardust', era: 'past', color: '#a78bfa', date: '2026.12.11', pulses: 41, comments: [] },
+      { id: 624, user_id: null, isSeed: true, lat: 41.9028, lng: 12.4964, message: 'Walking slowly down old stone lanes.', sns: 'https://threads.net/@roma.quietwalk', era: 'past', color: '#fb7185', date: '2026.12.14', pulses: 24, comments: [] },
+      { id: 739, user_id: null, isSeed: true, lat: 59.3293, lng: 18.0686, message: 'A single candle in the long winter.', sns: 'https://x.com/stockholm_ember', era: 'present', color: '#fbbf24', date: '2026.12.20', pulses: 28, comments: [] },
+      { id: 792, user_id: null, isSeed: true, lat: 33.4996, lng: 126.5312, message: '제주의 바람을 오래 기억해 줘.', sns: 'https://instagram.com/jeju.windlog', era: 'past', color: '#38bdf8', date: '2026.12.22', pulses: 51, comments: [] },
+      { id: 845, user_id: null, isSeed: true, lat: 49.2827, lng: -123.1207, message: 'It is okay to live quietly.', sns: 'https://youtube.com/@vancouverpine', era: 'present', color: '#a78bfa', date: '2026.12.24', pulses: 67, comments: [] },
+      { id: 964, user_id: null, isSeed: true, lat: -41.2865, lng: 174.7762, message: 'We are all brief travelers here.', sns: 'https://instagram.com/wellington.drift', era: 'past', color: '#fb7185', date: '2026.12.27', pulses: 72, comments: [] }
     ];
 
     const state = {
       user: null,
       earthlings: [],
+      realCount: 0,
       selectedId: null,
       filter: 'all',
       autoRotate: true,
+      soundEnabled: false,
       earthStyle: 'satellite',
       plantMode: false,
       pendingCoords: { lat: 37.5000, lng: 127.0000 },
@@ -634,10 +646,11 @@
     }
 
     function getAvailableUserIds() {
-      const used = new Set(state.earthlings.map(e => e.id));
+      // 실제 DB에 등록된 번호만 점유 처리 (예시 별빛 번호도 실제 사용자가 자연스럽게 이어받을 수 있음)
+      const usedReal = new Set(state.earthlings.filter(e => !e.isSeed).map(e => e.id));
       const pool = [];
       for (let id = MIN_USER_ID; id <= MAX_USER_ID; id++) {
-        if (!used.has(id)) pool.push(id);
+        if (!usedReal.has(id)) pool.push(id);
       }
       return pool;
     }
@@ -691,15 +704,8 @@
 
     async function loadEarthlingsFromSupabase() {
       const localCommentsMap = loadLocalCommentsMap();
-      const byId = new Map();
-
-      SEED_EARTHLINGS.forEach(item => {
-        const localC = localCommentsMap[String(item.id)];
-        byId.set(item.id, {
-          ...item,
-          comments: Array.isArray(localC) ? localC : (item.comments || []).map(c => ({ ...c }))
-        });
-      });
+      let dbRows = [];
+      let dbComments = [];
 
       try {
         const [lightsRes, commentsRes] = await Promise.all([
@@ -714,47 +720,68 @@
         ]);
 
         if (!lightsRes.error && Array.isArray(lightsRes.data)) {
-          lightsRes.data.forEach(row => {
-            const localC = localCommentsMap[String(row.id)];
-            byId.set(row.id, {
-              id: Number(row.id),
-              user_id: row.user_id || null,
-              lat: Number(row.lat),
-              lng: Number(row.lng),
-              message: row.message || '',
-              sns: row.sns_url || '',
-              era: row.era === 'past' ? 'past' : 'present',
-              color: row.color || '#fbbf24',
-              date: formatIsoDate(row.created_at),
-              pulses: Number(row.pulses || 1),
-              comments: Array.isArray(localC) ? localC : []
-            });
-          });
+          dbRows = lightsRes.data;
         }
-
         if (!commentsRes.error && Array.isArray(commentsRes.data)) {
-          const dbCommentsByLight = new Map();
-          commentsRes.data.forEach(row => {
-            const eid = Number(row.earthling_id);
-            if (!dbCommentsByLight.has(eid)) dbCommentsByLight.set(eid, []);
-            dbCommentsByLight.get(eid).push(normalizeDbComment(row));
-          });
-
-          byId.forEach((item, eid) => {
-            const dbList = dbCommentsByLight.get(eid) || [];
-            const seedItem = SEED_EARTHLINGS.find(s => s.id === eid);
-            const seedList = (!item.user_id && seedItem && Array.isArray(seedItem.comments))
-              ? seedItem.comments.map(c => ({ ...c }))
-              : [];
-            const seen = new Set();
-            item.comments = [...seedList, ...dbList].filter(c => {
-              if (seen.has(c.id)) return false;
-              seen.add(c.id);
-              return true;
-            });
-          });
+          dbComments = commentsRes.data;
         }
       } catch (e) {}
+
+      state.realCount = dbRows.length;
+      const shouldIncludeSeeds = state.realCount < REAL_ONLY_THRESHOLD;
+      const byId = new Map();
+
+      if (shouldIncludeSeeds) {
+        SEED_EARTHLINGS.forEach(item => {
+          const localC = localCommentsMap[String(item.id)];
+          byId.set(item.id, {
+            ...item,
+            isSeed: true,
+            comments: Array.isArray(localC) ? localC : (item.comments || []).map(c => ({ ...c }))
+          });
+        });
+      }
+
+      dbRows.forEach(row => {
+        const localC = localCommentsMap[String(row.id)];
+        byId.set(Number(row.id), {
+          id: Number(row.id),
+          user_id: row.user_id || null,
+          isSeed: false,
+          lat: Number(row.lat),
+          lng: Number(row.lng),
+          message: row.message || '',
+          sns: row.sns_url || '',
+          era: row.era === 'past' ? 'past' : 'present',
+          color: row.color || '#fbbf24',
+          date: formatIsoDate(row.created_at),
+          pulses: Number(row.pulses || 1),
+          comments: Array.isArray(localC) ? localC : []
+        });
+      });
+
+      if (dbComments.length > 0) {
+        const dbCommentsByLight = new Map();
+        dbComments.forEach(row => {
+          const eid = Number(row.earthling_id);
+          if (!dbCommentsByLight.has(eid)) dbCommentsByLight.set(eid, []);
+          dbCommentsByLight.get(eid).push(normalizeDbComment(row));
+        });
+
+        byId.forEach((item, eid) => {
+          const dbList = dbCommentsByLight.get(eid) || [];
+          const seedItem = SEED_EARTHLINGS.find(s => s.id === eid);
+          const seedList = (item.isSeed && seedItem && Array.isArray(seedItem.comments))
+            ? seedItem.comments.map(c => ({ ...c }))
+            : [];
+          const seen = new Set();
+          item.comments = [...seedList, ...dbList].filter(c => {
+            if (seen.has(c.id)) return false;
+            seen.add(c.id);
+            return true;
+          });
+        });
+      }
 
       state.earthlings = Array.from(byId.values());
       updateUIForAuthAndLights();
@@ -765,6 +792,8 @@
         if (openItem) {
           document.getElementById('detail-pulses').textContent = openItem.pulses;
           renderCommentsList(openItem);
+        } else {
+          closeDetailCard();
         }
       }
     }
@@ -775,13 +804,15 @@
       try {
         realtimeChannel = sb
           .channel('g9in-live-cosmos')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'earthlings' }, (payload) => {
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'earthlings' }, async (payload) => {
             if (payload.eventType === 'INSERT' && payload.new) {
               const row = payload.new;
               const existingIdx = state.earthlings.findIndex(e => e.id === Number(row.id));
+              const wasSeedOrNew = existingIdx < 0 || state.earthlings[existingIdx].isSeed;
               const nextItem = {
                 id: Number(row.id),
                 user_id: row.user_id || null,
+                isSeed: false,
                 lat: Number(row.lat),
                 lng: Number(row.lng),
                 message: row.message || '',
@@ -790,14 +821,26 @@
                 color: row.color || '#fbbf24',
                 date: formatIsoDate(row.created_at),
                 pulses: Number(row.pulses || 1),
-                comments: existingIdx >= 0 ? (state.earthlings[existingIdx].comments || []) : []
+                comments: (existingIdx >= 0 && !state.earthlings[existingIdx].isSeed)
+                  ? (state.earthlings[existingIdx].comments || [])
+                  : []
               };
+
               if (existingIdx >= 0) state.earthlings[existingIdx] = nextItem;
               else state.earthlings.push(nextItem);
+
+              if (wasSeedOrNew) {
+                state.realCount += 1;
+                if (state.realCount >= REAL_ONLY_THRESHOLD) {
+                  state.earthlings = state.earthlings.filter(e => !e.isSeed);
+                }
+              }
+
               updateUIForAuthAndLights();
               rebuildMarkers();
-              spawnPulse(nextItem.lat, nextItem.lng, nextItem.color);
+              spawnLivingRipple(nextItem.lat, nextItem.lng, nextItem.color);
               if (!state.user || nextItem.user_id !== state.user.id) {
+                playStarChime('remote', nextItem.id);
                 showToast(`✨ G9in#${nextItem.id} just lit up on Earth.`);
               }
             } else if (payload.eventType === 'UPDATE' && payload.new) {
@@ -805,6 +848,7 @@
               const target = state.earthlings.find(e => e.id === Number(row.id));
               if (!target) return;
               const prevPulses = target.pulses;
+              target.isSeed = false;
               target.lat = Number(row.lat);
               target.lng = Number(row.lng);
               target.message = row.message || '';
@@ -814,7 +858,8 @@
               target.pulses = Number(row.pulses || prevPulses);
               rebuildMarkers();
               if (target.pulses > prevPulses) {
-                spawnPulse(target.lat, target.lng, target.color);
+                spawnLivingRipple(target.lat, target.lng, target.color);
+                if (state.selectedId !== target.id) playStarChime('remote', target.id);
               }
               if (state.selectedId === target.id) {
                 document.getElementById('detail-pulses').textContent = target.pulses;
@@ -822,10 +867,8 @@
               }
             } else if (payload.eventType === 'DELETE' && payload.old) {
               const delId = Number(payload.old.id);
-              state.earthlings = state.earthlings.filter(e => e.id !== delId);
               if (state.selectedId === delId) closeDetailCard();
-              updateUIForAuthAndLights();
-              rebuildMarkers();
+              await loadEarthlingsFromSupabase();
             }
           })
           .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, (payload) => {
@@ -836,7 +879,7 @@
             if (!Array.isArray(target.comments)) target.comments = [];
             if (!target.comments.some(c => c.id === String(row.id))) {
               target.comments.push(normalizeDbComment(row));
-              spawnPulse(target.lat, target.lng, target.color);
+              spawnLivingRipple(target.lat, target.lng, target.color);
               if (state.selectedId === target.id) renderCommentsList(target);
             }
           })
@@ -884,10 +927,6 @@
       if (/[ñ¡¿áéíóú]/i.test(s) && /\b(hola|abrazo|desde|gracias|espero)\b/i.test(s)) return 'es';
       if (/[àâçéèêëîïôùûüÿœ]/i.test(s) && /\b(bonjour|merci|depuis|douce|nuit|une)\b/i.test(s)) return 'fr';
       return 'en';
-    }
-    function formatLangCode(code) {
-      const c = String(code || 'en').toLowerCase();
-      return c.startsWith('zh') ? 'ZH' : c.slice(0, 2).toUpperCase();
     }
 
     async function translateText(text, sourceLang, targetLang) {
@@ -977,6 +1016,100 @@
         showToast('Unable to copy automatically.');
       }
       document.body.removeChild(ta);
+    }
+
+    // ============================================================
+    // 2.5 Quiet Optional Starlight Sound (Default OFF · Web Audio API)
+    // ============================================================
+    let audioCtx = null;
+    // Soft C-major pentatonic upper frequencies for glass-chime feel
+    const CHIME_SCALE_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+
+    function ensureAudioContext() {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playSingleGlassNote(ctx, freq, delaySec, peakGain, durationSec) {
+      const now = ctx.currentTime + delaySec;
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const overtoneGain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+      overtoneGain.gain.setValueAtTime(0.0001, now);
+      overtoneGain.gain.exponentialRampToValueAtTime(peakGain * 0.22, now + 0.014);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec * 0.65);
+
+      osc.connect(gain);
+      overtone.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      overtone.start(now);
+      osc.stop(now + durationSec + 0.05);
+      overtone.stop(now + durationSec + 0.05);
+    }
+
+    function playStarChime(kind = 'star', seedId = 142) {
+      if (!state.soundEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      try {
+        const idx = Math.abs(Number(seedId) || 0) % CHIME_SCALE_HZ.length;
+        const baseFreq = CHIME_SCALE_HZ[idx];
+        if (kind === 'resonate') {
+          playSingleGlassNote(ctx, baseFreq, 0, 0.042, 1.35);
+          playSingleGlassNote(ctx, baseFreq * 1.5, 0.09, 0.03, 1.65);
+        } else if (kind === 'lightup') {
+          playSingleGlassNote(ctx, 523.25, 0, 0.04, 1.4);
+          playSingleGlassNote(ctx, 659.25, 0.1, 0.035, 1.55);
+          playSingleGlassNote(ctx, 1046.5, 0.22, 0.03, 1.9);
+        } else if (kind === 'remote') {
+          playSingleGlassNote(ctx, baseFreq, 0, 0.02, 1.6);
+        } else {
+          playSingleGlassNote(ctx, baseFreq, 0, 0.045, 1.45);
+        }
+      } catch (e) {}
+    }
+
+    function setSoundEnabled(enabled) {
+      state.soundEnabled = Boolean(enabled);
+      const btn = document.getElementById('btn-sound');
+      const wrap = document.getElementById('sound-icon-wrap');
+      if (!btn || !wrap) return;
+      btn.setAttribute('aria-pressed', String(state.soundEnabled));
+      btn.title = state.soundEnabled ? 'Quiet Starlight Sound (On)' : 'Quiet Starlight Sound (Off)';
+      btn.classList.toggle('text-amber-200', state.soundEnabled);
+      btn.classList.toggle('text-slate-400', !state.soundEnabled);
+      wrap.innerHTML = state.soundEnabled
+        ? '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i>'
+        : '<i data-lucide="volume-x" class="w-3.5 h-3.5"></i>';
+      if (window.lucide) window.lucide.createIcons();
+      if (state.soundEnabled) {
+        playStarChime('star', 142);
+        showToast('🔔 고요한 별빛 소리 켜짐');
+      } else {
+        showToast('🔇 별빛 소리 꺼짐');
+      }
     }
 
     // ============================================================
@@ -1121,6 +1254,11 @@
     function spawnPulse(lat, lng, color) {
       activePulses.push({ lat, lng, color: color || '#fbbf24', age: 0, maxAge: 1.05 });
       pulsesCleared = false;
+    }
+
+    function spawnLivingRipple(lat, lng, color) {
+      spawnPulse(lat, lng, color);
+      setTimeout(() => spawnPulse(lat, lng, color), 240);
     }
 
     const map = new maplibregl.Map({
@@ -1506,33 +1644,29 @@
       const countEl = document.getElementById('detail-comment-count');
       const comments = Array.isArray(item.comments) ? item.comments : [];
       const ownerCanModerate = isMyLight(item);
-      countEl.textContent = `(${comments.length})`;
+      countEl.textContent = String(comments.length);
 
       if (comments.length === 0) {
-        listEl.innerHTML = '<div class="rounded-xl bg-white/[0.03] px-3 py-2 text-[11px] text-slate-500 text-center">No comments yet.</div>';
+        listEl.innerHTML = '<div class="py-2 text-[11px] text-slate-500 text-center">No notes yet.</div>';
         return;
       }
 
       listEl.innerHTML = comments.map((c, idx) => {
-        const lang = c.lang || detectLanguage(c.text);
         const canDelete = ownerCanModerate || Boolean(state.user && c.user_id && c.user_id === state.user.id);
         const delBtn = canDelete
-          ? `<button type="button" class="btn-delete-comment px-1 text-[9px] text-rose-300 hover:text-rose-200" data-comment-idx="${idx}">✕</button>`
+          ? `<button type="button" class="btn-delete-comment px-1 text-[10px] text-rose-300/80 hover:text-rose-200" data-comment-idx="${idx}">✕</button>`
           : '';
         return `
-          <div class="rounded-xl bg-white/[0.04] border border-white/[0.06] px-2.5 py-1.5" data-comment-idx="${idx}">
+          <div class="rounded-xl bg-white/[0.03] px-3 py-2" data-comment-idx="${idx}">
             <div class="flex items-center justify-between gap-2 text-[10px]">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="font-semibold text-amber-200/90 truncate">${escapeHtml(c.author || 'Earthling')}</span>
-                <span class="px-1 rounded bg-sky-500/15 text-sky-200 font-mono text-[9px]">${escapeHtml(formatLangCode(lang))}</span>
-              </div>
+              <span class="font-medium text-amber-200/80 truncate">${escapeHtml(c.author || 'Earthling')}</span>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" class="btn-translate-comment px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-[9px] text-sky-200" data-comment-idx="${idx}">文A</button>
+                <button type="button" class="btn-translate-comment px-1.5 py-0.5 rounded text-[10px] text-slate-400 hover:text-sky-200 transition" data-comment-idx="${idx}">文A</button>
                 ${delBtn}
               </div>
             </div>
-            <p dir="auto" class="mt-0.5 text-xs text-slate-100 leading-snug break-words">${escapeHtml(c.text)}</p>
-            <p dir="auto" class="comment-translated hidden mt-0.5 text-[11px] text-sky-300/90"></p>
+            <p dir="auto" class="mt-0.5 text-xs text-slate-100 leading-relaxed break-words">${escapeHtml(c.text)}</p>
+            <p dir="auto" class="comment-translated hidden mt-1 text-[11px] text-sky-300/90"></p>
           </div>
         `;
       }).join('');
@@ -1553,14 +1687,17 @@
         essential: true
       });
       spawnPulse(item.lat, item.lng, item.color);
+      playStarChime('star', item.id);
 
-      document.getElementById('detail-dot').style.backgroundColor = item.color;
+      const dotEl = document.getElementById('detail-dot');
+      dotEl.style.backgroundColor = item.color;
+      dotEl.style.color = item.color;
       document.getElementById('detail-id').textContent = `G9in#${item.id}`;
       const eraEl = document.getElementById('detail-era');
       eraEl.textContent = item.era === 'past' ? 'I was G9in' : 'I am G9in';
       eraEl.className = item.era === 'past'
-        ? 'text-[11px] text-violet-200/80'
-        : 'text-[11px] text-amber-200/80';
+        ? 'text-violet-200/75 font-medium'
+        : 'text-amber-200/75 font-medium';
 
       document.getElementById('detail-message').textContent = `"${item.message}"`;
       document.getElementById('detail-message-translated').classList.add('hidden');
@@ -1775,6 +1912,7 @@
           await loadEarthlingsFromSupabase();
           closePlantModal();
           selectEarthling(assignedId, 9.5);
+          playStarChime('lightup', assignedId);
           showToast(`Welcome! Your light is G9in#${assignedId}.`);
           const created = getMyLight();
           if (created) setTimeout(() => openCertModal(created), 700);
@@ -2027,6 +2165,10 @@
       setAutoRotate(next);
     });
 
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      setSoundEnabled(!state.soundEnabled);
+    });
+
     document.getElementById('btn-zoom-in').addEventListener('click', () => { setAutoRotate(false); map.zoomIn({ duration: 380 }); });
     document.getElementById('btn-zoom-out').addEventListener('click', () => { map.zoomOut({ duration: 380 }); });
 
@@ -2121,6 +2263,7 @@
       item.pulses += 1;
       document.getElementById('detail-pulses').textContent = item.pulses;
       spawnPulse(item.lat, item.lng, item.color);
+      playStarChime('resonate', item.id);
 
       try {
         const { data, error } = await sb.rpc('increment_pulse', { target_id: item.id });
@@ -2174,7 +2317,7 @@
         if (comment.fromDb) {
           const { error } = await sb.from('comments').delete().eq('id', comment.id);
           if (error) {
-            showToast('Could not delete comment.');
+            showToast('Could not delete note.');
             return;
           }
         }
@@ -2270,6 +2413,7 @@
     document.getElementById('btn-pick-on-globe').addEventListener('click', () => { closePlantModal(); setPlantMode(true); });
     document.getElementById('btn-cancel-plant-mode').addEventListener('click', () => setPlantMode(false));
 
+    // GPS Privacy Blur: randomly offset within 300m–800m so exact home address is never exposed
     document.getElementById('btn-gps-coords').addEventListener('click', () => {
       if (!navigator.geolocation) return showToast('GPS unavailable.');
       navigator.geolocation.getCurrentPosition(
@@ -2277,7 +2421,8 @@
           const rawLat = pos.coords.latitude;
           const rawLng = pos.coords.longitude;
           const angle = Math.random() * Math.PI * 2;
-          const distDeg = 0.0032 + Math.random() * 0.0036;
+          const distMeters = 300 + Math.random() * 500;
+          const distDeg = distMeters / 111320;
           const blurredLat = clamp(rawLat + Math.cos(angle) * distDeg, -85, 85);
           const cosLat = Math.max(Math.cos(rawLat * (Math.PI / 180)), 0.25);
           let blurredLng = rawLng + (Math.sin(angle) * distDeg) / cosLat;
@@ -2289,7 +2434,7 @@
             lng: Number(blurredLng.toFixed(4))
           };
           syncCoordInputs();
-          showToast('GPS loaded (softly blurred ~500m for privacy).');
+          showToast('프라이버시를 위해 위치가 살짝 흐려졌습니다 (±300~800m).');
         },
         () => showToast('Location permission denied.')
       );
