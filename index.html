@@ -6,17 +6,27 @@
   <title>G9in.com — I am G9in · I was G9in</title>
   <meta name="description" content="우리는 모두 잠시 지구에 머무는 여행자입니다. I am G9in · I was G9in — 지구 위에 나만의 작은 빛과 한 줄을 남겨보세요." />
   <meta name="theme-color" content="#030816" />
-  <!-- Open Graph & SNS Share Preview -->
+  <link rel="canonical" href="https://g9in.com/" />
+  <!-- Open Graph & SNS Share Preview (KakaoTalk, Instagram DM, Facebook, Discord) -->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="G9in.com" />
   <meta property="og:url" content="https://g9in.com/" />
   <meta property="og:title" content="G9in.com — I am G9in · I was G9in" />
-  <meta property="og:description" content="지구 어딘가에 조용히 켜지는 작은 별빛들. 오늘 당신의 빛과 한 줄을 남겨보세요." />
+  <meta property="og:description" content="우리는 모두 잠시 지구에 머무는 여행자입니다. 오늘 당신의 작은 빛을 지구에 남겨보세요." />
   <meta property="og:image" content="https://g9in.com/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="G9in.com — I am G9in · I was G9in" />
+  <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="G9in.com — I am G9in · I was G9in" />
-  <meta name="twitter:description" content="지구 어딘가에 조용히 켜지는 작은 별빛들. 오늘 당신의 빛과 한 줄을 남겨보세요." />
-  <!-- Inline SVG Favicon (Prevents favicon.ico 404) -->
+  <meta name="twitter:description" content="우리는 모두 잠시 지구에 머무는 여행자입니다. 오늘 당신의 작은 빛을 지구에 남겨보세요." />
+  <meta name="twitter:image" content="https://g9in.com/og-image.png" />
+  <!-- Favicon & Mobile Home Screen Icons -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='38%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23fbbf24' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23040a18'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <!-- Tailwind CSS, MapLibre GL JS v6.23.1, Supabase JS v2, and Lucide Icons -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.css" />
@@ -598,7 +608,7 @@
     ];
 
     const state = {
-      user: null, // Supabase auth user ({ id: auth.uid(), email })
+      user: null,
       earthlings: [],
       selectedId: null,
       filter: 'all',
@@ -614,7 +624,6 @@
 
     const translationCache = new Map();
 
-    // Strict Supabase auth.uid() ownership check
     function isMyLight(item) {
       return Boolean(item && state.user && item.user_id && item.user_id === state.user.id);
     }
@@ -680,7 +689,6 @@
       };
     }
 
-    // Fetch live earthlings & multilingual comments from Supabase and merge with seed constellation
     async function loadEarthlingsFromSupabase() {
       const localCommentsMap = loadLocalCommentsMap();
       const byId = new Map();
@@ -724,7 +732,6 @@
           });
         }
 
-        // Merge real Supabase comments per earthling (deduplicating by id)
         if (!commentsRes.error && Array.isArray(commentsRes.data)) {
           const dbCommentsByLight = new Map();
           commentsRes.data.forEach(row => {
@@ -762,7 +769,6 @@
       }
     }
 
-    // Live global ripples via Supabase Realtime (new lights, pulses, multilingual notes)
     let realtimeChannel = null;
     function setupRealtimeChannel() {
       if (realtimeChannel) return;
@@ -1457,7 +1463,6 @@
       }
     });
 
-    // Listen for Magic Link redirect & session changes
     sb.auth.onAuthStateChange(async (event, session) => {
       const prevUserId = state.user ? state.user.id : null;
       state.user = session ? session.user : null;
@@ -1489,7 +1494,6 @@
     function refreshDetailOwnershipUI(item) {
       const owned = isMyLight(item);
       const ownerBadge = document.getElementById('detail-ownership-badge');
-      // Keep other people's lights poetic & uncluttered (no cold 'View Only' badge)
       ownerBadge.classList.toggle('hidden', !owned);
       document.getElementById('btn-edit-from-detail').classList.toggle('hidden', !owned);
       document.getElementById('btn-open-cert-from-detail').classList.toggle('hidden', !owned);
@@ -1730,7 +1734,6 @@
 
       try {
         if (myLight) {
-          // UPDATE my own light in Supabase (enforced by RLS auth.uid() = user_id)
           const { error } = await sb
             .from('earthlings')
             .update({
@@ -1750,7 +1753,6 @@
           selectEarthling(myLight.id, Math.max(map.getZoom(), 9));
           showToast(`Saved changes to G9in#${myLight.id}.`);
         } else {
-          // INSERT new light with random #101-999
           const assignedId = allocateRandomId();
           if (assignedId === null) {
             throw new Error('All personal numbers (101–999) are currently full.');
@@ -2028,7 +2030,6 @@
     document.getElementById('btn-zoom-in').addEventListener('click', () => { setAutoRotate(false); map.zoomIn({ duration: 380 }); });
     document.getElementById('btn-zoom-out').addEventListener('click', () => { map.zoomOut({ duration: 380 }); });
 
-    // Drift: serendipitous journey to a stranger's glowing light
     let lastDriftId = null;
     document.getElementById('btn-drift').addEventListener('click', () => {
       const pool = state.earthlings.filter(e =>
@@ -2046,7 +2047,6 @@
       showToast(`✨ Drifting to G9in#${picked.id}`);
     });
 
-    // Quiet About modal
     const aboutModal = document.getElementById('about-modal');
     document.getElementById('btn-about').addEventListener('click', () => aboutModal.classList.remove('hidden'));
     document.getElementById('btn-close-about').addEventListener('click', () => aboutModal.classList.add('hidden'));
@@ -2122,7 +2122,6 @@
       document.getElementById('detail-pulses').textContent = item.pulses;
       spawnPulse(item.lat, item.lng, item.color);
 
-      // Persist resonance to Supabase via secure RPC (if row exists in DB)
       try {
         const { data, error } = await sb.rpc('increment_pulse', { target_id: item.id });
         if (!error && typeof data === 'number') {
@@ -2230,7 +2229,6 @@
       input.value = '';
       let savedComment = null;
 
-      // Save to Supabase comments table (falls back to local storage if SQL not run yet)
       try {
         const { data, error } = await sb
           .from('comments')
@@ -2272,7 +2270,6 @@
     document.getElementById('btn-pick-on-globe').addEventListener('click', () => { closePlantModal(); setPlantMode(true); });
     document.getElementById('btn-cancel-plant-mode').addEventListener('click', () => setPlantMode(false));
 
-    // Softly blur GPS coordinates (~350m–750m radius) for user privacy
     document.getElementById('btn-gps-coords').addEventListener('click', () => {
       if (!navigator.geolocation) return showToast('GPS unavailable.');
       navigator.geolocation.getCurrentPosition(
@@ -2280,7 +2277,7 @@
           const rawLat = pos.coords.latitude;
           const rawLng = pos.coords.longitude;
           const angle = Math.random() * Math.PI * 2;
-          const distDeg = 0.0032 + Math.random() * 0.0036; // ~350m to ~750m
+          const distDeg = 0.0032 + Math.random() * 0.0036;
           const blurredLat = clamp(rawLat + Math.cos(angle) * distDeg, -85, 85);
           const cosLat = Math.max(Math.cos(rawLat * (Math.PI / 180)), 0.25);
           let blurredLng = rawLng + (Math.sin(angle) * distDeg) / cosLat;
