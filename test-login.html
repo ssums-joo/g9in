@@ -22,14 +22,14 @@
   <div class="box">
     <h3>1) 이메일로 매직링크 받기</h3>
     <input id="email" type="email" placeholder="본인 이메일 입력 (예: test@gmail.com)" />
-    <button id="btn-send">매직링크 보내기</button>
-    <button id="btn-logout" class="sub">로그아웃</button>
+    <button id="btn-send" type="button">매직링크 보내기</button>
+    <button id="btn-logout" type="button" class="sub">로그아웃</button>
   </div>
 
   <!-- 2. 로그인 후 RLS 저장 테스트 영역 -->
   <div class="box">
     <h3>2) 로그인 성공 후 내 빛(#777) 저장 테스트</h3>
-    <button id="btn-save">내 신분증(auth.uid)으로 G9in#777 저장하기</button>
+    <button id="btn-save" type="button">내 신분증(auth.uid)으로 G9in#777 저장하기</button>
   </div>
 
   <!-- 결과 확인창 -->
@@ -39,10 +39,67 @@
   </div>
 
   <script>
-    // ★ 여기 두 줄만 본인 Supabase 값으로 바꾸세요 ★
     const SUPABASE_URL = 'https://btcufhublvylefgurcxw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ykpIX1LEmVLaD92ni1m4YA_h_jG0okk';
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const logEl = document.getElementById('log');
     const log = (msg) => { logEl.textContent = msg; };
+
+    // 현재 로그인 상태(신분증 auth.uid) 확인
+    async function checkUser() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (user) {
+        log(`✅ 로그인 완료!\n이메일: ${user.email}\n내 신분증(auth.uid): ${user.id}`);
+      } else {
+        log('🔒 현재 로그아웃 상태입니다. 위에서 이메일로 매직링크를 보내보세요.');
+      }
+    }
+
+    // 1) 매직링크 발송
+    document.getElementById('btn-send').onclick = async () => {
+      const email = document.getElementById('email').value.trim();
+      if (!email) return log('이메일을 입력해 주세요.');
+      log('메일을 보내는 중...');
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) return log('❌ 발송 실패: ' + error.message);
+      log('📩 매직링크를 보냈습니다!\n메일함(또는 스팸함)에서 [Confirm your mail / Log In] 링크를 클릭하세요.');
+    };
+
+    // 2) 내 빛(#777) 저장해서 RLS 통과 테스트
+    document.getElementById('btn-save').onclick = async () => {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return log('⚠️ 먼저 매직링크로 로그인해 주세요!');
+      const { data, error } = await sb
+        .from('earthlings')
+        .upsert({
+          id: 777,
+          user_id: user.id,
+          lat: 37.3827,
+          lng: 126.6435,
+          message: '매직링크 첫 테스트 성공!',
+          era: 'present',
+          color: '#fbbf24'
+        })
+        .select();
+      if (error) return log('❌ 저장 실패(RLS 차단 등): ' + error.message);
+      log('🎉 DB 저장 성공! Supabase Table Editor에서 확인해 보세요:\n' + JSON.stringify(data, null, 2));
+    };
+
+    // 로그아웃
+    document.getElementById('btn-logout').onclick = async () => {
+      await sb.auth.signOut();
+      checkUser();
+    };
+
+    // 로그인 상태가 바뀌면 자동 갱신
+    sb.auth.onAuthStateChange(() => checkUser());
+    checkUser();
+  </script>
+</body>
+</html>
