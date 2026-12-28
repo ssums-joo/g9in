@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>G9in.com — I am G9in · I was G9in</title>
+  <meta name="description" content="우리는 모두 잠시 지구에 머무는 여행자입니다. I am G9in · I was G9in — 지구 위에 나만의 작은 빛과 한 줄을 남겨보세요." />
+  <meta name="theme-color" content="#030816" />
+  <!-- Open Graph & SNS Share Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://g9in.com/" />
+  <meta property="og:title" content="G9in.com — I am G9in · I was G9in" />
+  <meta property="og:description" content="지구 어딘가에 조용히 켜지는 작은 별빛들. 오늘 당신의 빛과 한 줄을 남겨보세요." />
+  <meta property="og:image" content="https://g9in.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="G9in.com — I am G9in · I was G9in" />
+  <meta name="twitter:description" content="지구 어딘가에 조용히 켜지는 작은 별빛들. 오늘 당신의 빛과 한 줄을 남겨보세요." />
+  <!-- Inline SVG Favicon (Prevents favicon.ico 404) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='38%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23fbbf24' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23040a18'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffffff'/%3E%3C/svg%3E" />
   <!-- Tailwind CSS, MapLibre GL JS v6.23.1, Supabase JS v2, and Lucide Icons -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.css" />
@@ -106,30 +119,39 @@
   <!-- Space Starfield -->
   <canvas id="space-bg" aria-hidden="true"></canvas>
 
-  <!-- MapLibre 3D Globe -->
-  <div id="globe-container" aria-label="G9in.com Interactive 3D Globe"></div>
+  <!-- MapLibre GL JS Native 3D Globe -->
+  <div id="globe-container"></div>
 
-  <!-- Basemap Crossfade Overlay -->
+  <!-- Smooth Snapshot Overlay for Satellite <-> Dark Switch -->
   <canvas id="globe-fade-overlay" aria-hidden="true"></canvas>
 
-  <!-- Minimal Top Navigation Bar -->
-  <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none px-4 py-3.5 sm:px-6 sm:py-5 flex items-center justify-between gap-3">
-    <!-- Left: Clean Brand & Live Count -->
-    <div class="pointer-events-auto flex items-center gap-3 min-w-0">
+  <!-- Minimal Top Bar -->
+  <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none px-4 sm:px-6 py-3.5 flex items-center justify-between gap-2">
+    <!-- Left: Clean Brand, Live Count & Quiet About -->
+    <div class="pointer-events-auto flex items-center gap-2.5 sm:gap-3 min-w-0">
       <div class="flex items-center gap-2">
         <span class="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fbbf24] shrink-0"></span>
         <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white">G9in.com</h1>
       </div>
-      <span class="hidden sm:inline text-xs text-slate-400">I am G9in · I was G9in</span>
+      <span class="hidden md:inline text-xs text-slate-400">I am G9in · I was G9in</span>
       <span id="total-count-badge" class="pill px-2.5 py-0.5 rounded-full text-[11px] font-medium text-sky-200 shrink-0">
         20 Glowing
       </span>
+      <button id="btn-about" type="button" title="About G9in.com"
+        class="text-[11px] text-slate-400/90 hover:text-white transition px-1 py-0.5 shrink-0">
+        About
+      </button>
     </div>
 
     <!-- Right: Compact Unified Controls + Magic Link Account -->
     <div class="pointer-events-auto flex items-center gap-1.5">
       <!-- Compact Tool Group -->
       <div class="pill rounded-full p-1 flex items-center gap-0.5">
+        <button id="btn-drift" type="button" title="Drift to a stranger's light"
+          class="h-7 px-2 sm:px-2.5 rounded-full flex items-center gap-1 text-[11px] font-medium text-amber-200/90 hover:text-amber-100 hover:bg-white/10 transition">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Drift</span>
+        </button>
         <button id="btn-search-toggle" type="button" title="Find G9in#"
           class="h-7 w-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition">
           <i data-lucide="search" class="w-3.5 h-3.5"></i>
@@ -191,16 +213,14 @@
   <div class="fixed bottom-4 sm:bottom-6 left-0 right-0 z-20 pointer-events-none px-3 sm:px-6 flex flex-col items-center gap-3">
     <!-- Selected Light Detail Card -->
     <div id="detail-card" class="hidden pointer-events-auto glass rounded-2xl p-4 w-full max-w-md animate-fade-up max-h-[70vh] flex flex-col">
-      <!-- Top Row -->
+      <!-- Top Row (Poetic & Uncluttered: Only show 'My Light' for owner) -->
       <div class="flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
           <span id="detail-dot" class="h-2.5 w-2.5 rounded-full bg-amber-300 shrink-0"></span>
           <span id="detail-id" class="text-sm font-semibold text-white">G9in#142</span>
-          <span id="detail-era" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/25">I am G9in</span>
-          <span id="detail-msg-lang" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-300 font-mono uppercase">EN</span>
-          <span id="detail-ownership-badge" class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-slate-800/90 text-slate-400 border border-slate-700/70">
-            <i data-lucide="lock" class="w-2.5 h-2.5"></i>
-            <span>View Only</span>
+          <span id="detail-era" class="text-[11px] text-amber-200/80">I am G9in</span>
+          <span id="detail-ownership-badge" class="hidden inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-300/30 font-medium">
+            My Light
           </span>
         </div>
         <button id="btn-close-detail" type="button" class="text-slate-400 hover:text-white p-0.5">
@@ -208,17 +228,17 @@
         </button>
       </div>
 
-      <!-- Greeting + Translate -->
-      <div class="mt-2.5 shrink-0">
-        <div class="flex items-start justify-between gap-2">
-          <p id="detail-message" dir="auto" class="text-base font-medium text-white leading-snug break-words flex-1"></p>
+      <!-- Greeting + Subtle Translate -->
+      <div class="mt-3 shrink-0">
+        <div class="flex items-start justify-between gap-2.5">
+          <p id="detail-message" dir="auto" class="text-base sm:text-[17px] font-normal text-white leading-relaxed break-words flex-1"></p>
           <button id="btn-translate-greeting" type="button" title="Translate"
-            class="mt-0.5 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] text-sky-200 flex items-center gap-1 shrink-0 transition">
+            class="mt-0.5 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] text-sky-200/90 flex items-center gap-1 shrink-0 transition">
             <i data-lucide="languages" class="w-3 h-3"></i>
             <span>Translate</span>
           </button>
         </div>
-        <p id="detail-message-translated" dir="auto" class="hidden mt-1 text-xs text-sky-300/90 leading-snug"></p>
+        <p id="detail-message-translated" dir="auto" class="hidden mt-1.5 text-xs text-sky-300/90 leading-relaxed"></p>
       </div>
 
       <!-- SNS Link (Optional) -->
@@ -390,6 +410,9 @@
             <input id="input-lng" type="number" step="0.0001" min="-180" max="180" value="127.0000" aria-label="Longitude"
               class="w-full px-2.5 py-2 rounded-lg bg-slate-950/80 border border-slate-700/70 focus:border-sky-400 focus:outline-none text-xs font-mono text-white" />
           </div>
+          <p class="text-[11px] text-slate-400/90 leading-snug">
+            프라이버시를 위해 GPS 위치는 반경 약 500m 내로 살짝 흐려집니다.
+          </p>
         </div>
 
         <!-- One-Line Greeting -->
@@ -500,6 +523,32 @@
           <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Caption</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Quiet 2-Line Manifesto About Modal -->
+  <div id="about-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-6 sm:p-7 w-full max-w-sm animate-fade-up border border-slate-700/60 text-center space-y-4">
+      <div class="inline-flex items-center justify-center gap-2 text-xs font-semibold tracking-wider text-amber-200/90">
+        <span class="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fbbf24]"></span>
+        <span>G9in.com</span>
+      </div>
+      <div class="space-y-2 py-1">
+        <p class="text-[15px] sm:text-base font-medium text-white leading-relaxed">
+          우리는 모두 잠시 지구에 머무는 여행자입니다.
+        </p>
+        <p class="text-xs sm:text-[13px] text-sky-200/90 leading-relaxed">
+          I am G9in · I was G9in — 오늘 당신의 작은 빛을 지구에 남겨보세요.
+        </p>
+      </div>
+      <p class="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-slate-800/80">
+        로그인 이메일은 본인 확인에만 쓰이며 절대 공개되지 않습니다.<br />
+        GPS 위치는 프라이버시를 위해 반경 약 500m 내로 살짝 흐려집니다.
+      </p>
+      <button id="btn-close-about" type="button"
+        class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
+        Close
+      </button>
     </div>
   </div>
 
@@ -619,13 +668,25 @@
       return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    // Fetch live earthlings from Supabase and merge with seed constellation
+    function normalizeDbComment(row) {
+      return {
+        id: String(row.id),
+        user_id: row.user_id || null,
+        author: row.author || 'Earthling',
+        lang: row.lang || detectLanguage(row.text),
+        text: row.text || '',
+        date: formatIsoDate(row.created_at),
+        fromDb: true
+      };
+    }
+
+    // Fetch live earthlings & multilingual comments from Supabase and merge with seed constellation
     async function loadEarthlingsFromSupabase() {
-      const commentsMap = loadLocalCommentsMap();
+      const localCommentsMap = loadLocalCommentsMap();
       const byId = new Map();
 
       SEED_EARTHLINGS.forEach(item => {
-        const localC = commentsMap[String(item.id)];
+        const localC = localCommentsMap[String(item.id)];
         byId.set(item.id, {
           ...item,
           comments: Array.isArray(localC) ? localC : (item.comments || []).map(c => ({ ...c }))
@@ -633,14 +694,20 @@
       });
 
       try {
-        const { data, error } = await sb
-          .from('earthlings')
-          .select('id, user_id, lat, lng, message, sns_url, era, color, pulses, created_at')
-          .order('created_at', { ascending: true });
+        const [lightsRes, commentsRes] = await Promise.all([
+          sb
+            .from('earthlings')
+            .select('id, user_id, lat, lng, message, sns_url, era, color, pulses, created_at')
+            .order('created_at', { ascending: true }),
+          sb
+            .from('comments')
+            .select('id, earthling_id, user_id, author, lang, text, created_at')
+            .order('created_at', { ascending: true })
+        ]);
 
-        if (!error && Array.isArray(data)) {
-          data.forEach(row => {
-            const localC = commentsMap[String(row.id)];
+        if (!lightsRes.error && Array.isArray(lightsRes.data)) {
+          lightsRes.data.forEach(row => {
+            const localC = localCommentsMap[String(row.id)];
             byId.set(row.id, {
               id: Number(row.id),
               user_id: row.user_id || null,
@@ -656,11 +723,132 @@
             });
           });
         }
+
+        // Merge real Supabase comments per earthling (deduplicating by id)
+        if (!commentsRes.error && Array.isArray(commentsRes.data)) {
+          const dbCommentsByLight = new Map();
+          commentsRes.data.forEach(row => {
+            const eid = Number(row.earthling_id);
+            if (!dbCommentsByLight.has(eid)) dbCommentsByLight.set(eid, []);
+            dbCommentsByLight.get(eid).push(normalizeDbComment(row));
+          });
+
+          byId.forEach((item, eid) => {
+            const dbList = dbCommentsByLight.get(eid) || [];
+            const seedItem = SEED_EARTHLINGS.find(s => s.id === eid);
+            const seedList = (!item.user_id && seedItem && Array.isArray(seedItem.comments))
+              ? seedItem.comments.map(c => ({ ...c }))
+              : [];
+            const seen = new Set();
+            item.comments = [...seedList, ...dbList].filter(c => {
+              if (seen.has(c.id)) return false;
+              seen.add(c.id);
+              return true;
+            });
+          });
+        }
       } catch (e) {}
 
       state.earthlings = Array.from(byId.values());
       updateUIForAuthAndLights();
       rebuildMarkers();
+
+      if (state.selectedId !== null) {
+        const openItem = state.earthlings.find(e => e.id === state.selectedId);
+        if (openItem) {
+          document.getElementById('detail-pulses').textContent = openItem.pulses;
+          renderCommentsList(openItem);
+        }
+      }
+    }
+
+    // Live global ripples via Supabase Realtime (new lights, pulses, multilingual notes)
+    let realtimeChannel = null;
+    function setupRealtimeChannel() {
+      if (realtimeChannel) return;
+      try {
+        realtimeChannel = sb
+          .channel('g9in-live-cosmos')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'earthlings' }, (payload) => {
+            if (payload.eventType === 'INSERT' && payload.new) {
+              const row = payload.new;
+              const existingIdx = state.earthlings.findIndex(e => e.id === Number(row.id));
+              const nextItem = {
+                id: Number(row.id),
+                user_id: row.user_id || null,
+                lat: Number(row.lat),
+                lng: Number(row.lng),
+                message: row.message || '',
+                sns: row.sns_url || '',
+                era: row.era === 'past' ? 'past' : 'present',
+                color: row.color || '#fbbf24',
+                date: formatIsoDate(row.created_at),
+                pulses: Number(row.pulses || 1),
+                comments: existingIdx >= 0 ? (state.earthlings[existingIdx].comments || []) : []
+              };
+              if (existingIdx >= 0) state.earthlings[existingIdx] = nextItem;
+              else state.earthlings.push(nextItem);
+              updateUIForAuthAndLights();
+              rebuildMarkers();
+              spawnPulse(nextItem.lat, nextItem.lng, nextItem.color);
+              if (!state.user || nextItem.user_id !== state.user.id) {
+                showToast(`✨ G9in#${nextItem.id} just lit up on Earth.`);
+              }
+            } else if (payload.eventType === 'UPDATE' && payload.new) {
+              const row = payload.new;
+              const target = state.earthlings.find(e => e.id === Number(row.id));
+              if (!target) return;
+              const prevPulses = target.pulses;
+              target.lat = Number(row.lat);
+              target.lng = Number(row.lng);
+              target.message = row.message || '';
+              target.sns = row.sns_url || '';
+              target.era = row.era === 'past' ? 'past' : 'present';
+              target.color = row.color || '#fbbf24';
+              target.pulses = Number(row.pulses || prevPulses);
+              rebuildMarkers();
+              if (target.pulses > prevPulses) {
+                spawnPulse(target.lat, target.lng, target.color);
+              }
+              if (state.selectedId === target.id) {
+                document.getElementById('detail-pulses').textContent = target.pulses;
+                document.getElementById('detail-message').textContent = `"${target.message}"`;
+              }
+            } else if (payload.eventType === 'DELETE' && payload.old) {
+              const delId = Number(payload.old.id);
+              state.earthlings = state.earthlings.filter(e => e.id !== delId);
+              if (state.selectedId === delId) closeDetailCard();
+              updateUIForAuthAndLights();
+              rebuildMarkers();
+            }
+          })
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, (payload) => {
+            const row = payload.new;
+            if (!row) return;
+            const target = state.earthlings.find(e => e.id === Number(row.earthling_id));
+            if (!target) return;
+            if (!Array.isArray(target.comments)) target.comments = [];
+            if (!target.comments.some(c => c.id === String(row.id))) {
+              target.comments.push(normalizeDbComment(row));
+              spawnPulse(target.lat, target.lng, target.color);
+              if (state.selectedId === target.id) renderCommentsList(target);
+            }
+          })
+          .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'comments' }, (payload) => {
+            const row = payload.old;
+            if (!row) return;
+            const delCid = String(row.id);
+            state.earthlings.forEach(item => {
+              if (!Array.isArray(item.comments)) return;
+              const before = item.comments.length;
+              item.comments = item.comments.filter(c => c.id !== delCid);
+              if (item.comments.length !== before && state.selectedId === item.id) {
+                renderCommentsList(item);
+              }
+            });
+          })
+          .subscribe();
+      } catch (e) {}
     }
 
     // ============================================================
@@ -1301,13 +1489,8 @@
     function refreshDetailOwnershipUI(item) {
       const owned = isMyLight(item);
       const ownerBadge = document.getElementById('detail-ownership-badge');
-      if (owned) {
-        ownerBadge.className = 'inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40 font-medium';
-        ownerBadge.innerHTML = '<i data-lucide="shield-check" class="w-2.5 h-2.5"></i><span>My Light</span>';
-      } else {
-        ownerBadge.className = 'inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-slate-800/90 text-slate-400 border border-slate-700/70';
-        ownerBadge.innerHTML = '<i data-lucide="lock" class="w-2.5 h-2.5"></i><span>View Only</span>';
-      }
+      // Keep other people's lights poetic & uncluttered (no cold 'View Only' badge)
+      ownerBadge.classList.toggle('hidden', !owned);
       document.getElementById('btn-edit-from-detail').classList.toggle('hidden', !owned);
       document.getElementById('btn-open-cert-from-detail').classList.toggle('hidden', !owned);
       document.getElementById('btn-share-other-link').classList.toggle('hidden', owned);
@@ -1328,7 +1511,8 @@
 
       listEl.innerHTML = comments.map((c, idx) => {
         const lang = c.lang || detectLanguage(c.text);
-        const delBtn = ownerCanModerate
+        const canDelete = ownerCanModerate || Boolean(state.user && c.user_id && c.user_id === state.user.id);
+        const delBtn = canDelete
           ? `<button type="button" class="btn-delete-comment px-1 text-[9px] text-rose-300 hover:text-rose-200" data-comment-idx="${idx}">✕</button>`
           : '';
         return `
@@ -1371,10 +1555,9 @@
       const eraEl = document.getElementById('detail-era');
       eraEl.textContent = item.era === 'past' ? 'I was G9in' : 'I am G9in';
       eraEl.className = item.era === 'past'
-        ? 'text-[10px] px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-400/25'
-        : 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/25';
+        ? 'text-[11px] text-violet-200/80'
+        : 'text-[11px] text-amber-200/80';
 
-      document.getElementById('detail-msg-lang').textContent = formatLangCode(detectLanguage(item.message));
       document.getElementById('detail-message').textContent = `"${item.message}"`;
       document.getElementById('detail-message-translated').classList.add('hidden');
 
@@ -1845,10 +2028,38 @@
     document.getElementById('btn-zoom-in').addEventListener('click', () => { setAutoRotate(false); map.zoomIn({ duration: 380 }); });
     document.getElementById('btn-zoom-out').addEventListener('click', () => { map.zoomOut({ duration: 380 }); });
 
+    // Drift: serendipitous journey to a stranger's glowing light
+    let lastDriftId = null;
+    document.getElementById('btn-drift').addEventListener('click', () => {
+      const pool = state.earthlings.filter(e =>
+        (state.filter === 'all' || e.era === state.filter) &&
+        e.id !== state.selectedId &&
+        e.id !== lastDriftId
+      );
+      const candidates = pool.length > 0
+        ? pool
+        : state.earthlings.filter(e => state.filter === 'all' || e.era === state.filter);
+      if (candidates.length === 0) return;
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      lastDriftId = picked.id;
+      selectEarthling(picked.id, 6.4);
+      showToast(`✨ Drifting to G9in#${picked.id}`);
+    });
+
+    // Quiet About modal
+    const aboutModal = document.getElementById('about-modal');
+    document.getElementById('btn-about').addEventListener('click', () => aboutModal.classList.remove('hidden'));
+    document.getElementById('btn-close-about').addEventListener('click', () => aboutModal.classList.add('hidden'));
+    aboutModal.addEventListener('click', (e) => {
+      if (e.target === aboutModal) aboutModal.classList.add('hidden');
+    });
+
     document.getElementById('btn-search-toggle').addEventListener('click', () => {
       const bar = document.getElementById('search-bar');
       bar.classList.toggle('hidden');
-      if (!bar.classList.contains('hidden')) document.getElementById('search-input').focus();
+      if (!bar.classList.contains('hidden')) {
+        setTimeout(() => document.getElementById('search-input').focus(), 40);
+      }
     });
 
     document.getElementById('search-form').addEventListener('submit', (e) => {
@@ -1904,12 +2115,23 @@
       if (url) fallbackCopy(url, 'SNS address copied.');
     });
 
-    document.getElementById('btn-resonate').addEventListener('click', () => {
+    document.getElementById('btn-resonate').addEventListener('click', async () => {
       const item = state.earthlings.find(e => e.id === state.selectedId);
       if (!item) return;
       item.pulses += 1;
       document.getElementById('detail-pulses').textContent = item.pulses;
       spawnPulse(item.lat, item.lng, item.color);
+
+      // Persist resonance to Supabase via secure RPC (if row exists in DB)
+      try {
+        const { data, error } = await sb.rpc('increment_pulse', { target_id: item.id });
+        if (!error && typeof data === 'number') {
+          item.pulses = data;
+          if (state.selectedId === item.id) {
+            document.getElementById('detail-pulses').textContent = item.pulses;
+          }
+        }
+      } catch (e) {}
     });
 
     document.getElementById('btn-translate-greeting').addEventListener('click', async () => {
@@ -1943,33 +2165,54 @@
       const delBtn = e.target.closest('.btn-delete-comment');
       if (delBtn) {
         const item = state.earthlings.find(x => x.id === state.selectedId);
-        if (!isMyLight(item)) return;
-        item.comments.splice(Number(delBtn.dataset.commentIdx), 1);
+        if (!item) return;
+        const idx = Number(delBtn.dataset.commentIdx);
+        const comment = item.comments[idx];
+        if (!comment) return;
+        const canDelete = isMyLight(item) || Boolean(state.user && comment.user_id && comment.user_id === state.user.id);
+        if (!canDelete) return;
+
+        if (comment.fromDb) {
+          const { error } = await sb.from('comments').delete().eq('id', comment.id);
+          if (error) {
+            showToast('Could not delete comment.');
+            return;
+          }
+        }
+        item.comments.splice(idx, 1);
         saveLocalComments(item.id, item.comments);
         renderCommentsList(item);
         return;
       }
+
       const btn = e.target.closest('.btn-translate-comment');
       if (!btn) return;
       const item = state.earthlings.find(x => x.id === state.selectedId);
-      const comment = item && item.comments[Number(btn.dataset.commentIdx)];
-      const outEl = btn.closest('[data-comment-idx]').querySelector('.comment-translated');
-      if (!comment || !outEl) return;
+      if (!item) return;
+      const idx = Number(btn.dataset.commentIdx);
+      const comment = item.comments[idx];
+      if (!comment) return;
+      const card = btn.closest('[data-comment-idx]');
+      const outEl = card && card.querySelector('.comment-translated');
+      if (!outEl) return;
       const tgt = state.translateTarget;
       if (!outEl.classList.contains('hidden') && outEl.dataset.target === tgt) {
         outEl.classList.add('hidden');
         return;
       }
-      btn.textContent = '…';
+      outEl.textContent = 'Translating…';
+      outEl.classList.remove('hidden');
       const res = await translateText(comment.text, comment.lang || detectLanguage(comment.text), tgt);
-      btn.textContent = '文A';
-      if (res.sameLang || res.error || !res.text) return;
+      if (res.sameLang || res.error || !res.text) {
+        outEl.classList.add('hidden');
+        showToast(res.sameLang ? 'Already in selected language.' : 'Translation unavailable.');
+        return;
+      }
       outEl.textContent = `↳ ${res.text}`;
       outEl.dataset.target = tgt;
-      outEl.classList.remove('hidden');
     });
 
-    document.getElementById('comment-form').addEventListener('submit', (e) => {
+    document.getElementById('comment-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const item = state.earthlings.find(x => x.id === state.selectedId);
       const input = document.getElementById('comment-input');
@@ -1980,16 +2223,48 @@
         return;
       }
       const myLight = getMyLight();
+      const author = myLight ? `G9in#${myLight.id}` : 'Earthling';
+      const lang = detectLanguage(text);
       if (!Array.isArray(item.comments)) item.comments = [];
-      item.comments.push({
-        id: `c-${Date.now()}`,
-        author: myLight ? `G9in#${myLight.id}` : 'Earthling',
-        lang: detectLanguage(text),
-        text,
-        date: todayString()
-      });
-      saveLocalComments(item.id, item.comments);
+
       input.value = '';
+      let savedComment = null;
+
+      // Save to Supabase comments table (falls back to local storage if SQL not run yet)
+      try {
+        const { data, error } = await sb
+          .from('comments')
+          .insert({
+            earthling_id: item.id,
+            user_id: state.user ? state.user.id : null,
+            author,
+            lang,
+            text
+          })
+          .select('id, earthling_id, user_id, author, lang, text, created_at')
+          .single();
+
+        if (!error && data) {
+          savedComment = normalizeDbComment(data);
+        }
+      } catch (err) {}
+
+      if (!savedComment) {
+        savedComment = {
+          id: `c-${Date.now()}`,
+          user_id: state.user ? state.user.id : null,
+          author,
+          lang,
+          text,
+          date: todayString(),
+          fromDb: false
+        };
+      }
+
+      if (!item.comments.some(c => c.id === savedComment.id)) {
+        item.comments.push(savedComment);
+      }
+      if (!savedComment.fromDb) saveLocalComments(item.id, item.comments);
       renderCommentsList(item);
       spawnPulse(item.lat, item.lng, item.color);
     });
@@ -1997,13 +2272,27 @@
     document.getElementById('btn-pick-on-globe').addEventListener('click', () => { closePlantModal(); setPlantMode(true); });
     document.getElementById('btn-cancel-plant-mode').addEventListener('click', () => setPlantMode(false));
 
+    // Softly blur GPS coordinates (~350m–750m radius) for user privacy
     document.getElementById('btn-gps-coords').addEventListener('click', () => {
       if (!navigator.geolocation) return showToast('GPS unavailable.');
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          state.pendingCoords = { lat: Number(pos.coords.latitude.toFixed(4)), lng: Number(pos.coords.longitude.toFixed(4)) };
+          const rawLat = pos.coords.latitude;
+          const rawLng = pos.coords.longitude;
+          const angle = Math.random() * Math.PI * 2;
+          const distDeg = 0.0032 + Math.random() * 0.0036; // ~350m to ~750m
+          const blurredLat = clamp(rawLat + Math.cos(angle) * distDeg, -85, 85);
+          const cosLat = Math.max(Math.cos(rawLat * (Math.PI / 180)), 0.25);
+          let blurredLng = rawLng + (Math.sin(angle) * distDeg) / cosLat;
+          if (blurredLng > 180) blurredLng -= 360;
+          if (blurredLng < -180) blurredLng += 360;
+
+          state.pendingCoords = {
+            lat: Number(blurredLat.toFixed(4)),
+            lng: Number(blurredLng.toFixed(4))
+          };
           syncCoordInputs();
-          showToast('GPS loaded.');
+          showToast('GPS loaded (softly blurred ~500m for privacy).');
         },
         () => showToast('Location permission denied.')
       );
@@ -2121,9 +2410,14 @@
 
     async function boot() {
       if (window.lucide) window.lucide.createIcons();
-      const { data } = await sb.auth.getUser();
-      state.user = data ? data.user : null;
+      try {
+        const { data } = await sb.auth.getUser();
+        state.user = data ? data.user : null;
+      } catch (e) {
+        state.user = null;
+      }
       await loadEarthlingsFromSupabase();
+      setupRealtimeChannel();
       requestAnimationFrame(animate);
     }
 
