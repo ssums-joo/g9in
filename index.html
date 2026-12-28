@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>G9in.com — I am G9in · I was G9in</title>
+  <!-- Domain Canonicalization Fallback: www.g9in.com -> https://g9in.com (preserves path, query & auth hash) -->
+  <script>
+    (function enforceCanonicalDomain() {
+      try {
+        if (window.location.hostname.toLowerCase() === 'www.g9in.com') {
+          var target = 'https://g9in.com' + window.location.pathname + window.location.search + window.location.hash;
+          window.location.replace(target);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <meta name="description" content="우리는 모두 잠시 지구에 머무는 여행자입니다. I am G9in · I was G9in — 지구 위에 나만의 작은 빛과 한 줄을 남겨보세요." />
   <meta name="theme-color" content="#030816" />
   <link rel="canonical" href="https://g9in.com/" />
@@ -194,11 +205,11 @@
     </div>
   </header>
 
-  <!-- Minimal Search Popover -->
+  <!-- Minimal Search Popover (supports #101–999 and auto-expanded #1000+) -->
   <div id="search-bar" class="hidden fixed top-16 right-4 sm:right-6 z-30 glass rounded-2xl p-2 w-60 animate-fade-up">
     <form id="search-form" class="flex items-center gap-2">
       <span class="text-xs text-amber-300 font-semibold pl-1.5 shrink-0">G9in#</span>
-      <input id="search-input" type="number" min="1" max="999" placeholder="101–999"
+      <input id="search-input" type="number" min="1" max="999999" placeholder="101+"
         class="bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none w-full" />
       <button type="submit" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-medium shrink-0">
         Go
@@ -227,7 +238,7 @@
 
   <!-- Bottom Floating Area: Selected Card + Clean Single Dock -->
   <div class="fixed bottom-2.5 sm:bottom-4 left-0 right-0 z-20 pointer-events-none px-3 sm:px-6 flex flex-col items-center gap-2.5">
-    <!-- Selected Light Detail Card (Spacious & Poetic: No View-Only/Lang Pill Clutter) -->
+    <!-- Selected Light Detail Card -->
     <div id="detail-card" class="hidden pointer-events-auto glass rounded-3xl p-5 sm:p-6 w-full max-w-md animate-fade-up max-h-[72vh] flex flex-col">
       <!-- Top Row: Pure G9in# Identity + Quiet 'My Light' Indicator (Owner Only) -->
       <div class="flex items-center justify-between gap-2 shrink-0">
@@ -253,7 +264,7 @@
         <p id="detail-message-translated" dir="auto" class="hidden mt-2 text-xs text-sky-300/90 leading-relaxed"></p>
       </div>
 
-      <!-- Quiet Metadata Line (Era · Coordinates · Date, No Pill Clutter) -->
+      <!-- Quiet Metadata Line (Era · Coordinates · Date) -->
       <div class="mt-3 flex items-center justify-between gap-2 text-[11px] text-slate-400 shrink-0">
         <div class="flex items-center gap-1.5 truncate">
           <span id="detail-era" class="text-amber-200/75 font-medium">I am G9in</span>
@@ -402,12 +413,12 @@
     </div>
   </div>
 
-  <!-- Minimal Create / Manage My Own Light Modal (Supabase RLS Protected) -->
+  <!-- Minimal Create / Manage My Own Light Modal (Supabase RLS & RPC Protected) -->
   <div id="plant-modal" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 w-full max-w-md animate-fade-up border border-slate-700/60 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <span id="modal-earthling-num" class="text-[11px] font-semibold text-amber-300 tracking-wider">MY LIGHT · RANDOM #101–999</span>
+          <span id="modal-earthling-num" class="text-[11px] font-semibold text-amber-300 tracking-wider">NEW LIGHT · RANDOM #101–999</span>
           <h2 id="modal-plant-title" class="text-base sm:text-lg font-bold text-white mt-0.5">Light Up Your Spot on Earth</h2>
         </div>
         <button id="btn-close-plant-modal" type="button" class="text-slate-400 hover:text-white p-1">
@@ -584,20 +595,36 @@
     import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs';
 
     // ============================================================
-    // 1. Supabase Client & Real-Only Auto Transition Settings
+    // 1. Canonical Domain, Auth Redirect & Supabase Client Settings
     // ============================================================
+    const CANONICAL_ORIGIN = 'https://g9in.com';
+    const PRODUCTION_HOSTS = new Set(['g9in.com', 'www.g9in.com']);
+
+    /**
+     * Always returns the canonical apex URL in production so Magic Link
+     * callbacks consistently match Supabase Allowed Redirect URLs.
+     * Localhost and staging preview domains remain supported seamlessly.
+     */
+    function getAuthRedirectUrl() {
+      const host = window.location.hostname.toLowerCase();
+      if (PRODUCTION_HOSTS.has(host)) {
+        return `${CANONICAL_ORIGIN}/`;
+      }
+      return window.location.origin + window.location.pathname;
+    }
+
     const SUPABASE_URL = 'https://btcufhublvylefgurcxw.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ykpIX1LEmVLaD92ni1m4YA_h_jG0okk';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ★ 실제 지구인이 이 숫자(기본 10명) 이상 모이면 예시 별빛(SEED_EARTHLINGS)을 자동으로 숨기고
-    //   100% 실제 지구인의 빛으로만 채웁니다. (지금 당장 실제 빛만 보고 싶다면 0으로 바꾸세요!)
+    // 실제 지구인이 이 숫자(기본 10명) 이상 모이면 예시 별빛(SEED_EARTHLINGS)을 자동으로 숨깁니다.
     const REAL_ONLY_THRESHOLD = 10;
 
     const COMMENTS_STORAGE_KEY = 'g9in_comments_v1';
     const ADMIN_RESERVED_MAX = 100;
-    const MIN_USER_ID = 101;
-    const MAX_USER_ID = 999;
+    const SEASON1_MIN_ID = 101;
+    const SEASON1_MAX_ID = 999;
+    const SEASON2_MAX_ID = 9999;
 
     const BLOCKED_PATTERNS = [
       /https?:\/\//i, /www\./i, /\.com|\.kr|\.net/i,
@@ -654,20 +681,56 @@
       return state.earthlings.find(e => e.user_id === state.user.id) || null;
     }
 
-    function getAvailableUserIds() {
-      // 실제 DB에 등록된 번호만 점유 처리 (예시 별빛 번호도 실제 사용자가 자연스럽게 이어받을 수 있음)
-      const usedReal = new Set(state.earthlings.filter(e => !e.isSeed).map(e => e.id));
-      const pool = [];
-      for (let id = MIN_USER_ID; id <= MAX_USER_ID; id++) {
-        if (!usedReal.has(id)) pool.push(id);
+    /**
+     * Computes the active number tier label dynamically.
+     * Actual allocation is executed atomically inside Supabase RPC (create_my_earthling):
+     *   - Season 1: #101–999 (random)
+     *   - Season 2: #1000–9999 (random, automatic overflow)
+     *   - Season 3+: #10000+ (sequential, infinite expansion)
+     */
+    function getActiveNumberRangeLabel() {
+      const realSeason1Count = state.earthlings.filter(
+        e => !e.isSeed && e.id >= SEASON1_MIN_ID && e.id <= SEASON1_MAX_ID
+      ).length;
+      if (realSeason1Count < (SEASON1_MAX_ID - SEASON1_MIN_ID + 1)) {
+        return '#101–999';
       }
-      return pool;
+      const realSeason2Count = state.earthlings.filter(
+        e => !e.isSeed && e.id > SEASON1_MAX_ID && e.id <= SEASON2_MAX_ID
+      ).length;
+      if (realSeason2Count < (SEASON2_MAX_ID - SEASON1_MAX_ID)) {
+        return '#1000–9999';
+      }
+      return '#10000+';
     }
 
-    function allocateRandomId() {
-      const pool = getAvailableUserIds();
-      if (pool.length === 0) return null;
-      return pool[Math.floor(Math.random() * pool.length)];
+    /**
+     * Fallback allocator used only if the server RPC (create_my_earthling) has not
+     * been deployed yet. Attempts Season 1 -> Season 2 -> Season 3+ safely.
+     */
+    function pickFallbackCandidateId(excludedIds = new Set()) {
+      const usedReal = new Set(state.earthlings.filter(e => !e.isSeed).map(e => e.id));
+      excludedIds.forEach(id => usedReal.add(id));
+
+      const s1Pool = [];
+      for (let id = SEASON1_MIN_ID; id <= SEASON1_MAX_ID; id++) {
+        if (!usedReal.has(id)) s1Pool.push(id);
+      }
+      if (s1Pool.length > 0) {
+        return s1Pool[Math.floor(Math.random() * s1Pool.length)];
+      }
+
+      const s2Pool = [];
+      for (let id = SEASON1_MAX_ID + 1; id <= SEASON2_MAX_ID; id++) {
+        if (!usedReal.has(id)) s2Pool.push(id);
+      }
+      if (s2Pool.length > 0) {
+        return s2Pool[Math.floor(Math.random() * s2Pool.length)];
+      }
+
+      let maxId = SEASON2_MAX_ID;
+      usedReal.forEach(id => { if (id > maxId) maxId = id; });
+      return maxId + 1;
     }
 
     function isOverlappingOtherLight(lat, lng, ignoreId = null) {
@@ -1031,7 +1094,6 @@
     // 2.5 Quiet Optional Starlight Sound (Default OFF · Web Audio API)
     // ============================================================
     let audioCtx = null;
-    // Soft C-major pentatonic upper frequencies for glass-chime feel
     const CHIME_SCALE_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
 
     function ensureAudioContext() {
@@ -1455,7 +1517,8 @@
 
       applyBasemapStyle(false);
 
-      const hashMatch = /^#?(\d{1,4})$/.exec(window.location.hash || '');
+      // Supports 1 to 6 digit G9in# deep links (e.g. #142, #1042, #10001)
+      const hashMatch = /^#?(\d{1,6})$/.exec(window.location.hash || '');
       if (hashMatch) {
         const target = state.earthlings.find(item => item.id === Number(hashMatch[1]));
         if (target) setTimeout(() => selectEarthling(target.id, 7.2), 350);
@@ -1501,6 +1564,7 @@
     // ============================================================
     function updateUIForAuthAndLights() {
       const myLight = getMyLight();
+      const rangeLabel = getActiveNumberRangeLabel();
       document.getElementById('total-count-badge').textContent = `${state.earthlings.length} Glowing`;
 
       const authDot = document.getElementById('auth-dot');
@@ -1511,11 +1575,11 @@
         const shortName = (state.user.email || 'Account').split('@')[0];
         authDot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
         authLabel.textContent = myLight ? `G9in#${myLight.id}` : shortName;
-        ctaText.textContent = myLight ? `My Light #${myLight.id}` : 'Light Up · #101–999';
+        ctaText.textContent = myLight ? `My Light #${myLight.id}` : `Light Up · ${rangeLabel}`;
       } else {
         authDot.className = 'h-1.5 w-1.5 rounded-full bg-slate-500';
         authLabel.textContent = 'Sign In';
-        ctaText.textContent = 'Light Up · #101–999';
+        ctaText.textContent = `Light Up · ${rangeLabel}`;
       }
 
       if (state.selectedId !== null) {
@@ -1530,6 +1594,7 @@
       const form = document.getElementById('auth-form');
       const accountView = document.getElementById('auth-account-view');
       const statusMsg = document.getElementById('auth-status-msg');
+      const rangeLabel = getActiveNumberRangeLabel();
 
       statusMsg.classList.add('hidden');
       if (state.user) {
@@ -1540,7 +1605,7 @@
         document.getElementById('account-email-text').textContent = state.user.email || '';
         document.getElementById('account-light-status').textContent = myLight
           ? `✨ Active Light: G9in#${myLight.id}`
-          : 'No light planted yet — ready to draw #101–999';
+          : `No light planted yet — ready to draw ${rangeLabel}`;
         document.getElementById('btn-account-my-light').textContent = myLight ? `Manage #${myLight.id}` : 'Light Up Now';
       } else {
         title.textContent = 'Sign In with Magic Link';
@@ -1573,7 +1638,7 @@
       const { error } = await sb.auth.signInWithOtp({
         email,
         options: {
-          emailRedirectTo: window.location.origin + window.location.pathname
+          emailRedirectTo: getAuthRedirectUrl()
         }
       });
 
@@ -1739,7 +1804,7 @@
     }
 
     // ============================================================
-    // 7. Create / Update / Delete My Light in Supabase (RLS)
+    // 7. Create / Update / Delete My Light in Supabase (RPC + RLS)
     // ============================================================
     function applyColorSelectionUI(hex) {
       state.pendingColor = hex || '#fbbf24';
@@ -1776,6 +1841,7 @@
       }
 
       const myLight = getMyLight();
+      const rangeLabel = getActiveNumberRangeLabel();
       const numLabel = document.getElementById('modal-earthling-num');
       const titleEl = document.getElementById('modal-plant-title');
       const submitText = document.getElementById('btn-submit-plant-text');
@@ -1806,7 +1872,7 @@
           applyColorSelectionUI(myLight.color || '#fbbf24');
         }
       } else {
-        numLabel.textContent = `NEW LIGHT · RANDOM #101–999`;
+        numLabel.textContent = `NEW LIGHT · RANDOM ${rangeLabel}`;
         titleEl.textContent = 'Light Up Your Spot on Earth';
         submitText.textContent = 'Draw Random G9in# & Save';
         dangerZone.classList.add('hidden');
@@ -1836,6 +1902,73 @@
     function closePlantModal() {
       document.getElementById('delete-confirm-box').classList.add('hidden');
       document.getElementById('plant-modal').classList.add('hidden');
+    }
+
+    /**
+     * Atomically creates a new earthling via server-side Supabase RPC (create_my_earthling).
+     * Automatically handles Season 1 (101-999) -> Season 2 (1000-9999) -> 10000+ without race conditions.
+     * Includes a retry fallback only when the RPC is not yet installed in the database.
+     */
+    async function createLightSafely({ lat, lng, message, snsUrl, era, color }) {
+      const { data: rpcData, error: rpcError } = await sb.rpc('create_my_earthling', {
+        p_lat: lat,
+        p_lng: lng,
+        p_message: message,
+        p_sns_url: snsUrl,
+        p_era: era,
+        p_color: color
+      });
+
+      if (!rpcError && rpcData) {
+        const createdRow = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+        if (createdRow && typeof createdRow.id !== 'undefined') {
+          return Number(createdRow.id);
+        }
+      }
+
+      // Check if RPC function is missing in Supabase (PGRST202 / 42883)
+      const isMissingRpc = Boolean(
+        rpcError && (
+          rpcError.code === 'PGRST202' ||
+          rpcError.code === '42883' ||
+          /create_my_earthling/i.test(rpcError.message || '')
+        )
+      );
+
+      if (rpcError && !isMissingRpc) {
+        throw rpcError;
+      }
+
+      // Temporary resilience fallback before supabase_setup.sql is applied:
+      // retries up to 5 times on PK collision across Season 1 -> Season 2 -> 10000+
+      const triedIds = new Set();
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const candidateId = pickFallbackCandidateId(triedIds);
+        triedIds.add(candidateId);
+
+        const { error: insertErr } = await sb
+          .from('earthlings')
+          .insert({
+            id: candidateId,
+            user_id: state.user.id,
+            lat,
+            lng,
+            message,
+            sns_url: snsUrl,
+            era,
+            color,
+            pulses: 1
+          });
+
+        if (!insertErr) {
+          return candidateId;
+        }
+        // Only retry on unique PK conflict (23505)
+        if (insertErr.code !== '23505') {
+          throw insertErr;
+        }
+      }
+      throw new Error('Could not allocate a number due to high traffic. Please try again.');
     }
 
     document.getElementById('plant-form').addEventListener('submit', async (e) => {
@@ -1904,25 +2037,15 @@
           selectEarthling(myLight.id, Math.max(map.getZoom(), 9));
           showToast(`Saved changes to G9in#${myLight.id}.`);
         } else {
-          const assignedId = allocateRandomId();
-          if (assignedId === null) {
-            throw new Error('All personal numbers (101–999) are currently full.');
-          }
-          const { error } = await sb
-            .from('earthlings')
-            .insert({
-              id: assignedId,
-              user_id: state.user.id,
-              lat: Number(latVal.toFixed(4)),
-              lng: Number(lngVal.toFixed(4)),
-              message: text,
-              sns_url: parsedSns ? parsedSns.url : '',
-              era,
-              color: state.pendingColor,
-              pulses: 1
-            });
+          const assignedId = await createLightSafely({
+            lat: Number(latVal.toFixed(4)),
+            lng: Number(lngVal.toFixed(4)),
+            message: text,
+            snsUrl: parsedSns ? parsedSns.url : '',
+            era,
+            color: state.pendingColor
+          });
 
-          if (error) throw error;
           await loadEarthlingsFromSupabase();
           closePlantModal();
           selectEarthling(assignedId, 9.5);
@@ -2055,6 +2178,7 @@
       const accent = item.color || '#fbbf24';
       const slogan = item.era === 'past' ? 'I was G9in.' : 'I am G9in.';
       const snsInfo = parseSnsAddress(item.sns);
+      const idLabel = `G9in#${item.id}`;
 
       const bg = ctx.createLinearGradient(0, 0, W, H);
       bg.addColorStop(0, '#030816'); bg.addColorStop(0.5, '#071329'); bg.addColorStop(1, '#02050d');
@@ -2075,8 +2199,9 @@
       if (isStory) {
         drawMiniGlobe(ctx, W / 2, padY + 380, 210, item);
         const heroY = padY + 710;
-        ctx.fillStyle = '#ffffff'; ctx.font = '700 102px Inter, "Noto Sans KR", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`G9in#${item.id}`, W / 2, heroY);
+        const heroFontSize = idLabel.length > 9 ? 86 : 102;
+        ctx.fillStyle = '#ffffff'; ctx.font = `700 ${heroFontSize}px Inter, "Noto Sans KR", sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(idLabel, W / 2, heroY, innerW);
         ctx.fillStyle = '#bae6fd'; ctx.font = '400 34px Inter, sans-serif';
         ctx.fillText(slogan, W / 2, heroY + 54);
 
@@ -2101,8 +2226,9 @@
         ctx.fillStyle = '#7dd3fc'; ctx.font = '600 26px Inter, sans-serif';
         ctx.fillText(`g9in.com/#${item.id}`, W / 2, padY + cardH - 76);
       } else {
-        ctx.fillStyle = '#ffffff'; ctx.font = '700 82px Inter, "Noto Sans KR", sans-serif'; ctx.textAlign = 'left';
-        ctx.fillText(`G9in#${item.id}`, innerX, headerY + 130);
+        const squareFontSize = idLabel.length > 9 ? 68 : 82;
+        ctx.fillStyle = '#ffffff'; ctx.font = `700 ${squareFontSize}px Inter, "Noto Sans KR", sans-serif`; ctx.textAlign = 'left';
+        ctx.fillText(idLabel, innerX, headerY + 130, innerW - 270);
         ctx.fillStyle = '#bae6fd'; ctx.font = '400 28px Inter, sans-serif';
         ctx.fillText(slogan, innerX, headerY + 176);
         ctx.fillStyle = '#94a3b8'; ctx.font = '500 20px monospace';
@@ -2127,7 +2253,7 @@
 
     function buildSnsCaption(item) {
       const slogan = item.era === 'past' ? 'I was G9in.' : 'I am G9in.';
-      return `${slogan} ✨\n[G9in#${item.id}] "${item.message}"\n📍 ${formatCoords(item.lat, item.lng)}\n🌐 https://g9in.com/#${item.id}\n#G9in #Earthling`;
+      return `${slogan} ✨\n[G9in#${item.id}] "${item.message}"\n📍 ${formatCoords(item.lat, item.lng)}\n🌐 ${CANONICAL_ORIGIN}/#${item.id}\n#G9in #Earthling`;
     }
 
     function refreshCertModalPreview() {
@@ -2221,6 +2347,7 @@
     document.getElementById('search-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const num = Number(document.getElementById('search-input').value);
+      if (!num || isNaN(num)) return;
       if (num >= 1 && num <= ADMIN_RESERVED_MAX) {
         showToast(`G9in#1–#${ADMIN_RESERVED_MAX} are reserved for admin.`);
         return;
@@ -2263,7 +2390,7 @@
 
     document.getElementById('btn-share-other-link').addEventListener('click', () => {
       const item = state.earthlings.find(e => e.id === state.selectedId);
-      if (item) fallbackCopy(`https://g9in.com/#${item.id}`, `Copied link to G9in#${item.id}.`);
+      if (item) fallbackCopy(`${CANONICAL_ORIGIN}/#${item.id}`, `Copied link to G9in#${item.id}.`);
     });
 
     document.getElementById('btn-copy-sns').addEventListener('click', () => {
