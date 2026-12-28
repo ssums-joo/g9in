@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G9in.com OG 썸네일 &amp; 파비콘 생성기</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background: radial-gradient(ellipse at 50% 0%, #091834 0%, #030712 65%);
+      color: #f8fafc;
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .glass {
+      background: rgba(9, 17, 34, 0.8);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .glow-btn {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #fbbf24 100%);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-7 sm:py-10 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-semibold text-amber-300 tracking-wider uppercase mb-1.5">
+          <span class="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fbbf24]"></span>
+          <span>G9in.com Brand Kit</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+          OG 공유 썸네일 &amp; 파비콘 원클릭 생성기
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          아래 버튼으로 PNG 파일 3개를 다운로드해 GitHub 저장소(루트 폴더)에 그대로 올리면 카카오톡·X·인스타 DM 미리보기와 탭 아이콘이 완성됩니다.
+        </p>
+      </div>
+      <button id="btn-download-all" type="button"
+        class="glow-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 hover:brightness-105 active:scale-[0.98] transition shrink-0">
+        ✨ 이미지 3종 한 번에 다운로드
+      </button>
+    </div>
+
+    <!-- Main OG Image Preview & Customizer -->
+    <div class="glass rounded-3xl p-4 sm:p-6 space-y-5 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-white">1) 링크 공유 썸네일 (<code class="text-sky-300">og-image.png</code> · 1200×630)</h2>
+          <p class="text-xs text-slate-400">문구를 바꾸면 썸네일에 실시간으로 반영됩니다.</p>
+        </div>
+        <button id="btn-download-og" type="button"
+          class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-xs font-semibold text-sky-200 transition self-start sm:self-auto">
+          og-image.png 다운로드
+        </button>
+      </div>
+
+      <!-- Canvas Wrapper (1200x630 aspect ratio) -->
+      <div class="rounded-2xl overflow-hidden border border-slate-700/70 bg-slate-950 shadow-2xl">
+        <canvas id="og-canvas" width="1200" height="630" class="w-full h-auto block"></canvas>
+      </div>
+
+      <!-- Optional Text Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div>
+          <label for="input-subtitle-kr" class="block text-[11px] font-medium text-slate-400 mb-1">한국어 감성 문구</label>
+          <input id="input-subtitle-kr" type="text" value="우리는 모두 잠시 지구에 머무는 여행자입니다."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-sky-400 focus:outline-none text-xs sm:text-sm text-white" />
+        </div>
+        <div>
+          <label for="input-subtitle-en" class="block text-[11px] font-medium text-slate-400 mb-1">영문 보조 문구</label>
+          <input id="input-subtitle-en" type="text" value="Leave a quiet light on Earth."
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700/80 focus:border-sky-400 focus:outline-none text-xs sm:text-sm text-white" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Favicons + SNS Share Mockups -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Favicon & Apple Touch Icon -->
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-white">2) 탭 아이콘 &amp; 모바일 홈 아이콘</h2>
+          <p class="text-xs text-slate-400 mt-0.5">브라우저 탭과 아이폰·안드로이드 홈 화면에 표시됩니다.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- favicon.png -->
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 flex flex-col items-center text-center gap-3">
+            <canvas id="favicon-canvas" width="64" height="64" class="w-16 h-16 rounded-2xl border border-white/10 shadow-lg"></canvas>
+            <div>
+              <div class="text-xs font-semibold text-white font-mono">favicon.png</div>
+              <div class="text-[11px] text-slate-400">64×64 · 브라우저 탭</div>
+            </div>
+            <button id="btn-download-fav" type="button"
+              class="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-slate-100 transition">
+              다운로드
+            </button>
+          </div>
+
+          <!-- apple-touch-icon.png -->
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 flex flex-col items-center text-center gap-3">
+            <canvas id="apple-canvas" width="180" height="180" class="w-16 h-16 rounded-2xl border border-white/10 shadow-lg"></canvas>
+            <div>
+              <div class="text-xs font-semibold text-white font-mono">apple-touch-icon.png</div>
+              <div class="text-[11px] text-slate-400">180×180 · 모바일 홈</div>
+            </div>
+            <button id="btn-download-apple" type="button"
+              class="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-slate-100 transition">
+              다운로드
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KakaoTalk / SNS Share Preview Mockup -->
+      <div class="glass rounded-3xl p-5 space-y-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-white">3) 카카오톡 · DM 공유 시 실제 모습</h2>
+          <p class="text-xs text-slate-400 mt-0.5"><code class="text-amber-200">https://g9in.com</code> 링크를 보냈을 때 뜨는 카드 미리보기입니다.</p>
+        </div>
+
+        <div class="rounded-2xl bg-[#b2c7d9] p-4 flex justify-end">
+          <div class="w-full max-w-[270px] rounded-xl overflow-hidden bg-white text-slate-900 shadow-lg">
+            <img id="kakao-preview-img" alt="OG Preview" class="w-full aspect-[1200/630] object-cover bg-slate-950 block" />
+            <div class="p-3 space-y-0.5">
+              <div class="text-xs font-bold text-slate-900 truncate">G9in.com — I am G9in · I was G9in</div>
+              <div id="kakao-preview-desc" class="text-[11px] text-slate-500 line-clamp-2 leading-snug">
+                우리는 모두 잠시 지구에 머무는 여행자입니다. 오늘 당신의 작은 빛을 지구에 남겨보세요.
+              </div>
+              <div class="text-[10px] text-slate-400 pt-1 font-mono">g9in.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 border border-sky-400/40 text-xs font-medium text-sky-100 shadow-xl"></div>
+
+  <script>
+    const ogCanvas = document.getElementById('og-canvas');
+    const favCanvas = document.getElementById('favicon-canvas');
+    const appleCanvas = document.getElementById('apple-canvas');
+    const kakaoImg = document.getElementById('kakao-preview-img');
+    const subKrInput = document.getElementById('input-subtitle-kr');
+    const subEnInput = document.getElementById('input-subtitle-en');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // Deterministic star seed so redraws stay steady
+    const STAR_POINTS = Array.from({ length: 140 }, (_, i) => {
+      const s1 = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+      const s2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+      const s3 = Math.sin(i * 419.2 + 71.9) * 43758.5453;
+      return {
+        x: (s1 - Math.floor(s1)),
+        y: (s2 - Math.floor(s2)),
+        r: 0.6 + (s3 - Math.floor(s3)) * 1.4,
+        a: 0.22 + (s3 - Math.floor(s3)) * 0.65
+      };
+    });
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function drawOgImage() {
+      const ctx = ogCanvas.getContext('2d');
+      const W = 1200, H = 630;
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Deep Cosmic Gradient
+      const bg = ctx.createRadialGradient(860, 315, 40, 620, 315, 920);
+      bg.addColorStop(0, '#0c2348');
+      bg.addColorStop(0.45, '#051024');
+      bg.addColorStop(1, '#02050d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle ambient golden nebula glow
+      const warmNebula = ctx.createRadialGradient(200, 140, 10, 200, 140, 420);
+      warmNebula.addColorStop(0, 'rgba(251, 191, 36, 0.08)');
+      warmNebula.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = warmNebula;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Twinkling Starfield
+      STAR_POINTS.forEach(s => {
+        ctx.fillStyle = `rgba(226, 232, 240, ${s.a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 3. Poetic 3D Night Globe on the Right
+      const cx = 925, cy = 325, R = 245;
+
+      // Atmosphere outer halo
+      const halo = ctx.createRadialGradient(cx, cy, R * 0.86, cx, cy, R * 1.42);
+      halo.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+      halo.addColorStop(0.42, 'rgba(129, 140, 248, 0.14)');
+      halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.42, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clipped Globe Sphere
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+
+      const sphereGrad = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.08, cx, cy, R * 1.15);
+      sphereGrad.addColorStop(0, '#183f72');
+      sphereGrad.addColorStop(0.48, '#0b1e3f');
+      sphereGrad.addColorStop(1, '#030816');
+      ctx.fillStyle = sphereGrad;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+      // Delicate Graticule (Latitude / Longitude Curves)
+      const tilt = 22 * Math.PI / 180;
+      const proj = (latDeg, lonDeg) => {
+        const lat = latDeg * Math.PI / 180;
+        const lon = lonDeg * Math.PI / 180;
+        const cl = Math.cos(lat), sl = Math.sin(lat);
+        const x0 = cl * Math.sin(lon);
+        const y0 = sl;
+        const z0 = cl * Math.cos(lon);
+        const y1 = y0 * Math.cos(tilt) - z0 * Math.sin(tilt);
+        const z1 = y0 * Math.sin(tilt) + z0 * Math.cos(tilt);
+        return { x: cx + x0 * R, y: cy - y1 * R, z: z1 };
+      };
+
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.15)';
+      ctx.lineWidth = 1.2;
+      for (let lat = -60; lat <= 60; lat += 30) {
+        let started = false;
+        ctx.beginPath();
+        for (let lon = -180; lon <= 180; lon += 6) {
+          const p = proj(lat, lon);
+          if (p.z >= 0) {
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          } else started = false;
+        }
+        ctx.stroke();
+      }
+      for (let lon = -150; lon <= 180; lon += 30) {
+        let started = false;
+        ctx.beginPath();
+        for (let lat = -85; lat <= 85; lat += 5) {
+          const p = proj(lat, lon);
+          if (p.z >= 0) {
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          } else started = false;
+        }
+        ctx.stroke();
+      }
+
+      // Glowing G9in Lights Across the Globe
+      const lights = [
+        { lat: 37, lon: 18, color: '#fbbf24', size: 1.35 },
+        { lat: 35, lon: 36, color: '#38bdf8', size: 1.05 },
+        { lat: 48, lon: -32, color: '#a78bfa', size: 1.05 },
+        { lat: 22, lon: -8, color: '#fbbf24', size: 0.9 },
+        { lat: 12, lon: 48, color: '#34d399', size: 0.95 },
+        { lat: -18, lon: 22, color: '#fb7185', size: 0.9 },
+        { lat: -32, lon: 55, color: '#38bdf8', size: 0.85 },
+        { lat: 55, lon: -12, color: '#fbbf24', size: 0.95 },
+        { lat: 5, lon: -42, color: '#fb7185', size: 0.85 },
+        { lat: 41, lon: 2, color: '#34d399', size: 0.9 }
+      ];
+
+      lights.forEach(l => {
+        const p = proj(l.lat, l.lon);
+        if (p.z <= 0.05) return;
+        const glowR = 26 * l.size;
+        const g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, glowR);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.24, hexToRgba(l.color, 0.9));
+        g.addColorStop(0.55, hexToRgba(l.color, 0.25));
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.2 * l.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Subtle Rim Lighting
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R - 1, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Minimal Left Editorial Typography
+      const leftX = 88;
+
+      // Top Brand Pill
+      ctx.fillStyle = '#fbbf24';
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.arc(leftX + 8, 128, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 26px Inter, "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('G9in.com', leftX + 28, 129);
+
+      // Main Poetic Headline
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 78px Inter, -apple-system, sans-serif';
+      ctx.fillText('I am G9in.', leftX, 246);
+
+      ctx.fillStyle = '#7dd3fc';
+      ctx.font = '300 68px Inter, -apple-system, sans-serif';
+      ctx.fillText('I was G9in.', leftX, 330);
+
+      // Subtitle Lines
+      const krText = (subKrInput.value || '').trim();
+      const enText = (subEnInput.value || '').trim();
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '400 25px "Noto Sans KR", Inter, sans-serif';
+      ctx.fillText(krText, leftX, 426, 560);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '400 21px Inter, sans-serif';
+      ctx.fillText(enText, leftX, 468, 560);
+
+      // Clean Bottom Minimal Tag
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.fillRect(leftX, 514, 180, 1.5);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = '500 20px Inter, monospace';
+      ctx.fillText('https://g9in.com', leftX, 548);
+
+      // Subtle Outer Frame Line
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+
+      // Update Kakao preview image
+      kakaoImg.src = ogCanvas.toDataURL('image/png');
+      document.getElementById('kakao-preview-desc').textContent = krText || '오늘 당신의 작은 빛을 지구에 남겨보세요.';
+    }
+
+    function drawIconCanvas(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+
+      // Rounded cosmic square background
+      const r = size * 0.24;
+      ctx.beginPath();
+      ctx.moveTo(r, 0);
+      ctx.lineTo(size - r, 0);
+      ctx.quadraticCurveTo(size, 0, size, r);
+      ctx.lineTo(size, size - r);
+      ctx.quadraticCurveTo(size, size, size - r, size);
+      ctx.lineTo(r, size);
+      ctx.quadraticCurveTo(0, size, 0, size - r);
+      ctx.lineTo(0, r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.closePath();
+
+      const bg = ctx.createRadialGradient(size * 0.5, size * 0.45, size * 0.06, size * 0.5, size * 0.5, size * 0.72);
+      bg.addColorStop(0, '#0f284f');
+      bg.addColorStop(0.55, '#050d20');
+      bg.addColorStop(1, '#02050d');
+      ctx.fillStyle = bg;
+      ctx.fill();
+
+      // Subtle Orbit Ring
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.26)';
+      ctx.lineWidth = Math.max(1.2, size * 0.018);
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.5, size * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Warm Glowing Center Light
+      const g = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.02, size * 0.5, size * 0.5, size * 0.34);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.28, 'rgba(251, 191, 36, 0.92)');
+      g.addColorStop(0.6, 'rgba(56, 189, 248, 0.28)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.5, size * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bright Star Core
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.5, size * 0.095, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function downloadCanvas(canvas, filename) {
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    document.getElementById('btn-download-og').addEventListener('click', () => {
+      downloadCanvas(ogCanvas, 'og-image.png');
+      showToast('og-image.png (1200×630) 다운로드 완료!');
+    });
+
+    document.getElementById('btn-download-fav').addEventListener('click', () => {
+      downloadCanvas(favCanvas, 'favicon.png');
+      showToast('favicon.png (64×64) 다운로드 완료!');
+    });
+
+    document.getElementById('btn-download-apple').addEventListener('click', () => {
+      downloadCanvas(appleCanvas, 'apple-touch-icon.png');
+      showToast('apple-touch-icon.png (180×180) 다운로드 완료!');
+    });
+
+    document.getElementById('btn-download-all').addEventListener('click', () => {
+      downloadCanvas(ogCanvas, 'og-image.png');
+      setTimeout(() => downloadCanvas(favCanvas, 'favicon.png'), 280);
+      setTimeout(() => downloadCanvas(appleCanvas, 'apple-touch-icon.png'), 560);
+      showToast('✨ 이미지 3종 다운로드를 시작했습니다!');
+    });
+
+    subKrInput.addEventListener('input', drawOgImage);
+    subEnInput.addEventListener('input', drawOgImage);
+
+    // Wait for web fonts then render crisp canvases
+    function renderAll() {
+      drawOgImage();
+      drawIconCanvas(favCanvas, 64);
+      drawIconCanvas(appleCanvas, 180);
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(renderAll);
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+</html>
