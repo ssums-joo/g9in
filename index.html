@@ -1547,7 +1547,7 @@
     resizeSpaceBg();
 
     // ============================================================
-    // 5. ② 3D Globe Engine (MapLibre Zero-Texture + Radiant Clusters + ⑤ Tile Recovery + Canvas Fallback)
+    // 5. ② 3D Globe Engine (MapLibre Zero-Texture + Radiant Clusters + ⑤ Tile Recovery + Mobile WebGL Optimization)
     // ============================================================
     let map = null;
     let mapReady = false;
@@ -1669,40 +1669,68 @@
         map.triggerRepaint();
       };
 
-      if (!animateTransition) { commitLayers(); return; }
+      if (!animateTransition) {
+        fadeOverlay.style.opacity = '0';
+        commitLayers();
+        return;
+      }
 
+      // Mobile WebGL optimization: keep preserveDrawingBuffer=false and capture snapshot inside 'render'
       const seq = ++styleSwitchSeq;
       isSwitchingBasemap = true;
-      let snapshotOk = false;
-      try {
-        const glCanvas = map.getCanvas();
-        if (glCanvas && glCanvas.width > 0 && glCanvas.height > 0) {
-          fadeOverlay.width = glCanvas.width; fadeOverlay.height = glCanvas.height;
-          fadeCtx.clearRect(0, 0, fadeOverlay.width, fadeOverlay.height);
-          fadeCtx.drawImage(glCanvas, 0, 0);
-          fadeOverlay.style.transition = 'none';
-          fadeOverlay.style.opacity = '1';
-          void fadeOverlay.offsetWidth;
-          snapshotOk = true;
-        }
-      } catch (e) {}
+      let handled = false;
 
-      commitLayers();
-      if (!snapshotOk) { isSwitchingBasemap = false; return; }
+      const captureAndSwitch = () => {
+        if (handled || seq !== styleSwitchSeq) return;
+        handled = true;
 
-      let revealed = false;
-      const reveal = () => {
-        if (revealed || seq !== styleSwitchSeq) return;
-        revealed = true;
-        requestAnimationFrame(() => {
-          if (seq !== styleSwitchSeq) return;
-          fadeOverlay.style.transition = 'opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
+        let snapshotOk = false;
+        try {
+          const glCanvas = map.getCanvas();
+          if (glCanvas && glCanvas.width > 0 && glCanvas.height > 0) {
+            fadeOverlay.width = glCanvas.width;
+            fadeOverlay.height = glCanvas.height;
+            fadeCtx.clearRect(0, 0, fadeOverlay.width, fadeOverlay.height);
+            fadeCtx.drawImage(glCanvas, 0, 0);
+            fadeOverlay.style.transition = 'none';
+            fadeOverlay.style.opacity = '1';
+            void fadeOverlay.offsetWidth;
+            snapshotOk = true;
+          }
+        } catch (e) {}
+
+        commitLayers();
+        if (!snapshotOk) {
           fadeOverlay.style.opacity = '0';
-          setTimeout(() => { if (seq === styleSwitchSeq) isSwitchingBasemap = false; }, 440);
-        });
+          isSwitchingBasemap = false;
+          return;
+        }
+
+        let revealed = false;
+        const reveal = () => {
+          if (revealed || seq !== styleSwitchSeq) return;
+          revealed = true;
+          requestAnimationFrame(() => {
+            if (seq !== styleSwitchSeq) return;
+            fadeOverlay.style.transition = 'opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
+            fadeOverlay.style.opacity = '0';
+            setTimeout(() => { if (seq === styleSwitchSeq) isSwitchingBasemap = false; }, 440);
+          });
+        };
+        map.once('idle', reveal);
+        setTimeout(reveal, 950);
       };
-      map.once('idle', reveal);
-      setTimeout(reveal, 950);
+
+      map.once('render', captureAndSwitch);
+      map.triggerRepaint();
+      setTimeout(() => {
+        if (!handled && seq === styleSwitchSeq) {
+          handled = true;
+          fadeOverlay.style.opacity = '0';
+          commitLayers();
+          isSwitchingBasemap = false;
+        }
+      }, 250);
     }
 
     // Interactive 3D Canvas Globe Fallback (Guaranteed preview & offline resilience)
@@ -2006,7 +2034,7 @@
           zoom: 1.85,
           minZoom: 1.0,
           maxZoom: 18,
-          canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true },
+          canvasContextAttributes: { antialias: true, preserveDrawingBuffer: false },
           attributionControl: { compact: true }
         });
       } catch (e) {
