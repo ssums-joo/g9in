@@ -2081,39 +2081,50 @@
         paint: { 'circle-radius': 18, 'circle-opacity': 0 }
       });
 
-      // 클러스터(뭉친 별빛 숫자 원) 레이어
+    // 클러스터(뭉친 별빛 → 숫자 없이 더 강하게 빛나는 별빛으로 표현)
       map.addLayer({
         id: 'g9in-cluster-glow', type: 'circle', source: 'g9in-lights',
         filter: ['has', 'point_count'],
         paint: {
-          'circle-color': ['step', ['get', 'point_count'], '#38bdf8', 10, '#818cf8', 50, '#fbbf24'],
-          'circle-radius': ['step', ['get', 'point_count'], 18, 10, 22, 50, 27],
-          'circle-blur': 0.9,
-          'circle-opacity': 0.45
+          'circle-color': ['step', ['get', 'point_count'], '#fbbf24', 10, '#fde047', 50, '#fef08a'],
+          'circle-radius': ['step', ['get', 'point_count'], 24, 5, 30, 15, 38, 50, 48],
+          'circle-blur': 0.95,
+          'circle-opacity': ['step', ['get', 'point_count'], 0.72, 5, 0.8, 15, 0.88]
         }
       });
 
+      map.addLayer({
+        id: 'g9in-cluster-mid', type: 'circle', source: 'g9in-lights',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-color': '#fef9c3',
+          'circle-radius': ['step', ['get', 'point_count'], 12, 5, 15, 15, 20, 50, 26],
+          'circle-blur': 0.7,
+          'circle-opacity': 0.92
+        }
+      });
+
+      map.addLayer({
+        id: 'g9in-cluster-star', type: 'circle', source: 'g9in-lights',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-color': '#ffffff',
+          'circle-radius': ['step', ['get', 'point_count'], 4.5, 5, 5.8, 15, 7.2, 50, 9.0],
+          'circle-stroke-color': '#fbbf24',
+          'circle-stroke-width': 2.0,
+          'circle-stroke-opacity': 0.95,
+          'circle-opacity': 1.0
+        }
+      });
+
+      // 눈에 보이지 않는 넉넉한 클릭 영역 (강한 불빛을 누르면 확대되어 펼쳐짐)
       map.addLayer({
         id: 'g9in-cluster-core', type: 'circle', source: 'g9in-lights',
         filter: ['has', 'point_count'],
         paint: {
-          'circle-color': 'rgba(7, 15, 32, 0.88)',
-          'circle-radius': ['step', ['get', 'point_count'], 11, 10, 13.5, 50, 16.5],
-          'circle-stroke-color': ['step', ['get', 'point_count'], '#7dd3fc', 10, '#c4b5fd', 50, '#fcd34d'],
-          'circle-stroke-width': 1.6
+          'circle-radius': 24,
+          'circle-opacity': 0
         }
-      });
-
-      map.addLayer({
-        id: 'g9in-cluster-count', type: 'symbol', source: 'g9in-lights',
-        filter: ['has', 'point_count'],
-        layout: {
-          'text-field': ['get', 'point_count_abbreviated'],
-          'text-font': ['Noto Sans Bold'],
-          'text-size': 10.5,
-          'text-allow-overlap': true
-        },
-        paint: { 'text-color': '#f8fafc' }
       });
 
       // 기본 글리프 텍스트 라벨 (캔버스 텍스처 미사용 → 모바일 WebGL 메모리 크래시 방지)
