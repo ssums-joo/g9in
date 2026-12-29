@@ -3311,6 +3311,7 @@
         if (event === 'SIGNED_IN' && state.user && state.user.id !== prev) {
           await loadEarthlingsFromSupabase();
           const myL = getMyLight(); showToast(myL ? t('welcomeBackToast', myL.id) : t('signedInReadyToast'));
+          restorePendingLightDraftIfAny();
         }
       });
     }
