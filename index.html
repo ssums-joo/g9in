@@ -4239,6 +4239,236 @@
       setTimeout(() => scheduleSync(true), 1200);
       setTimeout(() => scheduleSync(false), 3200);
     })();
+        // ============================================================
+    // Collapsible Intro Bar (Starts Folded · Zero Earth Obstruction)
+    // ============================================================
+    (() => {
+      if (window.__g9inCollapsibleIntroLoaded) return;
+      window.__g9inCollapsibleIntroLoaded = true;
+
+      const CLOSED_KEY = 'g9in_intro_closed_v2';
+      let isCollapsed = true; // 기본값: 지구를 절대 가리지 않는 '접힌 한 줄' 상태
+      let cardEl = null;
+
+      function isKo() {
+        return (typeof state !== 'undefined' && state && state.lang === 'ko') || document.documentElement.lang === 'ko';
+      }
+
+      function readClosed() {
+        try {
+          return typeof safeStorage !== 'undefined' ? safeStorage.getItem(CLOSED_KEY) === '1' : false;
+        } catch (e) { return false; }
+      }
+
+      function writeClosed(val) {
+        try {
+          if (typeof safeStorage !== 'undefined') safeStorage.setItem(CLOSED_KEY, val ? '1' : '0');
+        } catch (e) {}
+      }
+
+      function ensureIntroCardDOM() {
+        // 기존 한 줄 안내(welcome-whisper)와 중복 노출 방지
+        const oldWhisper = document.getElementById('welcome-whisper');
+        if (oldWhisper) oldWhisper.classList.add('hidden');
+
+        cardEl = document.getElementById('g9in-intro-card');
+        if (!cardEl) {
+          const dock = document.querySelector('.pill.dock');
+          if (!dock || !dock.parentElement) return null;
+          cardEl = document.createElement('div');
+          cardEl.id = 'g9in-intro-card';
+          cardEl.className = 'hidden glass animate-fade-up';
+          dock.parentElement.insertBefore(cardEl, dock);
+        }
+
+        // 접기/펼치기 전용 구조로 깔끔하게 구성 (1회만 생성)
+        if (cardEl.dataset.collapsibleReady !== '1') {
+          cardEl.dataset.collapsibleReady = '1';
+          cardEl.innerHTML = `
+            <div id="g9in-intro-header" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <button id="btn-intro-title-toggle" type="button" style="display:flex;align-items:center;gap:7px;min-width:0;text-align:left;flex:1;">
+                <span class="brand-dot"></span>
+                <span id="g9in-intro-title-text" style="font-size:12px;font-weight:600;color:#fde68a;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+                <span id="intro-brand-meaning" class="hidden"></span>
+              </button>
+              <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                <button id="btn-toggle-intro-fold" type="button" aria-expanded="false" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:9999px;background:rgba(255,255,255,0.08);border:1px solid rgba(148,163,184,0.22);font-size:11px;font-weight:500;color:#bae6fd;transition:background 0.15s ease;">
+                  <span id="g9in-intro-fold-label"></span>
+                  <svg id="g9in-intro-fold-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.2s ease;" aria-hidden="true">
+                    <polyline points="18 15 12 9 6 15"></polyline>
+                  </svg>
+                </button>
+                <button id="btn-close-intro-card" type="button" class="quiet-btn" aria-label="Close" style="display:inline-flex;align-items:center;justify-content:center;padding:3px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div id="g9in-intro-body" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);">
+              <p id="intro-main-desc" style="font-size:12px;color:#e2e8f0;line-height:1.5;margin:0;"></p>
+              <div style="margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;line-height:1.45;">
+                <div style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.22);border-radius:12px;padding:7px 10px;">
+                  <div style="font-weight:600;color:#fde68a;">I am G9in</div>
+                  <div id="intro-iam-desc" style="color:#cbd5e1;margin-top:2px;"></div>
+                </div>
+                <div style="background:rgba(167,139,250,0.09);border:1px solid rgba(167,139,250,0.24);border-radius:12px;padding:7px 10px;">
+                  <div style="font-weight:600;color:#ddd6fe;">I was G9in</div>
+                  <div id="intro-iwas-desc" style="color:#cbd5e1;margin-top:2px;"></div>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const toggleFn = () => setCollapsed(!isCollapsed);
+          const titleBtn = document.getElementById('btn-intro-title-toggle');
+          const foldBtn = document.getElementById('btn-toggle-intro-fold');
+          const closeBtn = document.getElementById('btn-close-intro-card');
+
+          if (titleBtn) titleBtn.addEventListener('click', toggleFn);
+          if (foldBtn) foldBtn.addEventListener('click', toggleFn);
+          if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+              writeClosed(true);
+              if (cardEl) cardEl.classList.add('hidden');
+            });
+          }
+        }
+        return cardEl;
+      }
+
+      function syncCollapsibleTexts() {
+        const ko = isKo();
+        const titleEl = document.getElementById('g9in-intro-title-text');
+        const foldLabel = document.getElementById('g9in-intro-fold-label');
+        const mainEl = document.getElementById('intro-main-desc');
+        const iamEl = document.getElementById('intro-iam-desc');
+        const iwasEl = document.getElementById('intro-iwas-desc');
+        const brandSubEl = document.querySelector('.brand-sub');
+
+        if (titleEl) {
+          titleEl.textContent = isCollapsed
+            ? (ko ? 'G9in (지구인) · I am / I was' : 'G9in (Earthling) · I am / I was')
+            : (ko ? 'G9in (지구인) — 지구 위의 작은 불빛' : 'G9in · "Earthling" in Korean (지구인)');
+        }
+        if (foldLabel) {
+          foldLabel.textContent = isCollapsed
+            ? (ko ? '펼치기' : 'Info')
+            : (ko ? '접기' : 'Fold');
+        }
+        if (mainEl) {
+          mainEl.textContent = ko
+            ? '지구 위에 나만의 빛과 한 줄 인사를 남기고, 낯선 이의 빛을 만나는 공간입니다.'
+            : 'Leave your small light and a quiet one-line greeting anywhere on Earth.';
+        }
+        if (iamEl) {
+          iamEl.textContent = ko ? '지금 여기 살아 숨 쉬는 나의 빛' : 'A light for your life here today';
+        }
+        if (iwasEl) {
+          iwasEl.textContent = ko ? '기억하고 싶은 시간·존재의 빛' : 'A memory or someone to remember';
+        }
+        if (brandSubEl) {
+          brandSubEl.textContent = ko ? '지구인 · I am G9in · I was G9in' : 'Earthling · I am G9in · I was G9in';
+        }
+      }
+
+      function setCollapsed(collapsed) {
+        const el = ensureIntroCardDOM();
+        if (!el) return;
+        isCollapsed = Boolean(collapsed);
+
+        const body = document.getElementById('g9in-intro-body');
+        const foldBtn = document.getElementById('btn-toggle-intro-fold');
+        const icon = document.getElementById('g9in-intro-fold-icon');
+
+        if (body) body.classList.toggle('hidden', isCollapsed);
+        if (foldBtn) foldBtn.setAttribute('aria-expanded', String(!isCollapsed));
+        if (icon) icon.style.transform = isCollapsed ? 'rotate(0deg)' : 'rotate(180deg)';
+
+        // 접혔을 때는 지구를 전혀 가리지 않는 초슬림 알약 형태
+        if (isCollapsed) {
+          el.style.cssText = 'pointer-events:auto;width:auto;max-width:min(92vw,380px);border-radius:9999px;padding:6px 12px;border:1px solid rgba(125,211,252,0.26);background:rgba(7,13,26,0.74);box-shadow:0 8px 24px rgba(0,0,0,0.42);transition:all 0.2s ease;';
+        } else {
+          el.style.cssText = 'pointer-events:auto;width:100%;max-width:448px;border-radius:20px;padding:13px 15px;border:1px solid rgba(125,211,252,0.34);background:rgba(7,13,26,0.88);box-shadow:0 14px 36px rgba(0,0,0,0.55);transition:all 0.2s ease;';
+        }
+        syncCollapsibleTexts();
+      }
+
+      function syncVisibility() {
+        const el = ensureIntroCardDOM();
+        if (!el) return;
+        const oldWhisper = document.getElementById('welcome-whisper');
+        if (oldWhisper) oldWhisper.classList.add('hidden');
+
+        if (readClosed()) {
+          el.classList.add('hidden');
+          return;
+        }
+        const detail = document.getElementById('detail-card');
+        const retention = document.getElementById('g9in-retention-card');
+        const plantBanner = document.getElementById('plant-banner');
+        const isOpen = (node) => Boolean(node && !node.classList.contains('hidden'));
+
+        // 다른 카드가 열려 있을 때는 숨겨서 지구 시야 확보
+        if (isOpen(detail) || isOpen(retention) || isOpen(plantBanner)) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+      }
+
+      // 지구를 만지거나 드래그하면 펼쳐져 있던 설명문을 즉시 자동으로 접음
+      const globeContainer = document.getElementById('globe-container');
+      if (globeContainer) {
+        globeContainer.addEventListener('pointerdown', () => {
+          if (!isCollapsed) setCollapsed(true);
+        }, { passive: true });
+      }
+
+      // 주요 버튼 클릭 시 설명문 자동 접기
+      ['btn-primary-cta', 'btn-about', 'btn-auth', 'btn-drift'].forEach((id) => {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener('click', () => { if (!isCollapsed) setCollapsed(true); });
+      });
+
+      // 상세 카드 열림/닫힘 및 KO/EN 언어 변경 자동 감지
+      if (window.MutationObserver) {
+        const detail = document.getElementById('detail-card');
+        if (detail) {
+          new MutationObserver(() => {
+            if (!detail.classList.contains('hidden')) {
+              if (!isCollapsed) setCollapsed(true);
+            }
+            syncVisibility();
+          }).observe(detail, { attributes: true, attributeFilter: ['class'] });
+        }
+        const plantBanner = document.getElementById('plant-banner');
+        if (plantBanner) {
+          new MutationObserver(syncVisibility).observe(plantBanner, { attributes: true, attributeFilter: ['class'] });
+        }
+        new MutationObserver(syncCollapsibleTexts).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['lang']
+        });
+      }
+
+      function initCollapsibleIntro() {
+        ensureIntroCardDOM();
+        setCollapsed(true); // 항상 접힌 상태로 시작
+        syncVisibility();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initCollapsibleIntro();
+          setTimeout(initCollapsibleIntro, 280);
+        }, { once: true });
+      } else {
+        initCollapsibleIntro();
+        setTimeout(initCollapsibleIntro, 280);
+      }
+    })();
     let booted = false;
     function boot() {
       if (booted) return;
