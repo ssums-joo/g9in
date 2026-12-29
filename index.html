@@ -3366,6 +3366,7 @@
       await loadEarthlingsFromSupabase();
       await initGlobe();
       setupRealtimeChannel();
+      restorePendingLightDraftIfAny();
       requestAnimationFrame(animate);
     }
 
