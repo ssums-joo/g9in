@@ -158,30 +158,34 @@
       <span id="total-count-badge" class="pill px-2.5 py-0.5 rounded-full text-[11px] font-medium text-sky-200 shrink-0">
         18 Glowing
       </span>
-      <button id="btn-about" type="button" title="About G9in.com"
+      <button id="btn-about" type="button" title="About G9in.com" data-i18n="about" data-i18n-title="aboutTitle"
         class="text-[11px] text-slate-400/90 hover:text-white transition px-1 py-0.5 shrink-0">
         About
+      </button>
+      <button id="btn-lang-toggle" type="button" title="한국어로 보기" aria-label="한국어로 보기"
+        class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md border border-slate-700/70 bg-white/[0.04] hover:bg-white/[0.1] text-[10px] font-semibold tracking-wide text-slate-300 hover:text-white transition shrink-0">
+        KO
       </button>
     </div>
 
     <!-- Right: Compact Unified Controls + Magic Link Account -->
     <div class="pointer-events-auto flex items-center gap-1.5">
       <div class="pill rounded-full p-1 flex items-center gap-0.5">
-        <button id="btn-drift" type="button" title="Drift to a stranger's light"
+        <button id="btn-drift" type="button" title="Drift to a stranger's light" data-i18n-title="driftTitle"
           class="h-7 px-2 sm:px-2.5 rounded-full flex items-center gap-1 text-[11px] font-medium text-amber-200/90 hover:text-amber-100 hover:bg-white/10 transition">
           <i data-lucide="compass" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Drift</span>
+          <span class="hidden sm:inline" data-i18n="drift">Drift</span>
         </button>
-        <button id="btn-search-toggle" type="button" title="Find G9in#"
+        <button id="btn-search-toggle" type="button" title="Find G9in#" data-i18n-title="searchTitle"
           class="h-7 w-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition">
           <i data-lucide="search" class="w-3.5 h-3.5"></i>
         </button>
-        <button id="btn-earth-style" type="button" title="Switch Satellite / Dark Map"
+        <button id="btn-earth-style" type="button" title="Switch Satellite / Dark Map" data-i18n-title="earthStyleTitle"
           class="h-7 px-2.5 rounded-full flex items-center gap-1 text-[11px] font-medium text-slate-200 hover:text-white hover:bg-white/10 transition">
           <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-300"></i>
           <span id="earth-style-label" class="hidden sm:inline">Satellite</span>
         </button>
-        <button id="btn-rotate" type="button" title="Pause / Resume Rotation (Space)"
+        <button id="btn-rotate" type="button" title="Pause / Resume Rotation (Space)" data-i18n-title="rotateTitle"
           class="h-7 w-7 rounded-full flex items-center justify-center text-sky-300 hover:text-white hover:bg-white/10 transition">
           <span id="rotate-icon-wrap" class="inline-flex items-center">
             <i data-lucide="pause" class="w-3.5 h-3.5"></i>
@@ -211,7 +215,7 @@
       <span class="text-xs text-amber-300 font-semibold pl-1.5 shrink-0">G9in#</span>
       <input id="search-input" type="number" min="1" max="999999" placeholder="101+"
         class="bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none w-full" />
-      <button type="submit" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-medium shrink-0">
+      <button type="submit" data-i18n="searchGo" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-medium shrink-0">
         Go
       </button>
     </form>
@@ -219,11 +223,11 @@
 
   <!-- Minimal Right Zoom Controls -->
   <div class="fixed right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 pill rounded-full p-1 flex flex-col items-center gap-1">
-    <button id="btn-zoom-in" type="button" title="Zoom In"
+    <button id="btn-zoom-in" type="button" title="Zoom In" data-i18n-title="zoomInTitle"
       class="h-7 w-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition">
       <i data-lucide="plus" class="w-3.5 h-3.5"></i>
     </button>
-    <button id="btn-zoom-out" type="button" title="Zoom Out"
+    <button id="btn-zoom-out" type="button" title="Zoom Out" data-i18n-title="zoomOutTitle"
       class="h-7 w-7 rounded-full flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition">
       <i data-lucide="minus" class="w-3.5 h-3.5"></i>
     </button>
@@ -232,8 +236,8 @@
   <!-- Pick-Location Banner (only when picking on map) -->
   <div id="plant-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-20 glass border-amber-400/35 rounded-full px-4 py-1.5 flex items-center gap-2.5 animate-fade-up max-w-[92vw]">
     <span class="h-2 w-2 rounded-full bg-amber-300 animate-ping shrink-0"></span>
-    <span class="text-xs text-amber-100 font-medium truncate">Click any open spot on Earth to place your light</span>
-    <button id="btn-cancel-plant-mode" type="button" class="text-xs text-slate-400 hover:text-white underline shrink-0">Cancel</button>
+    <span class="text-xs text-amber-100 font-medium truncate" data-i18n="plantBannerText">Click any open spot on Earth to place your light</span>
+    <button id="btn-cancel-plant-mode" type="button" data-i18n="cancel" class="text-xs text-slate-400 hover:text-white underline shrink-0">Cancel</button>
   </div>
 
   <!-- Bottom Floating Area: Selected Card + Clean Single Dock -->
@@ -245,7 +249,7 @@
         <div class="flex items-center gap-2.5">
           <span id="detail-dot" class="h-2.5 w-2.5 rounded-full bg-amber-300 shrink-0 shadow-[0_0_10px_currentColor]"></span>
           <span id="detail-id" class="text-sm sm:text-[15px] font-semibold tracking-tight text-white">G9in#142</span>
-          <span id="detail-ownership-badge" class="hidden text-[11px] font-medium text-amber-200/85">· My Light</span>
+          <span id="detail-ownership-badge" data-i18n="myLightBadge" class="hidden text-[11px] font-medium text-amber-200/85">· My Light</span>
         </div>
         <button id="btn-close-detail" type="button" class="text-slate-400 hover:text-white p-1 -mr-1 transition">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -256,7 +260,7 @@
       <div class="mt-4 mb-1 shrink-0">
         <div class="flex items-start justify-between gap-3">
           <p id="detail-message" dir="auto" class="text-[17px] sm:text-lg font-normal text-white leading-relaxed break-words flex-1"></p>
-          <button id="btn-translate-greeting" type="button" title="Translate"
+          <button id="btn-translate-greeting" type="button" title="Translate" data-i18n-title="translateTitle"
             class="mt-1 p-1.5 rounded-lg text-slate-400 hover:text-sky-200 hover:bg-white/10 shrink-0 transition">
             <i data-lucide="languages" class="w-3.5 h-3.5"></i>
           </button>
@@ -282,17 +286,17 @@
           <span id="detail-sns-display" class="truncate font-mono text-[11px] text-slate-300"></span>
           <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-auto"></i>
         </a>
-        <button id="btn-copy-sns" type="button" title="Copy SNS"
+        <button id="btn-copy-sns" type="button" title="Copy SNS" data-i18n-title="copySnsTitle"
           class="h-8 w-8 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.08] flex items-center justify-center text-slate-300 hover:text-white shrink-0 transition">
           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
         </button>
       </div>
 
-      <!-- Multilingual Comments -->
+      <!-- Multilingual Comments (Lazy Loaded on Card Open) -->
       <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-col min-h-0">
         <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
           <span class="text-[11px] font-medium text-slate-400">
-            Notes <span id="detail-comment-count" class="font-mono text-slate-500">0</span>
+            <span data-i18n="notes">Notes</span> <span id="detail-comment-count" class="font-mono text-slate-500">…</span>
           </span>
           <select id="translate-target-select" aria-label="Target translation language"
             class="bg-transparent text-[10px] text-slate-400 hover:text-sky-200 focus:outline-none cursor-pointer">
@@ -307,9 +311,9 @@
         <div id="detail-comments-list" class="subtle-scroll overflow-y-auto max-h-28 space-y-1.5 pr-1"></div>
         <form id="comment-form" class="mt-2.5 flex items-center gap-1.5 shrink-0">
           <input id="comment-input" type="text" maxlength="80" autocomplete="off" dir="auto"
-            placeholder="Leave a quiet note in any language..."
+            placeholder="Leave a quiet note in any language..." data-i18n-placeholder="notePlaceholder"
             class="flex-1 min-w-0 h-8 px-3 rounded-xl bg-slate-900/70 border border-slate-700/60 focus:border-sky-400/70 focus:outline-none text-xs text-white placeholder-slate-500 transition" />
-          <button type="submit" title="Post Note"
+          <button type="submit" title="Post Note" data-i18n-title="postNoteTitle"
             class="h-8 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/25 text-sky-100 flex items-center shrink-0 transition">
             <i data-lucide="send" class="w-3 h-3"></i>
           </button>
@@ -321,23 +325,23 @@
         <button id="btn-resonate" type="button"
           class="flex-1 py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-amber-200 flex items-center justify-center gap-1.5 transition">
           <i data-lucide="sparkle" class="w-3.5 h-3.5"></i>
-          <span>I'm here</span>
+          <span data-i18n="imHere">I'm here</span>
           <span id="detail-pulses" class="font-mono text-slate-300">0</span>
         </button>
         <button id="btn-edit-from-detail" type="button"
           class="hidden py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/30 text-xs font-medium text-amber-200 flex items-center gap-1 transition">
           <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-          <span>Manage</span>
+          <span data-i18n="manage">Manage</span>
         </button>
         <button id="btn-open-cert-from-detail" type="button"
           class="hidden py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/25 text-xs font-medium text-sky-200 flex items-center gap-1 transition">
           <i data-lucide="id-card" class="w-3.5 h-3.5"></i>
-          <span>Passport</span>
+          <span data-i18n="passport">Passport</span>
         </button>
         <button id="btn-share-other-link" type="button"
           class="py-2 px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-xs font-medium text-slate-300 flex items-center gap-1 transition">
           <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
-          <span>Link</span>
+          <span data-i18n="link">Link</span>
         </button>
       </div>
     </div>
@@ -345,7 +349,7 @@
     <!-- Clean Single Bottom Dock -->
     <div class="pointer-events-auto pill rounded-full p-1.5 flex items-center gap-1.5 shadow-2xl">
       <div class="flex items-center gap-0.5 pl-0.5">
-        <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/15 text-white transition">All</button>
+        <button type="button" data-filter="all" data-i18n="filterAll" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white/15 text-white transition">All</button>
         <button type="button" data-filter="present" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-white transition">I am</button>
         <button type="button" data-filter="past" class="filter-btn px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-white transition">I was</button>
       </div>
@@ -357,11 +361,14 @@
       </button>
     </div>
 
-    <!-- Quiet Footer Contact -->
-    <a href="mailto:info@g9in.com"
-      class="pointer-events-auto text-[11px] tracking-wide text-slate-400/75 hover:text-sky-200 transition">
-      info@g9in.com
-    </a>
+    <!-- Quiet Footer Contact & Legal Links -->
+    <div class="pointer-events-auto flex items-center gap-2 text-[11px] tracking-wide text-slate-400/75">
+      <a href="mailto:info@g9in.com" class="hover:text-sky-200 transition">info@g9in.com</a>
+      <span class="text-slate-600">·</span>
+      <button type="button" data-open-legal="privacy" data-i18n="privacyShort" class="hover:text-sky-200 transition">Privacy</button>
+      <span class="text-slate-600">·</span>
+      <button type="button" data-open-legal="terms" data-i18n="termsShort" class="hover:text-sky-200 transition">Terms</button>
+    </div>
   </div>
 
   <!-- Minimal Magic Link Sign-In / Account Modal -->
@@ -379,7 +386,7 @@
 
       <!-- Logged-Out View: Clean Email Magic Link Form -->
       <form id="auth-form" class="mt-4 space-y-3">
-        <p class="text-xs text-slate-400 leading-relaxed">
+        <p id="auth-desc" class="text-xs text-slate-400 leading-relaxed">
           이메일을 입력하면 비밀번호 없이 로그인되는 <strong class="text-slate-200">매직링크</strong>를 보내드립니다. 본인 확인 후 나만의 <strong class="text-amber-200">G9in#</strong> 빛을 관리할 수 있습니다.
         </p>
         <input id="auth-email-input" type="email" required autocomplete="email" placeholder="you@example.com"
@@ -389,13 +396,14 @@
           <i data-lucide="mail" class="w-4 h-4"></i>
           <span id="btn-send-magic-text">Send Magic Link</span>
         </button>
+        <p id="auth-legal-note" class="text-[11px] text-slate-500 text-center leading-relaxed"></p>
         <div id="auth-status-msg" class="hidden rounded-xl bg-sky-500/10 border border-sky-400/30 p-3 text-xs text-sky-200 leading-relaxed"></div>
       </form>
 
       <!-- Logged-In View: Clean Account Summary -->
       <div id="auth-account-view" class="hidden mt-4 space-y-3">
         <div class="rounded-2xl bg-slate-900/80 border border-slate-700/70 p-3.5 space-y-1">
-          <div class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Signed In Account</div>
+          <div data-i18n="signedInAccount" class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Signed In Account</div>
           <div id="account-email-text" class="text-sm font-medium text-white truncate"></div>
           <div id="account-light-status" class="text-xs text-amber-200 pt-0.5"></div>
         </div>
@@ -404,7 +412,7 @@
             class="py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-xs font-semibold text-sky-100 transition">
             My Light
           </button>
-          <button id="btn-sign-out" type="button"
+          <button id="btn-sign-out" type="button" data-i18n="signOut"
             class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-300 transition">
             Sign Out
           </button>
@@ -430,17 +438,17 @@
         <!-- Coordinates with Privacy Blur Notice -->
         <div class="rounded-2xl bg-slate-900/75 border border-slate-700/60 p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-medium text-slate-300">Location</span>
+            <span class="text-xs font-medium text-slate-300" data-i18n="location">Location</span>
             <div class="flex items-center gap-1">
               <button id="btn-gps-coords" type="button" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-[11px] text-emerald-200 transition">GPS</button>
-              <button id="btn-pick-on-globe" type="button" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-[11px] text-sky-200 transition">Pick Map</button>
-              <button id="btn-random-coords" type="button" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300 transition">Random</button>
+              <button id="btn-pick-on-globe" type="button" data-i18n="pickMap" class="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-[11px] text-sky-200 transition">Pick Map</button>
+              <button id="btn-random-coords" type="button" data-i18n="random" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300 transition">Random</button>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <input id="input-lat" type="number" step="0.0001" min="-90" max="90" value="37.5000" aria-label="Latitude"
+            <input id="input-lat" type="number" step="0.0001" min="-90" max="90" value="37.5000" aria-label="Latitude" data-i18n-aria="latAria"
               class="w-full px-2.5 py-2 rounded-lg bg-slate-950/80 border border-slate-700/70 focus:border-sky-400 focus:outline-none text-xs font-mono text-white" />
-            <input id="input-lng" type="number" step="0.0001" min="-180" max="180" value="127.0000" aria-label="Longitude"
+            <input id="input-lng" type="number" step="0.0001" min="-180" max="180" value="127.0000" aria-label="Longitude" data-i18n-aria="lngAria"
               class="w-full px-2.5 py-2 rounded-lg bg-slate-950/80 border border-slate-700/70 focus:border-sky-400 focus:outline-none text-xs font-mono text-white" />
           </div>
           <p id="gps-privacy-note" class="text-[11px] text-slate-400/90 leading-snug transition-colors">
@@ -451,7 +459,7 @@
         <!-- One-Line Greeting -->
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label for="message-input" class="text-xs font-medium text-slate-300">One-Line Greeting</label>
+            <label for="message-input" data-i18n="greetingLabel" class="text-xs font-medium text-slate-300">One-Line Greeting</label>
             <span id="char-counter" class="text-[11px] font-mono text-slate-500">0 / 50</span>
           </div>
           <input id="message-input" type="text" maxlength="50" autocomplete="off" dir="auto"
@@ -462,9 +470,12 @@
 
         <!-- SNS Address -->
         <div>
-          <label for="sns-input" class="block text-xs font-medium text-slate-300 mb-1">SNS Address <span class="text-slate-500 font-normal">(optional)</span></label>
+          <label for="sns-input" class="block text-xs font-medium text-slate-300 mb-1">
+            <span data-i18n="snsLabel">SNS Address</span>
+            <span data-i18n="optional" class="text-slate-500 font-normal">(optional)</span>
+          </label>
           <input id="sns-input" type="text" maxlength="120" autocomplete="off"
-            placeholder="instagram.com/your_id or @handle"
+            placeholder="instagram.com/your_id or @handle" data-i18n-placeholder="snsPlaceholder"
             class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 focus:border-sky-400 focus:outline-none text-sm text-white placeholder-slate-500 transition" />
         </div>
 
@@ -485,13 +496,13 @@
         </div>
 
         <div class="flex items-center justify-between pt-0.5">
-          <span class="text-xs font-medium text-slate-300">Light Color</span>
+          <span class="text-xs font-medium text-slate-300" data-i18n="lightColor">Light Color</span>
           <div class="flex items-center gap-2" id="color-picker">
-            <button type="button" data-color="#fbbf24" class="color-opt h-7 w-7 rounded-full bg-amber-400 ring-2 ring-white ring-offset-2 ring-offset-slate-900 transition" title="Gold"></button>
-            <button type="button" data-color="#38bdf8" class="color-opt h-7 w-7 rounded-full bg-sky-400 opacity-75 hover:opacity-100 transition" title="Sky"></button>
-            <button type="button" data-color="#a78bfa" class="color-opt h-7 w-7 rounded-full bg-violet-400 opacity-75 hover:opacity-100 transition" title="Violet"></button>
-            <button type="button" data-color="#fb7185" class="color-opt h-7 w-7 rounded-full bg-rose-400 opacity-75 hover:opacity-100 transition" title="Rose"></button>
-            <button type="button" data-color="#34d399" class="color-opt h-7 w-7 rounded-full bg-emerald-400 opacity-75 hover:opacity-100 transition" title="Mint"></button>
+            <button type="button" data-color="#fbbf24" class="color-opt h-7 w-7 rounded-full bg-amber-400 ring-2 ring-white ring-offset-2 ring-offset-slate-900 transition" title="Gold" data-i18n-title="colorGold"></button>
+            <button type="button" data-color="#38bdf8" class="color-opt h-7 w-7 rounded-full bg-sky-400 opacity-75 hover:opacity-100 transition" title="Sky" data-i18n-title="colorSky"></button>
+            <button type="button" data-color="#a78bfa" class="color-opt h-7 w-7 rounded-full bg-violet-400 opacity-75 hover:opacity-100 transition" title="Violet" data-i18n-title="colorViolet"></button>
+            <button type="button" data-color="#fb7185" class="color-opt h-7 w-7 rounded-full bg-rose-400 opacity-75 hover:opacity-100 transition" title="Rose" data-i18n-title="colorRose"></button>
+            <button type="button" data-color="#34d399" class="color-opt h-7 w-7 rounded-full bg-emerald-400 opacity-75 hover:opacity-100 transition" title="Mint" data-i18n-title="colorMint"></button>
           </div>
         </div>
 
@@ -503,16 +514,16 @@
         <!-- Owner-Only Extinguish -->
         <div id="owner-danger-zone" class="hidden pt-2.5 border-t border-slate-800/90 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] text-slate-500">Protected by Supabase RLS</span>
-            <button id="btn-delete-my-light" type="button" class="text-[11px] font-medium text-rose-400 hover:text-rose-300 transition">
+            <span class="text-[11px] text-slate-500" data-i18n="rlsNote">Protected by Supabase RLS</span>
+            <button id="btn-delete-my-light" type="button" data-i18n="extinguish" class="text-[11px] font-medium text-rose-400 hover:text-rose-300 transition">
               Extinguish My Light
             </button>
           </div>
           <div id="delete-confirm-box" class="hidden rounded-xl bg-rose-500/10 border border-rose-400/30 p-3 space-y-2">
-            <p class="text-[11px] text-rose-200">Delete your light permanently from Supabase?</p>
+            <p class="text-[11px] text-rose-200" data-i18n="deleteConfirm">Delete your light permanently from Supabase?</p>
             <div class="flex items-center justify-end gap-2">
-              <button id="btn-cancel-delete" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] text-slate-300">Cancel</button>
-              <button id="btn-confirm-delete" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500 text-[11px] font-semibold text-white">Delete</button>
+              <button id="btn-cancel-delete" type="button" data-i18n="cancel" class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] text-slate-300">Cancel</button>
+              <button id="btn-confirm-delete" type="button" data-i18n="deleteBtn" class="px-2.5 py-1 rounded-lg bg-rose-500 text-[11px] font-semibold text-white">Delete</button>
             </div>
           </div>
         </div>
@@ -524,7 +535,7 @@
   <div id="cert-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
     <div class="glass rounded-3xl p-4 sm:p-5 w-full max-w-md animate-fade-up border border-slate-700/70 max-h-[94vh] flex flex-col">
       <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
-        <span class="text-xs font-semibold tracking-wide text-slate-100">My G9in.com Passport</span>
+        <span class="text-xs font-semibold tracking-wide text-slate-100" data-i18n="passportTitle">My G9in.com Passport</span>
         <div class="flex items-center gap-1.5">
           <div class="pill rounded-full p-0.5 flex items-center gap-0.5 text-[11px]">
             <button id="btn-cert-story" type="button" data-format="story" class="cert-format-btn px-2.5 py-1 rounded-full font-medium bg-white/15 text-white transition">9:16</button>
@@ -545,15 +556,15 @@
       <div class="mt-3 grid grid-cols-3 gap-2 shrink-0">
         <button id="btn-download-cert" type="button"
           class="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium text-white flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Save</span>
+          <i data-lucide="download" class="w-3.5 h-3.5"></i><span data-i18n="save">Save</span>
         </button>
         <button id="btn-share-cert" type="button"
           class="glow-btn py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-950 flex items-center justify-center gap-1.5">
-          <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>Share</span>
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span data-i18n="share">Share</span>
         </button>
         <button id="btn-copy-cert" type="button"
           class="py-2.5 px-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-xs font-medium text-sky-200 flex items-center justify-center gap-1.5 transition">
-          <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Caption</span>
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i><span data-i18n="caption">Caption</span>
         </button>
       </div>
     </div>
@@ -567,24 +578,72 @@
         <span>G9in.com</span>
       </div>
       <div class="space-y-2 py-1">
-        <p class="text-[15px] sm:text-base font-medium text-white leading-relaxed">
+        <p data-i18n="aboutLine1" class="text-[15px] sm:text-base font-medium text-white leading-relaxed">
           우리는 모두 잠시 지구에 머무는 여행자입니다.
         </p>
-        <p class="text-xs sm:text-[13px] text-sky-200/90 leading-relaxed">
+        <p data-i18n="aboutLine2" class="text-xs sm:text-[13px] text-sky-200/90 leading-relaxed">
           I am G9in · I was G9in — 오늘 당신의 작은 빛을 지구에 남겨보세요.
         </p>
       </div>
-      <p class="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-slate-800/80">
+      <p id="about-privacy-text" class="text-[11px] text-slate-400 leading-relaxed pt-2 border-t border-slate-800/80">
         로그인 이메일은 본인 확인에만 쓰이며 절대 공개되지 않습니다.<br />
         프라이버시를 위해 GPS 위치는 ±300~800m 내로 살짝 흐려집니다.
       </p>
       <div class="text-[11px] text-slate-400">
-        문의 · <a href="mailto:info@g9in.com" class="text-sky-300/90 hover:text-sky-200 underline underline-offset-2 transition">info@g9in.com</a>
+        <span data-i18n="contactLabel">문의</span> · <a href="mailto:info@g9in.com" class="text-sky-300/90 hover:text-sky-200 underline underline-offset-2 transition">info@g9in.com</a>
       </div>
-      <button id="btn-close-about" type="button"
+      <div class="flex items-center justify-center gap-2 text-[11px] text-slate-400">
+        <button type="button" data-open-legal="privacy" data-i18n="privacyPolicy" class="hover:text-sky-200 underline underline-offset-2 transition">Privacy Policy</button>
+        <span class="text-slate-600">·</span>
+        <button type="button" data-open-legal="terms" data-i18n="termsOfService" class="hover:text-sky-200 underline underline-offset-2 transition">Terms of Service</button>
+      </div>
+      <!-- Manual Language Override (Always Accessible on Mobile & Desktop) -->
+      <div class="flex items-center justify-center pt-0.5">
+        <div class="pill rounded-full p-0.5 inline-flex items-center gap-0.5 text-[11px]">
+          <button type="button" data-lang="ko" class="lang-select-btn px-3 py-1 rounded-full font-medium transition">한국어</button>
+          <button type="button" data-lang="en" class="lang-select-btn px-3 py-1 rounded-full font-medium transition">English</button>
+        </div>
+      </div>
+      <button id="btn-close-about" type="button" data-i18n="close"
         class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
         Close
       </button>
+    </div>
+  </div>
+
+  <!-- Privacy Policy & Terms of Service Modal (Layered above Auth/About Modals) -->
+  <div id="legal-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div class="glass rounded-3xl p-5 sm:p-6 w-full max-w-lg animate-fade-up border border-slate-700/70 max-h-[86vh] flex flex-col">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-sky-400"></span>
+          <h2 id="legal-modal-title" class="text-base font-bold text-white">Privacy Policy</h2>
+        </div>
+        <button id="btn-close-legal" type="button" class="text-slate-400 hover:text-white p-1 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Legal Document Switcher -->
+      <div class="mt-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="pill rounded-full p-0.5 inline-flex items-center gap-0.5 text-xs">
+          <button type="button" data-legal-tab="privacy" data-i18n="privacyPolicy"
+            class="legal-tab-btn px-3 py-1 rounded-full font-medium transition">Privacy Policy</button>
+          <button type="button" data-legal-tab="terms" data-i18n="termsOfService"
+            class="legal-tab-btn px-3 py-1 rounded-full font-medium transition">Terms of Service</button>
+        </div>
+        <span id="legal-updated-label" data-i18n="legalUpdated" class="text-[10px] text-slate-500 shrink-0">Effective: 2026.12</span>
+      </div>
+
+      <!-- Scrollable Legal Document Body -->
+      <div id="legal-modal-body" class="subtle-scroll mt-3.5 pt-3.5 border-t border-slate-800/80 overflow-y-auto flex-1 pr-1.5 space-y-3.5 text-xs text-slate-300 leading-relaxed"></div>
+
+      <div class="mt-4 pt-3 border-t border-slate-800/80 shrink-0">
+        <button id="btn-close-legal-bottom" type="button" data-i18n="close"
+          class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 transition">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 
@@ -600,11 +659,6 @@
     const CANONICAL_ORIGIN = 'https://g9in.com';
     const PRODUCTION_HOSTS = new Set(['g9in.com', 'www.g9in.com']);
 
-    /**
-     * Always returns the canonical apex URL in production so Magic Link
-     * callbacks consistently match Supabase Allowed Redirect URLs.
-     * Localhost and staging preview domains remain supported seamlessly.
-     */
     function getAuthRedirectUrl() {
       const host = window.location.hostname.toLowerCase();
       if (PRODUCTION_HOSTS.has(host)) {
@@ -621,6 +675,7 @@
     const REAL_ONLY_THRESHOLD = 10;
 
     const COMMENTS_STORAGE_KEY = 'g9in_comments_v1';
+    const LANG_STORAGE_KEY = 'g9in_lang_v1';
     const ADMIN_RESERVED_MAX = 100;
     const SEASON1_MIN_ID = 101;
     const SEASON1_MAX_ID = 999;
@@ -630,6 +685,387 @@
       /https?:\/\//i, /www\./i, /\.com|\.kr|\.net/i,
       /카톡|텔레그램|오픈채팅|도박|바카라|토토|대출|광고|casino|crypto\s*giveaway/i
     ];
+
+    // ============================================================
+    // 1.5 Automatic KO / EN Internationalization (i18n)
+    // ============================================================
+    const I18N = {
+      en: {
+        pageTitle: 'G9in.com — I am G9in · I was G9in',
+        glowingCount: (n) => `${n} Glowing`,
+        about: 'About',
+        aboutTitle: 'About G9in.com',
+        langToggleLabel: 'KO',
+        langToggleTitle: '한국어로 보기',
+        drift: 'Drift',
+        driftTitle: "Drift to a stranger's light",
+        searchTitle: 'Find G9in#',
+        searchGo: 'Go',
+        earthStyleTitle: 'Switch Satellite / Dark Map',
+        styleSatellite: 'Satellite',
+        styleDark: 'Dark',
+        rotateTitle: 'Pause / Resume Rotation (Space)',
+        soundOffTitle: 'Quiet Starlight Sound (Off)',
+        soundOnTitle: 'Quiet Starlight Sound (On)',
+        soundOnToast: '🔔 Quiet starlight sound on',
+        soundOffToast: '🔇 Starlight sound off',
+        signIn: 'Sign In',
+        zoomInTitle: 'Zoom In',
+        zoomOutTitle: 'Zoom Out',
+        plantBannerText: 'Click any open spot on Earth to place your light',
+        cancel: 'Cancel',
+        myLightBadge: '· My Light',
+        translateTitle: 'Translate',
+        copySnsTitle: 'Copy SNS',
+        notes: 'Notes',
+        notesLoading: 'Loading notes…',
+        notesEmpty: 'No notes yet.',
+        notesLoadError: 'Could not load notes.',
+        retry: 'Retry',
+        notePlaceholder: 'Leave a quiet note in any language...',
+        postNoteTitle: 'Post Note',
+        earthling: 'Earthling',
+        imHere: "I'm here",
+        manage: 'Manage',
+        passport: 'Passport',
+        link: 'Link',
+        filterAll: 'All',
+        ctaLightUp: (range) => `Light Up · ${range}`,
+        ctaMyLight: (id) => `My Light #${id}`,
+        authSignInTitle: 'Sign In with Magic Link',
+        authAccountTitle: 'My G9in Account',
+        authDescHtml: 'Enter your email and we will send a passwordless <strong class="text-slate-200">magic link</strong>. After verifying, you can manage your own <strong class="text-amber-200">G9in#</strong> light.',
+        sendMagicLink: 'Send Magic Link',
+        sending: 'Sending...',
+        magicSent: '📩 Magic link sent! Open your inbox (or spam folder) and click the link to sign in to G9in.com.',
+        magicFail: (msg) => `Failed to send: ${msg}`,
+        signedInAccount: 'Signed In Account',
+        activeLight: (id) => `✨ Active Light: G9in#${id}`,
+        noLightYet: (range) => `No light planted yet — ready to draw ${range}`,
+        manageMyId: (id) => `Manage #${id}`,
+        lightUpNow: 'Light Up Now',
+        signOut: 'Sign Out',
+        signedOutToast: 'Signed out.',
+        welcomeBackToast: (id) => `Welcome back, G9in#${id}!`,
+        signedInReadyToast: 'Signed in! Ready to light up your spot.',
+        location: 'Location',
+        pickMap: 'Pick Map',
+        random: 'Random',
+        latAria: 'Latitude',
+        lngAria: 'Longitude',
+        gpsPrivacyDefault: 'Location is slightly blurred for privacy (±300–800m).',
+        gpsPrivacyApplied: '✓ Location slightly blurred for privacy (±300–800m).',
+        gpsPrivacyToast: 'Location slightly blurred for privacy.',
+        gpsUnavailable: 'GPS unavailable.',
+        gpsDenied: 'Location permission denied.',
+        greetingLabel: 'One-Line Greeting',
+        snsLabel: 'SNS Address',
+        optional: '(optional)',
+        snsPlaceholder: 'instagram.com/your_id or @handle',
+        lightColor: 'Light Color',
+        colorGold: 'Gold',
+        colorSky: 'Sky',
+        colorViolet: 'Violet',
+        colorRose: 'Rose',
+        colorMint: 'Mint',
+        newLightHeader: (range) => `NEW LIGHT · RANDOM ${range}`,
+        newLightTitle: 'Light Up Your Spot on Earth',
+        myLightHeader: (id) => `MY LIGHT · G9in#${id}`,
+        manageLightTitle: (id) => `Manage G9in#${id}`,
+        saveChanges: 'Save Changes',
+        drawAndSave: 'Draw Random G9in# & Save',
+        saving: 'Saving...',
+        rlsNote: 'Protected by Supabase RLS',
+        extinguish: 'Extinguish My Light',
+        deleteConfirm: 'Delete your light permanently from Supabase?',
+        deleteBtn: 'Delete',
+        passportTitle: 'My G9in.com Passport',
+        save: 'Save',
+        share: 'Share',
+        caption: 'Caption',
+        passportOwnerOnly: 'Passport is only issued for your own light.',
+        passportSaved: 'Passport PNG saved.',
+        captionCopied: 'Caption copied.',
+        snsCaptionCopied: 'SNS caption copied!',
+        aboutLine1: 'We are all brief travelers resting on Earth.',
+        aboutLine2: 'I am G9in · I was G9in — leave your small light on Earth today.',
+        aboutPrivacyHtml: 'Your sign-in email is used only for verification and is never made public.<br />For privacy, GPS coordinates are gently blurred within ±300–800m.',
+        contactLabel: 'Contact',
+        close: 'Close',
+        errInvalidCoords: 'Please enter valid coordinates.',
+        errGreetingLen: 'Please enter a greeting (1–50 characters).',
+        errBlockedText: 'Links or promotional phrases are not allowed.',
+        errInvalidSns: 'Please enter a valid SNS address or @handle.',
+        errOverlap: 'Another light already shines at this exact spot.',
+        errSaveFailed: 'Failed to save. Please try again.',
+        errHighTraffic: 'Could not allocate a number due to high traffic. Please try again.',
+        toastSaved: (id) => `Saved changes to G9in#${id}.`,
+        toastCreated: (id) => `Welcome! Your light is G9in#${id}.`,
+        toastDeleteFailed: (msg) => `Delete failed: ${msg}`,
+        toastRemoved: (id) => `G9in#${id} removed.`,
+        toastNewRemote: (id) => `✨ G9in#${id} just lit up on Earth.`,
+        toastDrift: (id) => `✨ Drifting to G9in#${id}`,
+        toastAdminReserved: (max) => `G9in#1–#${max} are reserved for admin.`,
+        toastNotLitYet: (num) => `G9in#${num} is not lit yet.`,
+        toastLinkCopied: (id) => `Copied link to G9in#${id}.`,
+        toastSnsCopied: 'SNS address copied.',
+        toastCopied: 'Copied.',
+        toastCopyFail: 'Unable to copy automatically.',
+        translating: 'Translating…',
+        sameLangToast: 'Already in selected language.',
+        translateFailToast: 'Translation unavailable.',
+        deleteNoteFailToast: 'Could not delete note.',
+        noteBlockedToast: 'Links or promotional text are not allowed.',
+        spotTakenToast: 'Another light shines here. Pick an open spot.',
+        privacyPolicy: 'Privacy Policy',
+        termsOfService: 'Terms of Service',
+        privacyShort: 'Privacy',
+        termsShort: 'Terms',
+        legalUpdated: 'Effective: Dec 2026',
+        authLegalHtml: 'By continuing, you agree to our <button type="button" data-open-legal="terms" class="text-sky-300/90 hover:text-sky-200 underline underline-offset-2">Terms</button> and <button type="button" data-open-legal="privacy" class="text-sky-300/90 hover:text-sky-200 underline underline-offset-2">Privacy Policy</button>.',
+        privacyContentHtml: `
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">1. Information We Collect</h3>
+            <p class="text-slate-300/90">G9in.com collects only the minimum information required to operate the service:</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-400">
+              <li><strong class="text-slate-200">Sign-in Email:</strong> Used strictly for passwordless Magic Link authentication and verifying ownership of your light. Your email is never displayed publicly.</li>
+              <li><strong class="text-slate-200">Public Light Content:</strong> Coordinates you choose, your one-line greeting, optional SNS address, light color, era (I am / I was G9in), and notes you submit.</li>
+              <li><strong class="text-slate-200">Local Preferences:</strong> Your preferred display language is stored only in your browser (localStorage).</li>
+            </ul>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">2. Location &amp; GPS Privacy</h3>
+            <p class="text-slate-300/90">GPS access is completely optional and requested only when you tap the GPS button. To protect your exact address, G9in.com automatically offsets GPS coordinates by a random distance of <strong class="text-emerald-300">±300–800 meters</strong> before saving.</p>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">3. Infrastructure &amp; Third-Party Processors</h3>
+            <p class="text-slate-300/90">We use trusted infrastructure providers to deliver the service: <strong class="text-slate-200">Supabase</strong> (database &amp; authentication), <strong class="text-slate-200">Resend</strong> (Magic Link email delivery), <strong class="text-slate-200">Cloudflare</strong> (CDN &amp; security), <strong class="text-slate-200">Esri / CARTO</strong> (map tiles), and <strong class="text-slate-200">MyMemory</strong> (only when you explicitly click Translate).</p>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">4. Retention, Deletion &amp; Account Withdrawal</h3>
+            <p class="text-slate-300/90">You can edit or permanently extinguish your light at any time via <em>Manage → Extinguish My Light</em>. To permanently delete your authentication email and account data, email <a href="mailto:info@g9in.com" class="text-sky-300 underline">info@g9in.com</a> from your registered address and we will process it promptly.</p>
+          </section>
+        `,
+        termsContentHtml: `
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">1. About G9in.com</h3>
+            <p class="text-slate-300/90">G9in.com ("I am G9in · I was G9in") is an interactive global space where visitors can place a small light and a quiet one-line greeting on Earth. Each account may hold one active light.</p>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">2. Community Guidelines</h3>
+            <p class="text-slate-300/90">To keep this space peaceful for everyone, the following are strictly prohibited in greetings, notes, and SNS fields:</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-400">
+              <li>Spam, commercial advertisements, phishing links, gambling, or promotional solicitations.</li>
+              <li>Hate speech, harassment, defamation, sexually explicit content, or illegal material.</li>
+              <li>Sharing another person's private information (address, phone number, etc.) without consent.</li>
+              <li>Automated scraping, bot flooding, or attempts to bypass security rules.</li>
+            </ul>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">3. Number Allocation &amp; Moderation</h3>
+            <p class="text-slate-300/90">Numbers #1–#100 are reserved for service operations. User numbers are randomly assigned starting from #101 and expand automatically as the community grows. Content violating these terms may be removed without prior notice to protect the community.</p>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">4. Service Availability &amp; Contact</h3>
+            <p class="text-slate-300/90">G9in.com is provided "as is" and features may evolve over time. For reports, takedown requests, or inquiries, please contact <a href="mailto:info@g9in.com" class="text-sky-300 underline">info@g9in.com</a>.</p>
+          </section>
+        `
+      },
+      ko: {
+        pageTitle: 'G9in.com — I am G9in · I was G9in',
+        glowingCount: (n) => `${n}개 빛나는 중`,
+        about: '소개',
+        aboutTitle: 'G9in.com 소개',
+        langToggleLabel: 'EN',
+        langToggleTitle: 'Switch to English',
+        drift: '떠돌기',
+        driftTitle: '낯선 이의 빛으로 떠나기',
+        searchTitle: 'G9in# 검색',
+        searchGo: '이동',
+        earthStyleTitle: '위성 / 다크 지도 전환',
+        styleSatellite: '위성',
+        styleDark: '다크',
+        rotateTitle: '지구 회전 멈춤 / 재생 (Space)',
+        soundOffTitle: '고요한 별빛 소리 (꺼짐)',
+        soundOnTitle: '고요한 별빛 소리 (켜짐)',
+        soundOnToast: '🔔 고요한 별빛 소리 켜짐',
+        soundOffToast: '🔇 별빛 소리 꺼짐',
+        signIn: '로그인',
+        zoomInTitle: '확대',
+        zoomOutTitle: '축소',
+        plantBannerText: '지구 위 빈 곳을 눌러 나만의 빛을 놓아보세요',
+        cancel: '취소',
+        myLightBadge: '· 나의 빛',
+        translateTitle: '번역',
+        copySnsTitle: 'SNS 복사',
+        notes: '메모',
+        notesLoading: '메모를 불러오는 중…',
+        notesEmpty: '아직 남겨진 메모가 없어요.',
+        notesLoadError: '메모를 불러오지 못했어요.',
+        retry: '다시 시도',
+        notePlaceholder: '어떤 언어로든 조용한 메모를 남겨보세요...',
+        postNoteTitle: '메모 남기기',
+        earthling: '지구인',
+        imHere: '함께 있어요',
+        manage: '관리',
+        passport: '여권',
+        link: '링크',
+        filterAll: '전체',
+        ctaLightUp: (range) => `빛 켜기 · ${range}`,
+        ctaMyLight: (id) => `나의 빛 #${id}`,
+        authSignInTitle: '매직링크로 로그인',
+        authAccountTitle: '내 G9in 계정',
+        authDescHtml: '이메일을 입력하면 비밀번호 없이 로그인되는 <strong class="text-slate-200">매직링크</strong>를 보내드립니다. 본인 확인 후 나만의 <strong class="text-amber-200">G9in#</strong> 빛을 관리할 수 있습니다.',
+        sendMagicLink: '매직링크 보내기',
+        sending: '보내는 중...',
+        magicSent: '📩 매직링크를 보냈습니다! 메일함(또는 스팸함)에서 로그인 링크를 클릭하면 자동으로 G9in.com에 로그인됩니다.',
+        magicFail: (msg) => `발송 실패: ${msg}`,
+        signedInAccount: '로그인된 계정',
+        activeLight: (id) => `✨ 켜둔 빛: G9in#${id}`,
+        noLightYet: (range) => `아직 켜둔 빛이 없어요 — ${range} 추첨 준비됨`,
+        manageMyId: (id) => `#${id} 관리`,
+        lightUpNow: '지금 빛 켜기',
+        signOut: '로그아웃',
+        signedOutToast: '로그아웃되었습니다.',
+        welcomeBackToast: (id) => `다시 오셨네요, G9in#${id}!`,
+        signedInReadyToast: '로그인 완료! 지구 위에 나만의 빛을 켜보세요.',
+        location: '위치',
+        pickMap: '지도 선택',
+        random: '랜덤',
+        latAria: '위도',
+        lngAria: '경도',
+        gpsPrivacyDefault: '프라이버시를 위해 위치가 살짝 흐려집니다 (±300~800m).',
+        gpsPrivacyApplied: '✓ 프라이버시를 위해 위치가 살짝 흐려졌습니다 (±300~800m).',
+        gpsPrivacyToast: '프라이버시를 위해 위치가 살짝 흐려집니다.',
+        gpsUnavailable: 'GPS를 사용할 수 없어요.',
+        gpsDenied: '위치 권한이 거부되었어요.',
+        greetingLabel: '한 줄 인사',
+        snsLabel: 'SNS 주소',
+        optional: '(선택)',
+        snsPlaceholder: 'instagram.com/your_id 또는 @아이디',
+        lightColor: '빛 색상',
+        colorGold: '골드',
+        colorSky: '스카이',
+        colorViolet: '바이올렛',
+        colorRose: '로즈',
+        colorMint: '민트',
+        newLightHeader: (range) => `새 빛 켜기 · 랜덤 ${range}`,
+        newLightTitle: '지구 위에 나만의 빛 켜기',
+        myLightHeader: (id) => `나의 빛 · G9in#${id}`,
+        manageLightTitle: (id) => `G9in#${id} 관리`,
+        saveChanges: '변경사항 저장',
+        drawAndSave: '랜덤 G9in# 뽑고 저장',
+        saving: '저장 중...',
+        rlsNote: 'Supabase RLS로 보호됨',
+        extinguish: '내 빛 끄기',
+        deleteConfirm: 'Supabase에서 내 빛을 영구적으로 삭제할까요?',
+        deleteBtn: '삭제',
+        passportTitle: '내 G9in.com 여권',
+        save: '저장',
+        share: '공유',
+        caption: '문구 복사',
+        passportOwnerOnly: '여권은 본인 빛에 대해서만 발급됩니다.',
+        passportSaved: '여권 PNG를 저장했어요.',
+        captionCopied: 'SNS 문구를 복사했어요.',
+        snsCaptionCopied: 'SNS 공유 문구를 복사했어요!',
+        aboutLine1: '우리는 모두 잠시 지구에 머무는 여행자입니다.',
+        aboutLine2: 'I am G9in · I was G9in — 오늘 당신의 작은 빛을 지구에 남겨보세요.',
+        aboutPrivacyHtml: '로그인 이메일은 본인 확인에만 쓰이며 절대 공개되지 않습니다.<br />프라이버시를 위해 GPS 위치는 ±300~800m 내로 살짝 흐려집니다.',
+        contactLabel: '문의',
+        close: '닫기',
+        errInvalidCoords: '올바른 위도·경도를 입력해 주세요.',
+        errGreetingLen: '한 줄 인사는 1~50자로 입력해 주세요.',
+        errBlockedText: '링크나 홍보성 문구는 입력할 수 없어요.',
+        errInvalidSns: '올바른 SNS 주소 또는 @아이디를 입력해 주세요.',
+        errOverlap: '같은 위치에 이미 다른 빛이 있어요. 빈 곳을 선택해 주세요.',
+        errSaveFailed: '저장에 실패했어요. 다시 시도해 주세요.',
+        errHighTraffic: '동시 접속이 많아 번호 발급에 실패했어요. 잠시 후 다시 시도해 주세요.',
+        toastSaved: (id) => `G9in#${id} 변경사항을 저장했어요.`,
+        toastCreated: (id) => `환영합니다! 당신의 빛은 G9in#${id}입니다.`,
+        toastDeleteFailed: (msg) => `삭제 실패: ${msg}`,
+        toastRemoved: (id) => `G9in#${id}의 빛을 껐어요.`,
+        toastNewRemote: (id) => `✨ G9in#${id}님이 지구에 새 빛을 켰어요.`,
+        toastDrift: (id) => `✨ G9in#${id}의 빛으로 이동 중`,
+        toastAdminReserved: (max) => `G9in#1–#${max}는 관리자 예약 번호입니다.`,
+        toastNotLitYet: (num) => `G9in#${num}는 아직 켜지지 않았어요.`,
+        toastLinkCopied: (id) => `G9in#${id} 링크를 복사했어요.`,
+        toastSnsCopied: 'SNS 주소를 복사했어요.',
+        toastCopied: '복사되었습니다.',
+        toastCopyFail: '자동 복사를 할 수 없어요.',
+        translating: '번역 중…',
+        sameLangToast: '이미 선택한 언어입니다.',
+        translateFailToast: '번역을 불러올 수 없어요.',
+        deleteNoteFailToast: '메모를 삭제하지 못했어요.',
+        noteBlockedToast: '링크나 홍보성 문구는 남길 수 없어요.',
+        spotTakenToast: '이미 다른 빛이 있는 곳이에요. 빈 곳을 선택해 주세요.',
+        privacyPolicy: '개인정보처리방침',
+        termsOfService: '이용약관',
+        privacyShort: '개인정보처리방침',
+        termsShort: '이용약관',
+        legalUpdated: '시행일: 2026.12',
+        authLegalHtml: '계속 진행하면 <button type="button" data-open-legal="terms" class="text-sky-300/90 hover:text-sky-200 underline underline-offset-2">이용약관</button> 및 <button type="button" data-open-legal="privacy" class="text-sky-300/90 hover:text-sky-200 underline underline-offset-2">개인정보처리방침</button>에 동의하게 됩니다.',
+        privacyContentHtml: `
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">1. 수집하는 개인정보 항목 및 목적</h3>
+            <p class="text-slate-300/90">G9in.com은 서비스 운영에 꼭 필요한 최소한의 정보만 수집합니다.</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-400">
+              <li><strong class="text-slate-200">이메일 주소:</strong> 비밀번호 없는 매직링크 로그인 및 내 빛의 본인 확인(수정·삭제 권한)에만 사용되며, 다른 사용자에게 절대 공개되지 않습니다.</li>
+              <li><strong class="text-slate-200">공개 게시 정보:</strong> 사용자가 직접 등록한 좌표, 한 줄 인사, 선택 입력 SNS 주소, 빛 색상, 구분(I am / I was G9in), 메모 내용.</li>
+              <li><strong class="text-slate-200">브라우저 저장 정보:</strong> 선택한 화면 언어(한국어/영어)는 서버가 아닌 사용자 기기(localStorage)에만 저장됩니다.</li>
+            </ul>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">2. 위치정보(GPS) 보호 조치</h3>
+            <p class="text-slate-300/90">GPS 위치 사용은 선택 사항이며, 사용자가 직접 GPS 버튼을 눌렀을 때만 동작합니다. 실제 거주지나 정확한 위치가 노출되지 않도록 저장 전 <strong class="text-emerald-300">±300~800m 무작위 오차(프라이버시 흐림)</strong>가 자동 적용됩니다.</p>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">3. 서비스 운영을 위한 외부 인프라 처리</h3>
+            <p class="text-slate-300/90">안정적인 글로벌 운영을 위해 <strong class="text-slate-200">Supabase</strong>(데이터 저장·인증), <strong class="text-slate-200">Resend</strong>(매직링크 이메일 발송), <strong class="text-slate-200">Cloudflare</strong>(보안·전송), <strong class="text-slate-200">Esri / CARTO</strong>(지도 타일), <strong class="text-slate-200">MyMemory</strong>(사용자가 번역 버튼을 누른 경우에만 해당 문구 전송)를 이용합니다.</p>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">4. 보유 기간, 삭제 및 회원 탈퇴</h3>
+            <p class="text-slate-300/90">등록한 빛은 언제든 <em>관리 → 내 빛 끄기</em>로 즉시 영구 삭제할 수 있습니다. 로그인에 사용한 이메일 계정 자체의 영구 삭제(회원 탈퇴)를 원하시면 가입하신 이메일로 <a href="mailto:info@g9in.com" class="text-sky-300 underline">info@g9in.com</a>에 요청해 주세요. 확인 후 지체 없이 삭제해 드립니다.</p>
+          </section>
+        `,
+        termsContentHtml: `
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">1. 서비스 소개</h3>
+            <p class="text-slate-300/90">G9in.com("I am G9in · I was G9in")은 지구 위에 나만의 작은 빛과 한 줄 인사를 남길 수 있는 열린 공간입니다. 공정한 운영을 위해 1개의 계정당 1개의 빛을 유지할 수 있습니다.</p>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">2. 이용자 준수사항 (금지 행위)</h3>
+            <p class="text-slate-300/90">모두가 편안히 머물 수 있도록 한 줄 인사, 메모, SNS 입력란에 아래 내용을 게시하는 행위를 금지합니다.</p>
+            <ul class="list-disc pl-4 space-y-1 text-slate-400">
+              <li>스팸, 상업적 광고, 도박·대출·불법 홍보, 피싱·악성 링크 게시</li>
+              <li>타인에 대한 욕설, 혐오 표현, 명예훼손, 음란물 및 법령 위반 게시물</li>
+              <li>본인 또는 타인의 민감한 개인정보(정확한 집 주소, 전화번호 등) 무단 공개</li>
+              <li>자동화 봇을 이용한 대량 등록, 도배, 서비스 보안 우회 시도</li>
+            </ul>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">3. 번호 부여 및 게시물 관리</h3>
+            <p class="text-slate-300/90">G9in#1~#100은 운영 예약 번호이며, 일반 사용자에게는 #101부터 무작위 번호가 부여됩니다(이용자 증가 시 자동으로 번호 대역이 확장됩니다). 약관을 위반하는 게시물은 사전 통보 없이 삭제되거나 이용이 제한될 수 있습니다.</p>
+          </section>
+          <section class="space-y-1">
+            <h3 class="text-xs font-semibold text-white">4. 면책 및 문의</h3>
+            <p class="text-slate-300/90">G9in.com은 무료로 제공되는 서비스로, 운영상 필요에 따라 기능이 변경되거나 일시 중단될 수 있습니다. 유해 게시물 신고 및 기타 문의는 <a href="mailto:info@g9in.com" class="text-sky-300 underline">info@g9in.com</a>으로 연락해 주세요.</p>
+          </section>
+        `
+      }
+    };
+
+    function detectInitialLanguage() {
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved === 'ko' || saved === 'en') return saved;
+      } catch (e) {}
+      const langs = Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language || 'en'];
+      return langs.some(l => String(l || '').toLowerCase().startsWith('ko')) ? 'ko' : 'en';
+    }
+
+    const INITIAL_LANG = detectInitialLanguage();
 
     // 초기 오픈용 예시 별빛 (실제 지구인이 REAL_ONLY_THRESHOLD 이상 모이면 자동으로 사라짐)
     const SEED_EARTHLINGS = [
@@ -665,12 +1101,22 @@
       plantMode: false,
       pendingCoords: { lat: 37.5000, lng: 127.0000 },
       pendingColor: '#fbbf24',
-      translateTarget: 'en',
+      lang: INITIAL_LANG,
+      translateTarget: INITIAL_LANG === 'ko' ? 'ko' : 'en',
       certFormat: 'story',
-      isSaving: false
+      isSaving: false,
+      gpsBlurred: false,
+      legalTab: 'privacy'
     };
 
     const translationCache = new Map();
+    let commentFetchSeq = 0;
+
+    function t(key, ...args) {
+      const dict = I18N[state.lang] || I18N.en;
+      const entry = dict[key] !== undefined ? dict[key] : I18N.en[key];
+      return typeof entry === 'function' ? entry(...args) : (entry !== undefined ? entry : key);
+    }
 
     function isMyLight(item) {
       return Boolean(item && state.user && item.user_id && item.user_id === state.user.id);
@@ -681,55 +1127,43 @@
       return state.earthlings.find(e => e.user_id === state.user.id) || null;
     }
 
-    /**
-     * Computes the active number tier label dynamically.
-     * Actual allocation is executed atomically inside Supabase RPC (create_my_earthling):
-     *   - Season 1: #101–999 (random)
-     *   - Season 2: #1000–9999 (random, automatic overflow)
-     *   - Season 3+: #10000+ (sequential, infinite expansion)
-     */
     function getActiveNumberRangeLabel() {
-      const realSeason1Count = state.earthlings.filter(
-        e => !e.isSeed && e.id >= SEASON1_MIN_ID && e.id <= SEASON1_MAX_ID
-      ).length;
-      if (realSeason1Count < (SEASON1_MAX_ID - SEASON1_MIN_ID + 1)) {
-        return '#101–999';
+      const usedReal = new Set(state.earthlings.filter(e => !e.isSeed).map(e => e.id));
+      let hasSeason1 = false;
+      for (let id = SEASON1_MIN_ID; id <= SEASON1_MAX_ID; id++) {
+        if (!usedReal.has(id)) {
+          hasSeason1 = true;
+          break;
+        }
       }
-      const realSeason2Count = state.earthlings.filter(
-        e => !e.isSeed && e.id > SEASON1_MAX_ID && e.id <= SEASON2_MAX_ID
-      ).length;
-      if (realSeason2Count < (SEASON2_MAX_ID - SEASON1_MAX_ID)) {
-        return '#1000–9999';
+      if (hasSeason1) return `#${SEASON1_MIN_ID}–${SEASON1_MAX_ID}`;
+      let hasSeason2 = false;
+      for (let id = SEASON1_MAX_ID + 1; id <= SEASON2_MAX_ID; id++) {
+        if (!usedReal.has(id)) {
+          hasSeason2 = true;
+          break;
+        }
       }
-      return '#10000+';
+      return hasSeason2 ? '#1000–9999' : '#10000+';
     }
 
-    /**
-     * Fallback allocator used only if the server RPC (create_my_earthling) has not
-     * been deployed yet. Attempts Season 1 -> Season 2 -> Season 3+ safely.
-     */
-    function pickFallbackCandidateId(excludedIds = new Set()) {
+    function pickFallbackCandidateId(triedIds = new Set()) {
       const usedReal = new Set(state.earthlings.filter(e => !e.isSeed).map(e => e.id));
-      excludedIds.forEach(id => usedReal.add(id));
-
-      const s1Pool = [];
+      const pool1 = [];
       for (let id = SEASON1_MIN_ID; id <= SEASON1_MAX_ID; id++) {
-        if (!usedReal.has(id)) s1Pool.push(id);
+        if (!usedReal.has(id) && !triedIds.has(id)) pool1.push(id);
       }
-      if (s1Pool.length > 0) {
-        return s1Pool[Math.floor(Math.random() * s1Pool.length)];
-      }
+      if (pool1.length > 0) return pool1[Math.floor(Math.random() * pool1.length)];
 
-      const s2Pool = [];
+      const pool2 = [];
       for (let id = SEASON1_MAX_ID + 1; id <= SEASON2_MAX_ID; id++) {
-        if (!usedReal.has(id)) s2Pool.push(id);
+        if (!usedReal.has(id) && !triedIds.has(id)) pool2.push(id);
       }
-      if (s2Pool.length > 0) {
-        return s2Pool[Math.floor(Math.random() * s2Pool.length)];
-      }
+      if (pool2.length > 0) return pool2[Math.floor(Math.random() * pool2.length)];
 
       let maxId = SEASON2_MAX_ID;
       usedReal.forEach(id => { if (id > maxId) maxId = id; });
+      triedIds.forEach(id => { if (id > maxId) maxId = id; });
       return maxId + 1;
     }
 
@@ -756,6 +1190,89 @@
       } catch (e) {}
     }
 
+    function applyLanguage(lang, persist = false) {
+      const normalized = lang === 'ko' ? 'ko' : 'en';
+      state.lang = normalized;
+      if (persist) {
+        try { localStorage.setItem(LANG_STORAGE_KEY, normalized); } catch (e) {}
+      }
+
+      document.documentElement.lang = normalized;
+      document.title = t('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        el.title = t(el.dataset.i18nTitle);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+        el.setAttribute('aria-label', t(el.dataset.i18nAria));
+      });
+
+      const authDesc = document.getElementById('auth-desc');
+      if (authDesc) authDesc.innerHTML = t('authDescHtml');
+      const authLegalNote = document.getElementById('auth-legal-note');
+      if (authLegalNote) authLegalNote.innerHTML = t('authLegalHtml');
+      const aboutPrivacy = document.getElementById('about-privacy-text');
+      if (aboutPrivacy) aboutPrivacy.innerHTML = t('aboutPrivacyHtml');
+
+      const toggleBtn = document.getElementById('btn-lang-toggle');
+      if (toggleBtn) {
+        toggleBtn.textContent = t('langToggleLabel');
+        toggleBtn.title = t('langToggleTitle');
+        toggleBtn.setAttribute('aria-label', t('langToggleTitle'));
+      }
+      document.querySelectorAll('.lang-select-btn').forEach(btn => {
+        const active = btn.dataset.lang === normalized;
+        btn.classList.toggle('bg-white/15', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      state.translateTarget = normalized === 'ko' ? 'ko' : 'en';
+      const translateSelect = document.getElementById('translate-target-select');
+      if (translateSelect) translateSelect.value = state.translateTarget;
+      const greetingTrans = document.getElementById('detail-message-translated');
+      if (greetingTrans) greetingTrans.classList.add('hidden');
+
+      const styleLabel = document.getElementById('earth-style-label');
+      if (styleLabel) styleLabel.textContent = state.earthStyle === 'satellite' ? t('styleSatellite') : t('styleDark');
+
+      const soundBtn = document.getElementById('btn-sound');
+      if (soundBtn) soundBtn.title = state.soundEnabled ? t('soundOnTitle') : t('soundOffTitle');
+
+      const sendMagicText = document.getElementById('btn-send-magic-text');
+      if (sendMagicText && !sendMagicText.dataset.busy) sendMagicText.textContent = t('sendMagicLink');
+
+      const privacyNote = document.getElementById('gps-privacy-note');
+      if (privacyNote) {
+        privacyNote.textContent = state.gpsBlurred ? t('gpsPrivacyApplied') : t('gpsPrivacyDefault');
+        privacyNote.className = state.gpsBlurred
+          ? 'text-[11px] text-emerald-300/90 leading-snug transition-colors'
+          : 'text-[11px] text-slate-400/90 leading-snug transition-colors';
+      }
+
+      updateUIForAuthAndLights();
+
+      if (!document.getElementById('auth-modal').classList.contains('hidden')) {
+        syncAuthModalTexts();
+      }
+      if (!document.getElementById('plant-modal').classList.contains('hidden')) {
+        syncPlantModalHeaderTexts();
+      }
+      if (state.selectedId !== null) {
+        const openItem = state.earthlings.find(e => e.id === state.selectedId);
+        if (openItem) renderCommentsList(openItem);
+      }
+      if (!document.getElementById('legal-modal').classList.contains('hidden')) {
+        renderLegalModal();
+      }
+    }
+
     function formatIsoDate(iso) {
       const d = iso ? new Date(iso) : new Date();
       if (isNaN(d.getTime())) return todayString();
@@ -766,7 +1283,7 @@
       return {
         id: String(row.id),
         user_id: row.user_id || null,
-        author: row.author || 'Earthling',
+        author: row.author || t('earthling'),
         lang: row.lang || detectLanguage(row.text),
         text: row.text || '',
         date: formatIsoDate(row.created_at),
@@ -775,27 +1292,18 @@
     }
 
     async function loadEarthlingsFromSupabase() {
-      const localCommentsMap = loadLocalCommentsMap();
+      const prevById = new Map(state.earthlings.map(e => [e.id, e]));
       let dbRows = [];
-      let dbComments = [];
 
+      // Initial load fetches ONLY lightweight earthling metadata — comments are lazy loaded on click
       try {
-        const [lightsRes, commentsRes] = await Promise.all([
-          sb
-            .from('earthlings')
-            .select('id, user_id, lat, lng, message, sns_url, era, color, pulses, created_at')
-            .order('created_at', { ascending: true }),
-          sb
-            .from('comments')
-            .select('id, earthling_id, user_id, author, lang, text, created_at')
-            .order('created_at', { ascending: true })
-        ]);
+        const lightsRes = await sb
+          .from('earthlings')
+          .select('id, user_id, lat, lng, message, sns_url, era, color, pulses, created_at')
+          .order('created_at', { ascending: true });
 
         if (!lightsRes.error && Array.isArray(lightsRes.data)) {
           dbRows = lightsRes.data;
-        }
-        if (!commentsRes.error && Array.isArray(commentsRes.data)) {
-          dbComments = commentsRes.data;
         }
       } catch (e) {}
 
@@ -805,19 +1313,30 @@
 
       if (shouldIncludeSeeds) {
         SEED_EARTHLINGS.forEach(item => {
-          const localC = localCommentsMap[String(item.id)];
-          byId.set(item.id, {
-            ...item,
-            isSeed: true,
-            comments: Array.isArray(localC) ? localC : (item.comments || []).map(c => ({ ...c }))
-          });
+          const prev = prevById.get(item.id);
+          if (prev && prev.isSeed && prev.commentsLoaded) {
+            byId.set(item.id, { ...item, isSeed: true, comments: prev.comments, commentsLoaded: true, commentsLoading: false, commentsLoadError: false, commentsCount: prev.comments.length });
+          } else {
+            const defaultComments = (item.comments || []).map(c => ({ ...c }));
+            byId.set(item.id, {
+              ...item,
+              isSeed: true,
+              comments: defaultComments,
+              commentsLoaded: false,
+              commentsLoading: false,
+              commentsLoadError: false,
+              commentsCount: defaultComments.length
+            });
+          }
         });
       }
 
       dbRows.forEach(row => {
-        const localC = localCommentsMap[String(row.id)];
-        byId.set(Number(row.id), {
-          id: Number(row.id),
+        const eid = Number(row.id);
+        const prev = prevById.get(eid);
+        const keepLoaded = Boolean(prev && !prev.isSeed && prev.commentsLoaded);
+        byId.set(eid, {
+          id: eid,
           user_id: row.user_id || null,
           isSeed: false,
           lat: Number(row.lat),
@@ -828,32 +1347,13 @@
           color: row.color || '#fbbf24',
           date: formatIsoDate(row.created_at),
           pulses: Number(row.pulses || 1),
-          comments: Array.isArray(localC) ? localC : []
+          comments: keepLoaded ? prev.comments : [],
+          commentsLoaded: keepLoaded,
+          commentsLoading: false,
+          commentsLoadError: false,
+          commentsCount: keepLoaded ? prev.comments.length : null
         });
       });
-
-      if (dbComments.length > 0) {
-        const dbCommentsByLight = new Map();
-        dbComments.forEach(row => {
-          const eid = Number(row.earthling_id);
-          if (!dbCommentsByLight.has(eid)) dbCommentsByLight.set(eid, []);
-          dbCommentsByLight.get(eid).push(normalizeDbComment(row));
-        });
-
-        byId.forEach((item, eid) => {
-          const dbList = dbCommentsByLight.get(eid) || [];
-          const seedItem = SEED_EARTHLINGS.find(s => s.id === eid);
-          const seedList = (item.isSeed && seedItem && Array.isArray(seedItem.comments))
-            ? seedItem.comments.map(c => ({ ...c }))
-            : [];
-          const seen = new Set();
-          item.comments = [...seedList, ...dbList].filter(c => {
-            if (seen.has(c.id)) return false;
-            seen.add(c.id);
-            return true;
-          });
-        });
-      }
 
       state.earthlings = Array.from(byId.values());
       updateUIForAuthAndLights();
@@ -864,8 +1364,72 @@
         if (openItem) {
           document.getElementById('detail-pulses').textContent = openItem.pulses;
           renderCommentsList(openItem);
+          if (!openItem.commentsLoaded) {
+            fetchCommentsForEarthling(openItem.id);
+          }
         } else {
           closeDetailCard();
+        }
+      }
+    }
+
+    async function fetchCommentsForEarthling(earthlingId, options = {}) {
+      const { force = false } = options;
+      const item = state.earthlings.find(e => e.id === earthlingId);
+      if (!item) return;
+      if (item.commentsLoaded && !force) return;
+      if (item.commentsLoading && !force) return;
+
+      const reqSeq = ++commentFetchSeq;
+      item.commentsLoading = true;
+      item.commentsLoadError = false;
+      if (state.selectedId === earthlingId) renderCommentsList(item);
+
+      const localCommentsMap = loadLocalCommentsMap();
+      const localC = Array.isArray(localCommentsMap[String(earthlingId)]) ? localCommentsMap[String(earthlingId)] : [];
+      const seedItem = item.isSeed ? SEED_EARTHLINGS.find(s => s.id === earthlingId) : null;
+      const seedList = (seedItem && Array.isArray(seedItem.comments))
+        ? seedItem.comments.map(c => ({ ...c }))
+        : [];
+      const existingLive = Array.isArray(item.comments) ? item.comments : [];
+
+      try {
+        const { data, error } = await sb
+          .from('comments')
+          .select('id, earthling_id, user_id, author, lang, text, created_at')
+          .eq('earthling_id', earthlingId)
+          .order('created_at', { ascending: true });
+
+        if (error) throw error;
+        const dbList = Array.isArray(data) ? data.map(normalizeDbComment) : [];
+        const fallbackLocal = dbList.length === 0 ? localC : [];
+        const merged = [...seedList, ...dbList, ...fallbackLocal, ...existingLive];
+        const seen = new Set();
+        item.comments = merged.filter(c => {
+          const cid = String(c.id);
+          if (seen.has(cid)) return false;
+          seen.add(cid);
+          return true;
+        });
+        item.commentsLoaded = true;
+        item.commentsLoadError = false;
+        item.commentsCount = item.comments.length;
+      } catch (e) {
+        const fallback = [...seedList, ...localC, ...existingLive];
+        const seen = new Set();
+        item.comments = fallback.filter(c => {
+          const cid = String(c.id);
+          if (seen.has(cid)) return false;
+          seen.add(cid);
+          return true;
+        });
+        item.commentsLoaded = false;
+        item.commentsLoadError = item.comments.length === 0;
+        item.commentsCount = item.comments.length > 0 ? item.comments.length : null;
+      } finally {
+        item.commentsLoading = false;
+        if (state.selectedId === earthlingId && reqSeq >= commentFetchSeq - 5) {
+          renderCommentsList(item);
         }
       }
     }
@@ -881,6 +1445,8 @@
               const row = payload.new;
               const existingIdx = state.earthlings.findIndex(e => e.id === Number(row.id));
               const wasSeedOrNew = existingIdx < 0 || state.earthlings[existingIdx].isSeed;
+              const prevLoaded = existingIdx >= 0 && !state.earthlings[existingIdx].isSeed && state.earthlings[existingIdx].commentsLoaded;
+              const nextComments = prevLoaded ? (state.earthlings[existingIdx].comments || []) : [];
               const nextItem = {
                 id: Number(row.id),
                 user_id: row.user_id || null,
@@ -893,9 +1459,11 @@
                 color: row.color || '#fbbf24',
                 date: formatIsoDate(row.created_at),
                 pulses: Number(row.pulses || 1),
-                comments: (existingIdx >= 0 && !state.earthlings[existingIdx].isSeed)
-                  ? (state.earthlings[existingIdx].comments || [])
-                  : []
+                comments: nextComments,
+                commentsLoaded: prevLoaded,
+                commentsLoading: false,
+                commentsLoadError: false,
+                commentsCount: prevLoaded ? nextComments.length : null
               };
 
               if (existingIdx >= 0) state.earthlings[existingIdx] = nextItem;
@@ -913,7 +1481,7 @@
               spawnLivingRipple(nextItem.lat, nextItem.lng, nextItem.color);
               if (!state.user || nextItem.user_id !== state.user.id) {
                 playStarChime('remote', nextItem.id);
-                showToast(`✨ G9in#${nextItem.id} just lit up on Earth.`);
+                showToast(t('toastNewRemote', nextItem.id));
               }
             } else if (payload.eventType === 'UPDATE' && payload.new) {
               const row = payload.new;
@@ -948,10 +1516,16 @@
             if (!row) return;
             const target = state.earthlings.find(e => e.id === Number(row.earthling_id));
             if (!target) return;
+            spawnLivingRipple(target.lat, target.lng, target.color);
+            if (!target.commentsLoaded) {
+              if (typeof target.commentsCount === 'number') target.commentsCount += 1;
+              if (state.selectedId === target.id) renderCommentsList(target);
+              return;
+            }
             if (!Array.isArray(target.comments)) target.comments = [];
             if (!target.comments.some(c => c.id === String(row.id))) {
               target.comments.push(normalizeDbComment(row));
-              spawnLivingRipple(target.lat, target.lng, target.color);
+              target.commentsCount = target.comments.length;
               if (state.selectedId === target.id) renderCommentsList(target);
             }
           })
@@ -960,11 +1534,12 @@
             if (!row) return;
             const delCid = String(row.id);
             state.earthlings.forEach(item => {
-              if (!Array.isArray(item.comments)) return;
+              if (!item.commentsLoaded || !Array.isArray(item.comments)) return;
               const before = item.comments.length;
               item.comments = item.comments.filter(c => c.id !== delCid);
-              if (item.comments.length !== before && state.selectedId === item.id) {
-                renderCommentsList(item);
+              if (item.comments.length !== before) {
+                item.commentsCount = item.comments.length;
+                if (state.selectedId === item.id) renderCommentsList(item);
               }
             });
           })
@@ -1074,7 +1649,8 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function fallbackCopy(text, toastMsg = 'Copied.') {
+    function fallbackCopy(text, toastMsg = null) {
+      const resolvedMsg = toastMsg || t('toastCopied');
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -1083,9 +1659,9 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast(toastMsg);
+        showToast(resolvedMsg);
       } catch (e) {
-        showToast('Unable to copy automatically.');
+        showToast(t('toastCopyFail'));
       }
       document.body.removeChild(ta);
     }
@@ -1168,7 +1744,7 @@
       const wrap = document.getElementById('sound-icon-wrap');
       if (!btn || !wrap) return;
       btn.setAttribute('aria-pressed', String(state.soundEnabled));
-      btn.title = state.soundEnabled ? 'Quiet Starlight Sound (On)' : 'Quiet Starlight Sound (Off)';
+      btn.title = state.soundEnabled ? t('soundOnTitle') : t('soundOffTitle');
       btn.classList.toggle('text-amber-200', state.soundEnabled);
       btn.classList.toggle('text-slate-400', !state.soundEnabled);
       wrap.innerHTML = state.soundEnabled
@@ -1177,9 +1753,9 @@
       if (window.lucide) window.lucide.createIcons();
       if (state.soundEnabled) {
         playStarChime('star', 142);
-        showToast('🔔 고요한 별빛 소리 켜짐');
+        showToast(t('soundOnToast'));
       } else {
-        showToast('🔇 별빛 소리 꺼짐');
+        showToast(t('soundOffToast'));
       }
     }
 
@@ -1395,7 +1971,7 @@
     function applyBasemapStyle(animateTransition = false) {
       if (!mapReady) return;
       const isSat = state.earthStyle === 'satellite';
-      document.getElementById('earth-style-label').textContent = isSat ? 'Satellite' : 'Dark';
+      document.getElementById('earth-style-label').textContent = isSat ? t('styleSatellite') : t('styleDark');
 
       const commitLayers = () => {
         map.setLayoutProperty('basemap-satellite', 'visibility', isSat ? 'visible' : 'none');
@@ -1517,7 +2093,6 @@
 
       applyBasemapStyle(false);
 
-      // Supports 1 to 6 digit G9in# deep links (e.g. #142, #1042, #10001)
       const hashMatch = /^#?(\d{1,6})$/.exec(window.location.hash || '');
       if (hashMatch) {
         const target = state.earthlings.find(item => item.id === Number(hashMatch[1]));
@@ -1543,7 +2118,7 @@
         const pickedLng = Number(e.lngLat.lng.toFixed(4));
         const myLight = getMyLight();
         if (isOverlappingOtherLight(pickedLat, pickedLng, myLight ? myLight.id : null)) {
-          showToast('Another light shines here. Pick an open spot.');
+          showToast(t('spotTakenToast'));
           return;
         }
         state.pendingCoords = { lat: pickedLat, lng: pickedLng };
@@ -1565,7 +2140,7 @@
     function updateUIForAuthAndLights() {
       const myLight = getMyLight();
       const rangeLabel = getActiveNumberRangeLabel();
-      document.getElementById('total-count-badge').textContent = `${state.earthlings.length} Glowing`;
+      document.getElementById('total-count-badge').textContent = t('glowingCount', state.earthlings.length);
 
       const authDot = document.getElementById('auth-dot');
       const authLabel = document.getElementById('auth-label');
@@ -1575,11 +2150,11 @@
         const shortName = (state.user.email || 'Account').split('@')[0];
         authDot.className = 'h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
         authLabel.textContent = myLight ? `G9in#${myLight.id}` : shortName;
-        ctaText.textContent = myLight ? `My Light #${myLight.id}` : `Light Up · ${rangeLabel}`;
+        ctaText.textContent = myLight ? t('ctaMyLight', myLight.id) : t('ctaLightUp', rangeLabel);
       } else {
         authDot.className = 'h-1.5 w-1.5 rounded-full bg-slate-500';
-        authLabel.textContent = 'Sign In';
-        ctaText.textContent = `Light Up · ${rangeLabel}`;
+        authLabel.textContent = t('signIn');
+        ctaText.textContent = t('ctaLightUp', rangeLabel);
       }
 
       if (state.selectedId !== null) {
@@ -1588,27 +2163,36 @@
       }
     }
 
+    function syncAuthModalTexts() {
+      const title = document.getElementById('auth-modal-title');
+      const rangeLabel = getActiveNumberRangeLabel();
+      if (state.user) {
+        const myLight = getMyLight();
+        title.textContent = t('authAccountTitle');
+        document.getElementById('account-email-text').textContent = state.user.email || '';
+        document.getElementById('account-light-status').textContent = myLight
+          ? t('activeLight', myLight.id)
+          : t('noLightYet', rangeLabel);
+        document.getElementById('btn-account-my-light').textContent = myLight
+          ? t('manageMyId', myLight.id)
+          : t('lightUpNow');
+      } else {
+        title.textContent = t('authSignInTitle');
+      }
+    }
+
     function openAuthModal() {
       const modal = document.getElementById('auth-modal');
-      const title = document.getElementById('auth-modal-title');
       const form = document.getElementById('auth-form');
       const accountView = document.getElementById('auth-account-view');
       const statusMsg = document.getElementById('auth-status-msg');
-      const rangeLabel = getActiveNumberRangeLabel();
 
       statusMsg.classList.add('hidden');
+      syncAuthModalTexts();
       if (state.user) {
-        const myLight = getMyLight();
-        title.textContent = 'My G9in Account';
         form.classList.add('hidden');
         accountView.classList.remove('hidden');
-        document.getElementById('account-email-text').textContent = state.user.email || '';
-        document.getElementById('account-light-status').textContent = myLight
-          ? `✨ Active Light: G9in#${myLight.id}`
-          : `No light planted yet — ready to draw ${rangeLabel}`;
-        document.getElementById('btn-account-my-light').textContent = myLight ? `Manage #${myLight.id}` : 'Light Up Now';
       } else {
-        title.textContent = 'Sign In with Magic Link';
         accountView.classList.add('hidden');
         form.classList.remove('hidden');
         setTimeout(() => document.getElementById('auth-email-input').focus(), 60);
@@ -1632,7 +2216,8 @@
       const email = emailInput.value.trim();
       if (!email) return;
 
-      btnText.textContent = 'Sending...';
+      btnText.textContent = t('sending');
+      btnText.dataset.busy = '1';
       statusMsg.classList.add('hidden');
 
       const { error } = await sb.auth.signInWithOtp({
@@ -1642,16 +2227,17 @@
         }
       });
 
-      btnText.textContent = 'Send Magic Link';
+      delete btnText.dataset.busy;
+      btnText.textContent = t('sendMagicLink');
       if (error) {
         statusMsg.className = 'rounded-xl bg-rose-500/10 border border-rose-400/30 p-3 text-xs text-rose-200 leading-relaxed';
-        statusMsg.textContent = `발송 실패: ${error.message}`;
+        statusMsg.textContent = t('magicFail', error.message);
         statusMsg.classList.remove('hidden');
         return;
       }
 
       statusMsg.className = 'rounded-xl bg-sky-500/10 border border-sky-400/30 p-3 text-xs text-sky-200 leading-relaxed';
-      statusMsg.textContent = '📩 매직링크를 보냈습니다! 메일함(또는 스팸함)에서 로그인 링크를 클릭하면 자동으로 G9in.com에 로그인됩니다.';
+      statusMsg.textContent = t('magicSent');
       statusMsg.classList.remove('hidden');
     });
 
@@ -1661,7 +2247,7 @@
       closeAuthModal();
       updateUIForAuthAndLights();
       rebuildMarkers();
-      showToast('Signed out.');
+      showToast(t('signedOutToast'));
     });
 
     document.getElementById('btn-account-my-light').addEventListener('click', () => {
@@ -1684,7 +2270,7 @@
       if (event === 'SIGNED_IN' && state.user && state.user.id !== prevUserId) {
         await loadEarthlingsFromSupabase();
         const myLight = getMyLight();
-        showToast(myLight ? `Welcome back, G9in#${myLight.id}!` : 'Signed in! Ready to light up your spot.');
+        showToast(myLight ? t('welcomeBackToast', myLight.id) : t('signedInReadyToast'));
       }
     });
 
@@ -1718,10 +2304,34 @@
       const countEl = document.getElementById('detail-comment-count');
       const comments = Array.isArray(item.comments) ? item.comments : [];
       const ownerCanModerate = isMyLight(item);
-      countEl.textContent = String(comments.length);
+
+      if (item.commentsLoading && item.commentsCount === null) {
+        countEl.textContent = '…';
+      } else if (item.commentsLoaded) {
+        countEl.textContent = String(comments.length);
+      } else if (typeof item.commentsCount === 'number') {
+        countEl.textContent = String(item.commentsCount);
+      } else {
+        countEl.textContent = '…';
+      }
+
+      if (item.commentsLoading && comments.length === 0) {
+        listEl.innerHTML = `<div class="py-2.5 text-[11px] text-slate-400/80 text-center animate-pulse">${escapeHtml(t('notesLoading'))}</div>`;
+        return;
+      }
+
+      if (item.commentsLoadError && comments.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-2 text-[11px] text-rose-300/85 text-center flex items-center justify-center gap-2">
+            <span>${escapeHtml(t('notesLoadError'))}</span>
+            <button type="button" class="btn-retry-comments underline text-sky-300 hover:text-sky-200">${escapeHtml(t('retry'))}</button>
+          </div>
+        `;
+        return;
+      }
 
       if (comments.length === 0) {
-        listEl.innerHTML = '<div class="py-2 text-[11px] text-slate-500 text-center">No notes yet.</div>';
+        listEl.innerHTML = `<div class="py-2 text-[11px] text-slate-500 text-center">${escapeHtml(t('notesEmpty'))}</div>`;
         return;
       }
 
@@ -1733,7 +2343,7 @@
         return `
           <div class="rounded-xl bg-white/[0.03] px-3 py-2" data-comment-idx="${idx}">
             <div class="flex items-center justify-between gap-2 text-[10px]">
-              <span class="font-medium text-amber-200/80 truncate">${escapeHtml(c.author || 'Earthling')}</span>
+              <span class="font-medium text-amber-200/80 truncate">${escapeHtml(c.author || t('earthling'))}</span>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" class="btn-translate-comment px-1.5 py-0.5 rounded text-[10px] text-slate-400 hover:text-sky-200 transition" data-comment-idx="${idx}">文A</button>
                 ${delBtn}
@@ -1795,6 +2405,9 @@
       refreshDetailOwnershipUI(item);
       renderCommentsList(item);
       document.getElementById('detail-card').classList.remove('hidden');
+
+      // Lazy load this light's comments asynchronously without blocking card open
+      fetchCommentsForEarthling(item.id);
     }
 
     function closeDetailCard() {
@@ -1834,6 +2447,23 @@
       }
     }
 
+    function syncPlantModalHeaderTexts() {
+      const myLight = getMyLight();
+      const rangeLabel = getActiveNumberRangeLabel();
+      const numLabel = document.getElementById('modal-earthling-num');
+      const titleEl = document.getElementById('modal-plant-title');
+      const submitText = document.getElementById('btn-submit-plant-text');
+      if (myLight) {
+        numLabel.textContent = t('myLightHeader', myLight.id);
+        titleEl.textContent = t('manageLightTitle', myLight.id);
+        if (!state.isSaving) submitText.textContent = t('saveChanges');
+      } else {
+        numLabel.textContent = t('newLightHeader', rangeLabel);
+        titleEl.textContent = t('newLightTitle');
+        if (!state.isSaving) submitText.textContent = t('drawAndSave');
+      }
+    }
+
     function openMyLightModal(options = {}) {
       if (!state.user) {
         openAuthModal();
@@ -1841,26 +2471,21 @@
       }
 
       const myLight = getMyLight();
-      const rangeLabel = getActiveNumberRangeLabel();
-      const numLabel = document.getElementById('modal-earthling-num');
-      const titleEl = document.getElementById('modal-plant-title');
-      const submitText = document.getElementById('btn-submit-plant-text');
       const dangerZone = document.getElementById('owner-danger-zone');
       const msgInput = document.getElementById('message-input');
       const snsInput = document.getElementById('sns-input');
       const privacyNote = document.getElementById('gps-privacy-note');
+      state.gpsBlurred = false;
       if (privacyNote) {
-        privacyNote.textContent = '프라이버시를 위해 위치가 살짝 흐려집니다 (±300~800m).';
+        privacyNote.textContent = t('gpsPrivacyDefault');
         privacyNote.className = 'text-[11px] text-slate-400/90 leading-snug transition-colors';
       }
       document.getElementById('delete-confirm-box').classList.add('hidden');
       document.getElementById('message-error').classList.add('hidden');
+      syncPlantModalHeaderTexts();
 
       if (myLight) {
         if (!options.keepCoords) state.pendingCoords = { lat: myLight.lat, lng: myLight.lng };
-        numLabel.textContent = `MY LIGHT · G9in#${myLight.id}`;
-        titleEl.textContent = `Manage G9in#${myLight.id}`;
-        submitText.textContent = `Save Changes`;
         dangerZone.classList.remove('hidden');
 
         if (!options.keepInputs) {
@@ -1872,9 +2497,6 @@
           applyColorSelectionUI(myLight.color || '#fbbf24');
         }
       } else {
-        numLabel.textContent = `NEW LIGHT · RANDOM ${rangeLabel}`;
-        titleEl.textContent = 'Light Up Your Spot on Earth';
-        submitText.textContent = 'Draw Random G9in# & Save';
         dangerZone.classList.add('hidden');
 
         if (!options.keepCoords) {
@@ -1904,12 +2526,8 @@
       document.getElementById('plant-modal').classList.add('hidden');
     }
 
-    /**
-     * Atomically creates a new earthling via server-side Supabase RPC (create_my_earthling).
-     * Automatically handles Season 1 (101-999) -> Season 2 (1000-9999) -> 10000+ without race conditions.
-     * Includes a retry fallback only when the RPC is not yet installed in the database.
-     */
     async function createLightSafely({ lat, lng, message, snsUrl, era, color }) {
+      // Primary path: atomic server-side RPC (pg_advisory_xact_lock + auto Season 1 -> 2 -> 3+ expansion)
       const { data: rpcData, error: rpcError } = await sb.rpc('create_my_earthling', {
         p_lat: lat,
         p_lng: lng,
@@ -1926,7 +2544,6 @@
         }
       }
 
-      // Check if RPC function is missing in Supabase (PGRST202 / 42883)
       const isMissingRpc = Boolean(
         rpcError && (
           rpcError.code === 'PGRST202' ||
@@ -1939,8 +2556,7 @@
         throw rpcError;
       }
 
-      // Temporary resilience fallback before supabase_setup.sql is applied:
-      // retries up to 5 times on PK collision across Season 1 -> Season 2 -> 10000+
+      // Fallback if RPC has not yet been installed: retry up to 5 times on PK conflict
       const triedIds = new Set();
       for (let attempt = 0; attempt < 5; attempt++) {
         const candidateId = pickFallbackCandidateId(triedIds);
@@ -1960,15 +2576,10 @@
             pulses: 1
           });
 
-        if (!insertErr) {
-          return candidateId;
-        }
-        // Only retry on unique PK conflict (23505)
-        if (insertErr.code !== '23505') {
-          throw insertErr;
-        }
+        if (!insertErr) return candidateId;
+        if (insertErr.code !== '23505') throw insertErr;
       }
-      throw new Error('Could not allocate a number due to high traffic. Please try again.');
+      throw new Error(t('errHighTraffic'));
     }
 
     document.getElementById('plant-form').addEventListener('submit', async (e) => {
@@ -1983,29 +2594,29 @@
       const lngVal = parseFloat(document.getElementById('input-lng').value);
 
       if (isNaN(latVal) || isNaN(lngVal) || latVal < -90 || latVal > 90 || lngVal < -180 || lngVal > 180) {
-        errEl.textContent = 'Please enter valid coordinates.';
+        errEl.textContent = t('errInvalidCoords');
         errEl.classList.remove('hidden');
         return;
       }
       if (!text || charLength(text) > 50) {
-        errEl.textContent = 'Please enter a greeting (1–50 characters).';
+        errEl.textContent = t('errGreetingLen');
         errEl.classList.remove('hidden');
         return;
       }
       if (BLOCKED_PATTERNS.some(re => re.test(text))) {
-        errEl.textContent = 'Links or promotional phrases are not allowed.';
+        errEl.textContent = t('errBlockedText');
         errEl.classList.remove('hidden');
         return;
       }
       if (rawSns && !parsedSns) {
-        errEl.textContent = 'Please enter a valid SNS address or @handle.';
+        errEl.textContent = t('errInvalidSns');
         errEl.classList.remove('hidden');
         return;
       }
 
       const myLight = getMyLight();
       if (isOverlappingOtherLight(latVal, lngVal, myLight ? myLight.id : null)) {
-        errEl.textContent = 'Another light already shines at this exact spot.';
+        errEl.textContent = t('errOverlap');
         errEl.classList.remove('hidden');
         return;
       }
@@ -2014,7 +2625,7 @@
       const submitText = document.getElementById('btn-submit-plant-text');
       const prevLabel = submitText.textContent;
       state.isSaving = true;
-      submitText.textContent = 'Saving...';
+      submitText.textContent = t('saving');
 
       try {
         if (myLight) {
@@ -2035,7 +2646,7 @@
           await loadEarthlingsFromSupabase();
           closePlantModal();
           selectEarthling(myLight.id, Math.max(map.getZoom(), 9));
-          showToast(`Saved changes to G9in#${myLight.id}.`);
+          showToast(t('toastSaved', myLight.id));
         } else {
           const assignedId = await createLightSafely({
             lat: Number(latVal.toFixed(4)),
@@ -2050,12 +2661,12 @@
           closePlantModal();
           selectEarthling(assignedId, 9.5);
           playStarChime('lightup', assignedId);
-          showToast(`Welcome! Your light is G9in#${assignedId}.`);
+          showToast(t('toastCreated', assignedId));
           const created = getMyLight();
           if (created) setTimeout(() => openCertModal(created), 700);
         }
       } catch (err) {
-        errEl.textContent = err && err.message ? err.message : 'Failed to save. Please try again.';
+        errEl.textContent = err && err.message ? err.message : t('errSaveFailed');
         errEl.classList.remove('hidden');
       } finally {
         state.isSaving = false;
@@ -2073,14 +2684,14 @@
         .eq('user_id', state.user.id);
 
       if (error) {
-        showToast('Delete failed: ' + error.message);
+        showToast(t('toastDeleteFailed', error.message));
         return;
       }
       const removedId = myLight.id;
       if (state.selectedId === removedId) closeDetailCard();
       closePlantModal();
       await loadEarthlingsFromSupabase();
-      showToast(`G9in#${removedId} removed.`);
+      showToast(t('toastRemoved', removedId));
     });
 
     // ============================================================
@@ -2270,7 +2881,7 @@
 
     function openCertModal(item) {
       if (!isMyLight(item)) {
-        showToast('Passport is only issued for your own light.');
+        showToast(t('passportOwnerOnly'));
         return;
       }
       document.getElementById('cert-modal').classList.remove('hidden');
@@ -2280,6 +2891,16 @@
     // ============================================================
     // 9. Event Bindings
     // ============================================================
+    document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+      applyLanguage(state.lang === 'ko' ? 'en' : 'ko', true);
+    });
+
+    document.querySelectorAll('.lang-select-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyLanguage(btn.dataset.lang, true);
+      });
+    });
+
     document.getElementById('btn-primary-cta').addEventListener('click', () => {
       setAutoRotate(false);
       if (!state.user) {
@@ -2326,7 +2947,7 @@
       const picked = candidates[Math.floor(Math.random() * candidates.length)];
       lastDriftId = picked.id;
       selectEarthling(picked.id, 6.4);
-      showToast(`✨ Drifting to G9in#${picked.id}`);
+      showToast(t('toastDrift', picked.id));
     });
 
     const aboutModal = document.getElementById('about-modal');
@@ -2334,6 +2955,48 @@
     document.getElementById('btn-close-about').addEventListener('click', () => aboutModal.classList.add('hidden'));
     aboutModal.addEventListener('click', (e) => {
       if (e.target === aboutModal) aboutModal.classList.add('hidden');
+    });
+
+    // Privacy Policy & Terms of Service Modal
+    const legalModal = document.getElementById('legal-modal');
+    function renderLegalModal() {
+      const isPrivacy = state.legalTab !== 'terms';
+      document.getElementById('legal-modal-title').textContent = isPrivacy ? t('privacyPolicy') : t('termsOfService');
+      document.getElementById('legal-modal-body').innerHTML = isPrivacy ? t('privacyContentHtml') : t('termsContentHtml');
+      document.getElementById('legal-modal-body').scrollTop = 0;
+      document.querySelectorAll('.legal-tab-btn').forEach(btn => {
+        const active = btn.dataset.legalTab === (isPrivacy ? 'privacy' : 'terms');
+        btn.classList.toggle('bg-white/15', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+    }
+
+    function openLegalModal(tab = 'privacy') {
+      state.legalTab = tab === 'terms' ? 'terms' : 'privacy';
+      renderLegalModal();
+      legalModal.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeLegalModal() {
+      legalModal.classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-open-legal]');
+      if (trigger) openLegalModal(trigger.dataset.openLegal);
+    });
+    document.querySelectorAll('.legal-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.legalTab = btn.dataset.legalTab;
+        renderLegalModal();
+      });
+    });
+    document.getElementById('btn-close-legal').addEventListener('click', closeLegalModal);
+    document.getElementById('btn-close-legal-bottom').addEventListener('click', closeLegalModal);
+    legalModal.addEventListener('click', (e) => {
+      if (e.target === legalModal) closeLegalModal();
     });
 
     document.getElementById('btn-search-toggle').addEventListener('click', () => {
@@ -2349,7 +3012,7 @@
       const num = Number(document.getElementById('search-input').value);
       if (!num || isNaN(num)) return;
       if (num >= 1 && num <= ADMIN_RESERVED_MAX) {
-        showToast(`G9in#1–#${ADMIN_RESERVED_MAX} are reserved for admin.`);
+        showToast(t('toastAdminReserved', ADMIN_RESERVED_MAX));
         return;
       }
       const found = state.earthlings.find(item => item.id === num);
@@ -2357,7 +3020,7 @@
         document.getElementById('search-bar').classList.add('hidden');
         selectEarthling(found.id, 10);
       } else {
-        showToast(`G9in#${num} is not lit yet.`);
+        showToast(t('toastNotLitYet', num));
       }
     });
 
@@ -2390,12 +3053,12 @@
 
     document.getElementById('btn-share-other-link').addEventListener('click', () => {
       const item = state.earthlings.find(e => e.id === state.selectedId);
-      if (item) fallbackCopy(`${CANONICAL_ORIGIN}/#${item.id}`, `Copied link to G9in#${item.id}.`);
+      if (item) fallbackCopy(`${CANONICAL_ORIGIN}/#${item.id}`, t('toastLinkCopied', item.id));
     });
 
     document.getElementById('btn-copy-sns').addEventListener('click', () => {
       const url = document.getElementById('detail-sns-wrap').dataset.snsUrl;
-      if (url) fallbackCopy(url, 'SNS address copied.');
+      if (url) fallbackCopy(url, t('toastSnsCopied'));
     });
 
     document.getElementById('btn-resonate').addEventListener('click', async () => {
@@ -2426,12 +3089,12 @@
         outEl.classList.add('hidden');
         return;
       }
-      outEl.textContent = 'Translating…';
+      outEl.textContent = t('translating');
       outEl.classList.remove('hidden');
       const res = await translateText(item.message, detectLanguage(item.message), tgt);
       if (res.sameLang || res.error || !res.text) {
         outEl.classList.add('hidden');
-        showToast(res.sameLang ? 'Already in selected language.' : 'Translation unavailable.');
+        showToast(res.sameLang ? t('sameLangToast') : t('translateFailToast'));
         return;
       }
       outEl.textContent = `↳ ${res.text}`;
@@ -2445,6 +3108,12 @@
     });
 
     document.getElementById('detail-comments-list').addEventListener('click', async (e) => {
+      const retryBtn = e.target.closest('.btn-retry-comments');
+      if (retryBtn && state.selectedId !== null) {
+        fetchCommentsForEarthling(state.selectedId, { force: true });
+        return;
+      }
+
       const delBtn = e.target.closest('.btn-delete-comment');
       if (delBtn) {
         const item = state.earthlings.find(x => x.id === state.selectedId);
@@ -2458,11 +3127,12 @@
         if (comment.fromDb) {
           const { error } = await sb.from('comments').delete().eq('id', comment.id);
           if (error) {
-            showToast('Could not delete note.');
+            showToast(t('deleteNoteFailToast'));
             return;
           }
         }
         item.comments.splice(idx, 1);
+        item.commentsCount = item.comments.length;
         saveLocalComments(item.id, item.comments);
         renderCommentsList(item);
         return;
@@ -2483,12 +3153,12 @@
         outEl.classList.add('hidden');
         return;
       }
-      outEl.textContent = 'Translating…';
+      outEl.textContent = t('translating');
       outEl.classList.remove('hidden');
       const res = await translateText(comment.text, comment.lang || detectLanguage(comment.text), tgt);
       if (res.sameLang || res.error || !res.text) {
         outEl.classList.add('hidden');
-        showToast(res.sameLang ? 'Already in selected language.' : 'Translation unavailable.');
+        showToast(res.sameLang ? t('sameLangToast') : t('translateFailToast'));
         return;
       }
       outEl.textContent = `↳ ${res.text}`;
@@ -2502,11 +3172,11 @@
       const text = input.value.trim();
       if (!item || !text || charLength(text) > 80) return;
       if (BLOCKED_PATTERNS.some(re => re.test(text))) {
-        showToast('Links or promotional text are not allowed.');
+        showToast(t('noteBlockedToast'));
         return;
       }
       const myLight = getMyLight();
-      const author = myLight ? `G9in#${myLight.id}` : 'Earthling';
+      const author = myLight ? `G9in#${myLight.id}` : t('earthling');
       const lang = detectLanguage(text);
       if (!Array.isArray(item.comments)) item.comments = [];
 
@@ -2546,6 +3216,7 @@
       if (!item.comments.some(c => c.id === savedComment.id)) {
         item.comments.push(savedComment);
       }
+      item.commentsCount = item.comments.length;
       if (!savedComment.fromDb) saveLocalComments(item.id, item.comments);
       renderCommentsList(item);
       spawnPulse(item.lat, item.lng, item.color);
@@ -2556,7 +3227,7 @@
 
     // GPS Privacy Blur: randomly offset within 300m–800m so exact home address is never exposed
     document.getElementById('btn-gps-coords').addEventListener('click', () => {
-      if (!navigator.geolocation) return showToast('GPS unavailable.');
+      if (!navigator.geolocation) return showToast(t('gpsUnavailable'));
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const rawLat = pos.coords.latitude;
@@ -2581,15 +3252,16 @@
           }
 
           state.pendingCoords = { lat: blurredLat, lng: blurredLng };
+          state.gpsBlurred = true;
           syncCoordInputs();
           const privacyNote = document.getElementById('gps-privacy-note');
           if (privacyNote) {
-            privacyNote.textContent = '✓ 프라이버시를 위해 위치가 살짝 흐려졌습니다 (±300~800m).';
+            privacyNote.textContent = t('gpsPrivacyApplied');
             privacyNote.className = 'text-[11px] text-emerald-300/90 leading-snug transition-colors';
           }
-          showToast('프라이버시를 위해 위치가 살짝 흐려집니다.');
+          showToast(t('gpsPrivacyToast'));
         },
-        () => showToast('Location permission denied.')
+        () => showToast(t('gpsDenied'))
       );
     });
 
@@ -2626,7 +3298,7 @@
       a.download = `g9in-${myLight.id}-${state.certFormat}.png`;
       a.href = c.toDataURL('image/png');
       a.click();
-      showToast('Passport PNG saved.');
+      showToast(t('passportSaved'));
     });
 
     document.getElementById('btn-share-cert').addEventListener('click', async () => {
@@ -2646,15 +3318,19 @@
           if (e && e.name === 'AbortError') return;
         }
       }
-      fallbackCopy(caption, 'SNS caption copied!');
+      fallbackCopy(caption, t('snsCaptionCopied'));
     });
 
     document.getElementById('btn-copy-cert').addEventListener('click', () => {
       const myLight = getMyLight();
-      if (myLight) fallbackCopy(buildSnsCaption(myLight), 'Caption copied.');
+      if (myLight) fallbackCopy(buildSnsCaption(myLight), t('captionCopied'));
     });
 
     window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !legalModal.classList.contains('hidden')) {
+        closeLegalModal();
+        return;
+      }
       if (e.code !== 'Space') return;
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -2688,9 +3364,9 @@
         for (let i = activePulses.length - 1; i >= 0; i--) {
           const p = activePulses[i];
           p.age += dt;
-          const t = p.age / p.maxAge;
-          if (t >= 1) activePulses.splice(i, 1);
-          else features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { color: p.color, radius: 5 + t * 34, opacity: (1 - t) * 0.9 } });
+          const tVal = p.age / p.maxAge;
+          if (tVal >= 1) activePulses.splice(i, 1);
+          else features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lng, p.lat] }, properties: { color: p.color, radius: 5 + tVal * 34, opacity: (1 - tVal) * 0.9 } });
         }
         const src = map.getSource('g9in-pulses');
         if (src) src.setData({ type: 'FeatureCollection', features });
@@ -2705,6 +3381,7 @@
 
     async function boot() {
       if (window.lucide) window.lucide.createIcons();
+      applyLanguage(state.lang, false);
       try {
         const { data } = await sb.auth.getUser();
         state.user = data ? data.user : null;
