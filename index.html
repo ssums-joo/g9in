@@ -502,9 +502,14 @@
           <span id="detail-ownership-badge" data-i18n="myLightBadge" class="hidden badge-owner">· My Light</span>
           <span id="detail-seed-badge" data-i18n="sampleLightBadge" class="hidden badge-seed">· Sample</span>
         </div>
-        <button id="btn-close-detail" type="button" class="quiet-btn" aria-label="Close">
-          <i data-lucide="x" style="width:16px;height:16px;"></i>
-        </button>
+         <div style="display:flex;align-items:center;gap:4px;">
+          <button id="btn-report-light" type="button" class="quiet-btn" title="Report" aria-label="Report" style="color:rgba(148,163,184,0.72);">
+            <i data-lucide="flag" style="width:14px;height:14px;"></i>
+          </button>
+          <button id="btn-close-detail" type="button" class="quiet-btn" aria-label="Close">
+            <i data-lucide="x" style="width:16px;height:16px;"></i>
+          </button>
+        </div>
       </div>
 
       <div class="detail-msg-box">
@@ -834,6 +839,35 @@
   </div>
 
   <!-- Toast -->
+  <!-- Report Light Modal -->
+  <div id="report-modal" class="hidden modal-backdrop z-high" role="dialog" aria-modal="true">
+    <div class="glass modal-card animate-fade-up stack-sm" style="max-width:360px;">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:8px;height:8px;border-radius:9999px;background:#fb7185;"></span>
+          <h2 id="report-modal-title" class="modal-title">Report Light</h2>
+        </div>
+        <button id="btn-close-report" type="button" class="quiet-btn" aria-label="Close">
+          <i data-lucide="x" style="width:16px;height:16px;"></i>
+        </button>
+      </div>
+      <p id="report-target-label" style="font-size:12px;color:#94a3b8;"></p>
+      <form id="report-form" class="stack-sm">
+        <select id="report-reason" class="field-input" style="font-size:12px;">
+          <option value="spam">Spam / Ads</option>
+          <option value="inappropriate">Inappropriate content</option>
+          <option value="privacy">Personal info exposure</option>
+          <option value="other">Other</option>
+        </select>
+        <input id="report-detail" type="text" maxlength="200" placeholder="Optional details (max 200 chars)" class="field-input field-input-sm" />
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+          <button id="btn-cancel-report" type="button" class="action-btn" style="padding:7px 12px;">Cancel</button>
+          <button id="btn-submit-report" type="submit" class="action-btn danger" style="padding:7px 14px;">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="hidden glass toast"></div>
 
   <script type="module">
@@ -2836,8 +2870,45 @@
     document.getElementById('btn-share-other-link').addEventListener('click', () => { const i = state.earthlings.find(e => e.id === state.selectedId); if (i) fallbackCopy(`${CANONICAL_ORIGIN}/#${i.id}`, t('toastLinkCopied', i.id)); });
     document.getElementById('btn-copy-sns').addEventListener('click', () => { const u = document.getElementById('detail-sns-wrap').dataset.snsUrl; if (u) fallbackCopy(u, t('toastSnsCopied')); });
 
+     // 매너 방어 설정 (메모를 로그인 사용자 전용으로 바꾸려면 false -> true로 변경)
+    const RESONATED_STORAGE_KEY = 'g9in_resonated_ids_v1';
+    const NOTE_COOLDOWN_MS = 10000;
+    const REQUIRE_LOGIN_FOR_NOTES = false;
+    let lastNoteSentAt = 0;
+
+    function getResonatedMap() { return loadJsonMap(RESONATED_STORAGE_KEY); }
+    function hasResonatedLight(id) { return Boolean(getResonatedMap()[String(id)]); }
+    function markResonatedLight(id) {
+      const m = getResonatedMap();
+      m[String(id)] = 1;
+      safeStorage.setItem(RESONATED_STORAGE_KEY, JSON.stringify(m));
+    }
+    function syncMannerButtonsUI() {
+      const item = state.earthlings.find(e => e.id === state.selectedId);
+      const resBtn = document.getElementById('btn-resonate');
+      const repBtn = document.getElementById('btn-report-light');
+      if (resBtn && item) {
+        const done = hasResonatedLight(item.id);
+        resBtn.style.borderColor = done ? 'rgba(251, 191, 36, 0.55)' : 'rgba(255, 255, 255, 0.09)';
+        resBtn.style.background = done ? 'rgba(251, 191, 36, 0.14)' : 'rgba(255, 255, 255, 0.05)';
+      }
+      if (repBtn && item) {
+        repBtn.classList.toggle('hidden', isMyLight(item));
+      }
+    }
+    const detailIdEl = document.getElementById('detail-id');
+    if (detailIdEl && window.MutationObserver) {
+      new MutationObserver(syncMannerButtonsUI).observe(detailIdEl, { childList: true, characterData: true, subtree: true });
+    }
+
     document.getElementById('btn-resonate').addEventListener('click', async () => {
       const item = state.earthlings.find(e => e.id === state.selectedId); if (!item) return;
+      if (hasResonatedLight(item.id)) {
+        showToast(state.lang === 'ko' ? '이미 이 빛과 함께했어요 ✨' : "You've already resonated with this light ✨");
+        return;
+      }
+      markResonatedLight(item.id);
+      syncMannerButtonsUI();
       item.pulses += 1; document.getElementById('detail-pulses').textContent = item.pulses;
       spawnPulse(item.lat, item.lng, item.color); playStarChime('resonate', item.id);
       if (!item.inDb) { saveSeedPulseDelta(item.id, item.pulses); return; }
