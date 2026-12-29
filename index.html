@@ -1838,104 +1838,60 @@
     }
     resizeSpaceBg();
 
-    // ============================================================
-    // 4. MapLibre GL JS v6.23.1 Native 3D Globe
+     // ============================================================
+    // 4. MapLibre GL JS v6.23.1 Native 3D Globe (Zero-Texture Symbols & Clustering)
     // ============================================================
     let mapReady = false;
     let isSwitchingBasemap = false;
     let styleSwitchSeq = 0;
-    const registeredTagImages = new Set();
     const activePulses = [];
     let pulsesCleared = true;
     const fadeOverlay = document.getElementById('globe-fade-overlay');
     const fadeCtx = fadeOverlay.getContext('2d');
 
-    function createTagImageData(id, hexColor, isHighlighted) {
-      const label = `G9in#${id}`;
-      const w = Math.max(120, label.length * 14 + 32);
-      const h = 42;
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      const ctx = c.getContext('2d');
-      const safeColor = hexColor || '#fbbf24';
-
-      ctx.fillStyle = isHighlighted ? 'rgba(12, 22, 44, 0.94)' : 'rgba(6, 11, 24, 0.84)';
-      ctx.strokeStyle = safeColor;
-      ctx.lineWidth = isHighlighted ? 3.0 : 2.0;
-
-      const x = 4, y = 4, rw = w - 8, rh = h - 8, r = rh / 2;
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + rw - r, y);
-      ctx.quadraticCurveTo(x + rw, y, x + rw, y + r);
-      ctx.lineTo(x + rw, y + rh - r);
-      ctx.quadraticCurveTo(x + rw, y + rh, x + rw - r, y + rh);
-      ctx.lineTo(x + r, y + rh);
-      ctx.quadraticCurveTo(x, y + rh, x, y + rh - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = isHighlighted ? '#ffffff' : safeColor;
-      ctx.font = '700 19px Inter, -apple-system, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(label, w / 2, h / 2 + 1);
-
-      const imgData = ctx.getImageData(0, 0, w, h);
-      return {
-        width: w,
-        height: h,
-        data: new Uint8Array(imgData.data.buffer, imgData.data.byteOffset, imgData.data.byteLength)
-      };
-    }
-
-    function ensureTagImage(mapInstance, item, isHighlighted) {
+    function toLightFeature(item, isHighlighted) {
+      const isPast = item.era === 'past';
       const safeColor = String(item.color || '#fbbf24');
-      const key = `tag-${item.id}-${safeColor.replace('#', '')}-${isHighlighted ? 'hi' : 'std'}`;
-      if (!registeredTagImages.has(key) && !mapInstance.hasImage(key)) {
-        mapInstance.addImage(key, createTagImageData(item.id, safeColor, isHighlighted), { pixelRatio: 2 });
-        registeredTagImages.add(key);
-      }
-      return key;
+      return {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
+        properties: {
+          id: item.id,
+          color: safeColor,
+          isHighlighted,
+          scaleFactor: isHighlighted ? 1.35 : (isPast ? 0.86 : 1.0),
+          glowOpacity: isHighlighted ? 0.65 : (isPast ? 0.28 : 0.45),
+          ringWidth: isHighlighted ? 1.8 : 1.1,
+          coreOpacity: isPast ? 0.78 : 0.98
+        }
+      };
     }
 
     function buildLightsGeoJSON() {
       const visibleItems = state.earthlings.filter(e => state.filter === 'all' || e.era === state.filter);
+      const regularFeatures = [];
+      const highlightFeatures = [];
+
+      for (let i = 0; i < visibleItems.length; i++) {
+        const item = visibleItems[i];
+        const isHighlighted = isMyLight(item) || item.id === state.selectedId;
+        if (isHighlighted) highlightFeatures.push(toLightFeature(item, true));
+        else regularFeatures.push(toLightFeature(item, false));
+      }
+
       return {
-        type: 'FeatureCollection',
-        features: visibleItems.map(item => {
-          const isHighlighted = isMyLight(item) || item.id === state.selectedId;
-          const isPast = item.era === 'past';
-          const safeColor = String(item.color || '#fbbf24');
-          const tagImage = mapReady
-            ? ensureTagImage(map, item, isHighlighted)
-            : `tag-${item.id}-${safeColor.replace('#', '')}-${isHighlighted ? 'hi' : 'std'}`;
-          return {
-            type: 'Feature',
-            geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
-            properties: {
-              id: item.id,
-              color: safeColor,
-              isHighlighted,
-              scaleFactor: isHighlighted ? 1.35 : (isPast ? 0.86 : 1.0),
-              glowOpacity: isHighlighted ? 0.65 : (isPast ? 0.28 : 0.45),
-              ringWidth: isHighlighted ? 1.8 : 1.1,
-              coreOpacity: isPast ? 0.78 : 0.98,
-              tagImage
-            }
-          };
-        })
+        regular: { type: 'FeatureCollection', features: regularFeatures },
+        highlight: { type: 'FeatureCollection', features: highlightFeatures }
       };
     }
 
     function rebuildMarkers() {
       if (!mapReady) return;
-      const src = map.getSource('g9in-lights');
-      if (src) src.setData(buildLightsGeoJSON());
+      const collections = buildLightsGeoJSON();
+      const regularSrc = map.getSource('g9in-lights');
+      const hiSrc = map.getSource('g9in-lights-highlight');
+      if (regularSrc) regularSrc.setData(collections.regular);
+      if (hiSrc) hiSrc.setData(collections.highlight);
     }
 
     function spawnPulse(lat, lng, color) {
@@ -1952,6 +1908,7 @@
       container: 'globe-container',
       style: {
         version: 8,
+        glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
         projection: { type: 'globe' },
         light: { anchor: 'map', position: [1.5, 90, 80] },
         sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.9, 7.5, 0] },
@@ -1996,17 +1953,6 @@
     });
 
     map.on('error', () => {});
-
-    if (typeof map.setMissingStyleImageResolver === 'function') {
-      map.setMissingStyleImageResolver((id) => {
-        const match = /^tag-(\d+)-([0-9a-fA-F]{6})-(hi|std)$/.exec(id || '');
-        if (!match) return;
-        if (!map.hasImage(id)) {
-          map.addImage(id, createTagImageData(Number(match[1]), `#${match[2]}`, match[3] === 'hi'), { pixelRatio: 2 });
-          registeredTagImages.add(id);
-        }
-      });
-    }
 
     function applyBasemapStyle(animateTransition = false) {
       if (!mapReady) return;
@@ -2063,15 +2009,35 @@
       setTimeout(reveal, 950);
     }
 
-    const INTERACTIVE_LAYERS = ['g9in-tags-hi', 'g9in-tags-std', 'g9in-hit'];
+    const LIGHT_HIT_LAYERS = ['g9in-tags-hi', 'g9in-hi-hit', 'g9in-tags-std', 'g9in-hit'];
+    const CLUSTER_HIT_LAYERS = ['g9in-cluster-core'];
+    const INTERACTIVE_LAYERS = [...LIGHT_HIT_LAYERS, ...CLUSTER_HIT_LAYERS];
 
     map.on('load', () => {
       mapReady = true;
-      map.addSource('g9in-lights', { type: 'geojson', data: buildLightsGeoJSON() });
+      const initialData = buildLightsGeoJSON();
+
+      // 저배율 겹침 방지 & 대량 마커 클러스터링 소스
+      map.addSource('g9in-lights', {
+        type: 'geojson',
+        data: initialData.regular,
+        cluster: true,
+        clusterMaxZoom: 4.5,
+        clusterRadius: 34
+      });
+
+      // 내 빛 & 선택한 빛은 클러스터에 숨지 않고 항상 별도 표시
+      map.addSource('g9in-lights-highlight', {
+        type: 'geojson',
+        data: initialData.highlight
+      });
+
       map.addSource('g9in-pulses', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
 
+      // 일반 별빛 레이어
       map.addLayer({
         id: 'g9in-glow', type: 'circle', source: 'g9in-lights',
+        filter: ['!', ['has', 'point_count']],
         paint: {
           'circle-color': ['get', 'color'],
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 9, ['get', 'scaleFactor']], 6, ['*', 13, ['get', 'scaleFactor']], 14, ['*', 16, ['get', 'scaleFactor']]],
@@ -2087,6 +2053,7 @@
 
       map.addLayer({
         id: 'g9in-ring', type: 'circle', source: 'g9in-lights',
+        filter: ['!', ['has', 'point_count']],
         paint: {
           'circle-color': 'rgba(0,0,0,0)',
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 4.0, ['get', 'scaleFactor']], 8, ['*', 6.0, ['get', 'scaleFactor']], 15, ['*', 7.8, ['get', 'scaleFactor']]],
@@ -2098,6 +2065,7 @@
 
       map.addLayer({
         id: 'g9in-core', type: 'circle', source: 'g9in-lights',
+        filter: ['!', ['has', 'point_count']],
         paint: {
           'circle-color': '#ffffff',
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 2.3, ['get', 'scaleFactor']], 8, ['*', 3.2, ['get', 'scaleFactor']], 15, ['*', 4.0, ['get', 'scaleFactor']]],
@@ -2107,28 +2075,125 @@
         }
       });
 
-      map.addLayer({ id: 'g9in-hit', type: 'circle', source: 'g9in-lights', paint: { 'circle-radius': 18, 'circle-opacity': 0 } });
-
       map.addLayer({
-        id: 'g9in-tags-std', type: 'symbol', source: 'g9in-lights', minzoom: 2.8,
-        filter: ['!=', ['get', 'isHighlighted'], true],
-        layout: {
-          'icon-image': ['get', 'tagImage'], 'icon-anchor': 'bottom', 'icon-offset': [0, -10],
-          'icon-allow-overlap': true, 'icon-ignore-placement': true,
-          'icon-size': ['interpolate', ['linear'], ['zoom'], 2.8, 0.78, 8, 0.9, 14, 1.0]
-        },
-        paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 2.8, 0, 3.8, 0.92] }
+        id: 'g9in-hit', type: 'circle', source: 'g9in-lights',
+        filter: ['!', ['has', 'point_count']],
+        paint: { 'circle-radius': 18, 'circle-opacity': 0 }
+      });
+
+      // 클러스터(뭉친 별빛 숫자 원) 레이어
+      map.addLayer({
+        id: 'g9in-cluster-glow', type: 'circle', source: 'g9in-lights',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-color': ['step', ['get', 'point_count'], '#38bdf8', 10, '#818cf8', 50, '#fbbf24'],
+          'circle-radius': ['step', ['get', 'point_count'], 18, 10, 22, 50, 27],
+          'circle-blur': 0.9,
+          'circle-opacity': 0.45
+        }
       });
 
       map.addLayer({
-        id: 'g9in-tags-hi', type: 'symbol', source: 'g9in-lights',
-        filter: ['==', ['get', 'isHighlighted'], true],
+        id: 'g9in-cluster-core', type: 'circle', source: 'g9in-lights',
+        filter: ['has', 'point_count'],
+        paint: {
+          'circle-color': 'rgba(7, 15, 32, 0.88)',
+          'circle-radius': ['step', ['get', 'point_count'], 11, 10, 13.5, 50, 16.5],
+          'circle-stroke-color': ['step', ['get', 'point_count'], '#7dd3fc', 10, '#c4b5fd', 50, '#fcd34d'],
+          'circle-stroke-width': 1.6
+        }
+      });
+
+      map.addLayer({
+        id: 'g9in-cluster-count', type: 'symbol', source: 'g9in-lights',
+        filter: ['has', 'point_count'],
         layout: {
-          'icon-image': ['get', 'tagImage'], 'icon-anchor': 'bottom', 'icon-offset': [0, -12],
-          'icon-allow-overlap': true, 'icon-ignore-placement': true,
-          'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.88, 8, 0.98, 14, 1.08]
+          'text-field': ['get', 'point_count_abbreviated'],
+          'text-font': ['Noto Sans Bold'],
+          'text-size': 10.5,
+          'text-allow-overlap': true
         },
-        paint: { 'icon-opacity': 1 }
+        paint: { 'text-color': '#f8fafc' }
+      });
+
+      // 기본 글리프 텍스트 라벨 (캔버스 텍스처 미사용 → 모바일 WebGL 메모리 크래시 방지)
+      map.addLayer({
+        id: 'g9in-tags-std', type: 'symbol', source: 'g9in-lights', minzoom: 3.0,
+        filter: ['!', ['has', 'point_count']],
+        layout: {
+          'text-field': ['concat', 'G9in#', ['to-string', ['get', 'id']]],
+          'text-font': ['Noto Sans Bold'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 3.0, 10.5, 8, 12, 14, 13],
+          'text-anchor': 'bottom',
+          'text-offset': [0, -1.05],
+          'text-padding': 4,
+          'text-allow-overlap': false
+        },
+        paint: {
+          'text-color': ['get', 'color'],
+          'text-halo-color': 'rgba(5, 11, 24, 0.94)',
+          'text-halo-width': 2.2,
+          'text-halo-blur': 0.4,
+          'text-opacity': ['interpolate', ['linear'], ['zoom'], 3.0, 0, 4.0, 0.95]
+        }
+      });
+
+      // 강조된 별빛(내 빛 / 선택한 빛) 레이어
+      map.addLayer({
+        id: 'g9in-hi-glow', type: 'circle', source: 'g9in-lights-highlight',
+        paint: {
+          'circle-color': ['get', 'color'],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 13, 6, 18, 14, 22],
+          'circle-blur': 1.0,
+          'circle-opacity': 0.68
+        }
+      });
+
+      map.addLayer({
+        id: 'g9in-hi-ring', type: 'circle', source: 'g9in-lights-highlight',
+        paint: {
+          'circle-color': 'rgba(0,0,0,0)',
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 5.5, 8, 8.2, 15, 10.5],
+          'circle-stroke-color': ['get', 'color'],
+          'circle-stroke-width': 1.8,
+          'circle-stroke-opacity': 0.85
+        }
+      });
+
+      map.addLayer({
+        id: 'g9in-hi-core', type: 'circle', source: 'g9in-lights-highlight',
+        paint: {
+          'circle-color': '#ffffff',
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.1, 8, 4.3, 15, 5.4],
+          'circle-stroke-color': ['get', 'color'],
+          'circle-stroke-width': 1.6,
+          'circle-opacity': 1
+        }
+      });
+
+      map.addLayer({
+        id: 'g9in-hi-hit', type: 'circle', source: 'g9in-lights-highlight',
+        paint: { 'circle-radius': 20, 'circle-opacity': 0 }
+      });
+
+      map.addLayer({
+        id: 'g9in-tags-hi', type: 'symbol', source: 'g9in-lights-highlight',
+        layout: {
+          'text-field': ['concat', 'G9in#', ['to-string', ['get', 'id']]],
+          'text-font': ['Noto Sans Bold'],
+          'text-size': ['interpolate', ['linear'], ['zoom'], 1, 11.5, 8, 13, 14, 14],
+          'text-anchor': 'bottom',
+          'text-offset': [0, -1.2],
+          'text-allow-overlap': true,
+          'text-ignore-placement': true
+        },
+        paint: {
+          'text-color': '#ffffff',
+          'text-halo-color': 'rgba(5, 11, 24, 0.96)',
+          'text-halo-width': 2.5,
+          'text-halo-blur': 0.4,
+          'text-opacity': 1
+        }
       });
 
       applyBasemapStyle(false);
@@ -2167,10 +2232,32 @@
         return;
       }
 
-      const features = map.queryRenderedFeatures(e.point, { layers: INTERACTIVE_LAYERS });
-      if (features.length > 0) {
-        const clickedId = Number(features[0].properties.id);
-        if (!isNaN(clickedId)) selectEarthling(clickedId);
+      const lightFeatures = map.queryRenderedFeatures(e.point, { layers: LIGHT_HIT_LAYERS });
+      if (lightFeatures.length > 0) {
+        const clickedId = Number(lightFeatures[0].properties.id);
+        if (!isNaN(clickedId)) {
+          selectEarthling(clickedId);
+          return;
+        }
+      }
+
+      const clusterFeatures = map.queryRenderedFeatures(e.point, { layers: CLUSTER_HIT_LAYERS });
+      if (clusterFeatures.length > 0) {
+        const clusterId = Number(clusterFeatures[0].properties.cluster_id);
+        const clusterCoords = clusterFeatures[0].geometry.coordinates;
+        const src = map.getSource('g9in-lights');
+        setAutoRotate(false);
+        if (src && typeof src.getClusterExpansionZoom === 'function') {
+          src.getClusterExpansionZoom(clusterId)
+            .then((zoom) => {
+              map.easeTo({ center: clusterCoords, zoom: clamp(zoom + 0.8, 3.2, 12), duration: 550 });
+            })
+            .catch(() => {
+              map.easeTo({ center: clusterCoords, zoom: clamp(map.getZoom() + 2.0, 3.5, 12), duration: 550 });
+            });
+        } else {
+          map.easeTo({ center: clusterCoords, zoom: clamp(map.getZoom() + 2.0, 3.5, 12), duration: 550 });
+        }
       }
     });
 
