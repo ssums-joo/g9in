@@ -2967,12 +2967,23 @@
       out.textContent = `↳ ${res.text}`; out.dataset.target = tgt;
     });
 
-    document.getElementById('comment-form').addEventListener('submit', async (e) => {
+        .documentgetElementById('comment-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const item = state.earthlings.find(x => x.id === state.selectedId);
       const input = document.getElementById('comment-input'), text = input.value.trim();
       if (!item || !text || charLength(text) > 80) return;
+      if (REQUIRE_LOGIN_FOR_NOTES && !state.user) {
+        showToast(state.lang === 'ko' ? '로그인 후 메모를 남길 수 있어요.' : 'Please sign in to leave a note.');
+        openAuthModal();
+        return;
+      }
+      const waitSec = Math.ceil((NOTE_COOLDOWN_MS - (Date.now() - lastNoteSentAt)) / 1000);
+      if (waitSec > 0) {
+        showToast(state.lang === 'ko' ? `${waitSec}초 뒤에 다시 메모를 남길 수 있어요.` : `Please wait ${waitSec}s before posting again.`);
+        return;
+      }
       if (BLOCKED_PATTERNS.some(re => re.test(text))) return showToast(t('noteBlockedToast'));
+      lastNoteSentAt = Date.now();
       const myL = getMyLight(), author = myL ? `G9in#${myL.id}` : t('earthling'), lang = detectLanguage(text);
       input.value = '';
       let saved = null;
@@ -2988,6 +2999,61 @@
       if (!item.inDb || !saved.fromDb) saveLocalComments(item.id, item.comments.filter(x => !String(x.id).startsWith('c1')));
       renderCommentsList(item); spawnPulse(item.lat, item.lng, item.color);
     });
+
+    // 신고(Report) 팝업 제어 및 Supabase 저장
+    const reportModal = document.getElementById('report-modal');
+    function openReportModal() {
+      const item = state.earthlings.find(e => e.id === state.selectedId);
+      if (!item || isMyLight(item)) return;
+      const isKo = state.lang === 'ko';
+      document.getElementById('report-modal-title').textContent = isKo ? '빛 신고하기' : 'Report Light';
+      document.getElementById('report-target-label').textContent = isKo ? `G9in#${item.id}의 부적절한 내용을 제보합니다.` : `Report inappropriate content on G9in#${item.id}.`;
+      const sel = document.getElementById('report-reason');
+      sel.options[0].text = isKo ? '스팸 · 광고 링크' : 'Spam / Ads';
+      sel.options[1].text = isKo ? '부적절한 표현' : 'Inappropriate content';
+      sel.options[2].text = isKo ? '개인정보 노출' : 'Personal info exposure';
+      sel.options[3].text = isKo ? '기타' : 'Other';
+      document.getElementById('report-detail').placeholder = isKo ? '추가 사유 (선택, 200자 이내)' : 'Optional details (max 200 chars)';
+      document.getElementById('btn-cancel-report').textContent = isKo ? '취소' : 'Cancel';
+      document.getElementById('btn-submit-report').textContent = isKo ? '신고 접수' : 'Submit';
+      document.getElementById('report-detail').value = '';
+      reportModal.classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+    function closeReportModal() { reportModal.classList.add('hidden'); }
+
+    document.getElementById('btn-report-light').addEventListener('click', openReportModal);
+    document.getElementById('btn-close-report').addEventListener('click', closeReportModal);
+    document.getElementById('btn-cancel-report').addEventListener('click', closeReportModal);
+    reportModal.addEventListener('click', (e) => { if (e.target === reportModal) closeReportModal(); });
+
+    document.getElementById('report-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const item = state.earthlings.find(x => x.id === state.selectedId);
+      if (!item) return closeReportModal();
+      const reason = document.getElementById('report-reason').value;
+      const detail = document.getElementById('report-detail').value.trim();
+      const btn = document.getElementById('btn-submit-report');
+      btn.disabled = true;
+      try {
+        if (item.inDb && sb) {
+          const { error } = await sb.from('reports').insert({
+            earthling_id: item.id,
+            reporter_user_id: state.user ? state.user.id : null,
+            reason,
+            detail: detail || null
+          });
+          if (error) throw error;
+        }
+        closeReportModal();
+        showToast(state.lang === 'ko' ? '신고가 접수되었습니다. 검토 후 조치할게요.' : 'Report submitted. Thank you for keeping G9in safe.');
+      } catch (err) {
+        showToast(state.lang === 'ko' ? '신고 접수 중 오류가 발생했어요.' : 'Could not submit report right now.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
 
     // Create / Update / Extinguish Light
     document.getElementById('btn-pick-on-globe').addEventListener('click', () => { closePlantModal(); setPlantMode(true); });
