@@ -418,6 +418,9 @@
   <canvas id="space-bg" aria-hidden="true"></canvas>
 
   <!-- 3D Globe Container (MapLibre Native Globe + Automatic Interactive Canvas Fallback) -->
+  <!-- 0ms Instant Earth (3D 지구본이 준비되면 부드럽게 사라짐) -->
+  <div id="instant-earth" aria-hidden="true" style="position:fixed;inset:0;z-index:1;pointer-events:none;display:flex;align-items:center;justify-content:center;transition:opacity 0.55s ease;">
+    <div style="width:min(66vw,66vh,480px);height:min(66vw,66vh,480px
   <div id="globe-container"></div>
 
   <!-- Smooth Basemap Crossfade Snapshot -->
