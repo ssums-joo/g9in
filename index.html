@@ -3768,6 +3768,477 @@
         setTimeout(showIntroCardIfFirstVisit, 180);
       }
     })();
+        // ============================================================
+    // Retention Engine: My Light Alerts · Day Counter · Daily Star
+    // ============================================================
+    (() => {
+      if (window.__g9inRetentionLoaded) return;
+      window.__g9inRetentionLoaded = true;
+
+      const SEEN_MY_LIGHT_KEY = 'g9in_mylight_seen_v1';
+      const DAILY_DISMISSED_KEY = 'g9in_daily_card_dismissed_v1';
+
+      let lastCheckedKey = '';
+      let isChecking = false;
+      let latestMyStats = { id: null, pulses: 0, comments: 0, newPulses: 0, newComments: 0, latestNote: null };
+      let retentionCardEl = null;
+      let mySummaryRowEl = null;
+      let syncTimer = null;
+
+      function isKo() {
+        return (typeof state !== 'undefined' && state && state.lang === 'ko') || document.documentElement.lang === 'ko';
+      }
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getDaysSinceLit(dateStr) {
+        const m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(String(dateStr || '').trim());
+        if (!m) return 1;
+        const lit = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diff = Math.floor((today.getTime() - lit.getTime()) / 86400000);
+        return Math.max(1, diff + 1);
+      }
+
+      function readSeenStore() {
+        try {
+          const raw = safeStorage.getItem(SEEN_MY_LIGHT_KEY);
+          return raw ? (JSON.parse(raw) || {}) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveSeenForLight(id, pulses, comments) {
+        const store = readSeenStore();
+        store[String(id)] = {
+          pulses: Math.max(0, Number(pulses) || 0),
+          comments: Math.max(0, Number(comments) || 0),
+          seenAt: Date.now()
+        };
+        try {
+          safeStorage.setItem(SEEN_MY_LIGHT_KEY, JSON.stringify(store));
+        } catch (e) {}
+      }
+
+      // 매일 자정 바뀌는 '오늘의 지구인 별빛' 선정 (모든 방문자에게 같은 날 같은 별빛 추천)
+      function pickDailyFeaturedLight(excludeId = null) {
+        const list = (typeof state !== 'undefined' && state && Array.isArray(state.earthlings)) ? state.earthlings : [];
+        const pool = list.filter(item => item && item.id !== excludeId);
+        const candidates = pool.length ? pool : list;
+        if (!candidates.length) return null;
+
+        const key = getTodayKey();
+        let hash = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+          hash ^= key.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const sorted = candidates.slice().sort((a, b) => a.id - b.id);
+        return sorted[Math.abs(hash) % sorted.length] || null;
+      }
+
+      // 하단 '나의 빛' 버튼과 상단 계정 버튼에 반짝이는 새 소식 배지 표시
+      function updateUnreadBadges(unreadTotal) {
+        const ctaBtn = document.getElementById('btn-primary-cta');
+        const authBtn = document.getElementById('btn-auth');
+        const targets = [
+          { btn: ctaBtn, id: 'g9in-cta-unread-badge', style: 'display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9999px;background:#0f172a;color:#fde68a;font-size:10px;font-weight:700;margin-left:2px;box-shadow:0 0 0 1px rgba(253,230,138,0.65);' },
+          { btn: authBtn, id: 'g9in-auth-unread-badge', style: 'display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:9999px;background:#fbbf24;color:#020617;font-size:10px;font-weight:700;margin-left:2px;' }
+        ];
+
+        targets.forEach(({ btn, id, style }) => {
+          if (!btn) return;
+          let badge = document.getElementById(id);
+          if (unreadTotal > 0) {
+            if (!badge) {
+              badge = document.createElement('span');
+              badge.id = id;
+              badge.style.cssText = style;
+              btn.appendChild(badge);
+            }
+            badge.textContent = unreadTotal > 99 ? '99+' : `+${unreadTotal}`;
+            badge.classList.remove('hidden');
+          } else if (badge) {
+            badge.classList.add('hidden');
+          }
+        });
+      }
+
+      // 하단 독 위 '내 빛 소식 / 오늘의 별빛' 카드 DOM 준비
+      function ensureRetentionCard() {
+        if (retentionCardEl && document.body.contains(retentionCardEl)) return retentionCardEl;
+        const dock = document.querySelector('.pill.dock');
+        if (!dock || !dock.parentElement) return null;
+
+        const el = document.createElement('div');
+        el.id = 'g9in-retention-card';
+        el.className = 'hidden glass animate-fade-up';
+        el.style.cssText = 'pointer-events:auto;width:100%;max-width:448px;border-radius:20px;padding:13px 15px;border:1px solid rgba(251,191,36,0.34);box-shadow:0 14px 36px rgba(0,0,0,0.52);transition:opacity 0.24s ease,transform 0.24s ease;';
+        dock.parentElement.insertBefore(el, dock);
+        retentionCardEl = el;
+        return el;
+      }
+
+      function hideRetentionCard(markDailyDismissed = false) {
+        if (markDailyDismissed) {
+          safeStorage.setItem(DAILY_DISMISSED_KEY, getTodayKey());
+        }
+        if (!retentionCardEl || retentionCardEl.classList.contains('hidden')) return;
+        retentionCardEl.style.opacity = '0';
+        retentionCardEl.style.transform = 'translateY(8px)';
+        retentionCardEl.style.pointerEvents = 'none';
+        setTimeout(() => {
+          if (!retentionCardEl) return;
+          retentionCardEl.classList.add('hidden');
+          retentionCardEl.style.opacity = '';
+          retentionCardEl.style.transform = '';
+          retentionCardEl.style.pointerEvents = 'auto';
+        }, 240);
+      }
+
+      function isOtherCardBlocking() {
+        const detail = document.getElementById('detail-card');
+        const intro = document.getElementById('g9in-intro-card');
+        const whisper = document.getElementById('welcome-whisper');
+        const plantBanner = document.getElementById('plant-banner');
+        const open = (el) => Boolean(el && !el.classList.contains('hidden'));
+        return open(detail) || open(intro) || open(whisper) || open(plantBanner);
+      }
+
+      // 내 별빛을 직접 열었을 때 읽음 처리 + 성장 기록(빛을 켠 지 D일째) 배지 표시
+      function renderMyLightDetailSummary() {
+        const detailCard = document.getElementById('detail-card');
+        if (!detailCard || detailCard.classList.contains('hidden')) return;
+
+        const myL = typeof getMyLight === 'function' ? getMyLight() : null;
+        const isViewingMine = Boolean(myL && state && state.selectedId === myL.id);
+
+        if (!mySummaryRowEl || !document.body.contains(mySummaryRowEl)) {
+          const metaEl = detailCard.querySelector('.detail-meta');
+          if (metaEl && metaEl.parentElement) {
+            mySummaryRowEl = document.createElement('div');
+            mySummaryRowEl.id = 'g9in-my-summary-pill';
+            mySummaryRowEl.className = 'hidden';
+            mySummaryRowEl.style.cssText = 'margin-top:10px;padding:7px 11px;border-radius:12px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.22);font-size:11px;color:#fef3c7;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;';
+            metaEl.parentElement.insertBefore(mySummaryRowEl, metaEl.nextSibling);
+          }
+        }
+        if (!mySummaryRowEl) return;
+
+        if (!isViewingMine) {
+          mySummaryRowEl.classList.add('hidden');
+          return;
+        }
+
+        const ko = isKo();
+        const days = getDaysSinceLit(myL.date);
+        const totalPulses = Number(myL.pulses || 0);
+        const totalNotes = myL.commentsLoaded
+          ? (Array.isArray(myL.comments) ? myL.comments.length : 0)
+          : Math.max(Number(latestMyStats.comments || 0), Number(myL.commentsCount || 0));
+
+        mySummaryRowEl.innerHTML = '';
+        const leftSpan = document.createElement('span');
+        leftSpan.textContent = ko
+          ? `✨ 빛을 켠 지 ${days}일째 · 함께 있어요 ${totalPulses} · 메모 ${totalNotes}`
+          : `✨ Day ${days} glowing · ${totalPulses} resonated · ${totalNotes} notes`;
+        mySummaryRowEl.appendChild(leftSpan);
+
+        const hadNew = latestMyStats.id === myL.id && (latestMyStats.newPulses > 0 || latestMyStats.newComments > 0);
+        if (hadNew) {
+          const newBadge = document.createElement('span');
+          newBadge.style.cssText = 'padding:2px 7px;border-radius:9999px;background:rgba(251,191,36,0.22);color:#fde68a;font-weight:600;font-size:10px;';
+          newBadge.textContent = ko
+            ? `새 소식 +${latestMyStats.newPulses + latestMyStats.newComments}`
+            : `New +${latestMyStats.newPulses + latestMyStats.newComments}`;
+          mySummaryRowEl.appendChild(newBadge);
+        }
+        mySummaryRowEl.classList.remove('hidden');
+
+        // 내 빛을 직접 열었으므로 읽음 처리
+        saveSeenForLight(myL.id, totalPulses, totalNotes);
+        latestMyStats.newPulses = 0;
+        latestMyStats.newComments = 0;
+        updateUnreadBadges(0);
+        hideRetentionCard(false);
+      }
+
+      // 카드 UI 렌더링 (① 내 빛 새 소식 우선 → ② 새 날 '오늘의 별빛' 체크인)
+      function renderRetentionBanner(mode, payload) {
+        const card = ensureRetentionCard();
+        if (!card || isOtherCardBlocking()) return;
+        const ko = isKo();
+
+        card.innerHTML = '';
+        card.style.borderColor = mode === 'unread'
+          ? 'rgba(251,191,36,0.42)'
+          : 'rgba(125,211,252,0.28)';
+
+        const topRow = document.createElement('div');
+        topRow.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:10px;';
+
+        const textCol = document.createElement('div');
+        textCol.style.cssText = 'min-width:0;flex:1;';
+
+        const titleRow = document.createElement('div');
+        titleRow.style.cssText = 'display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#fde68a;';
+        const dot = document.createElement('span');
+        dot.className = 'brand-dot';
+        const titleSpan = document.createElement('span');
+        titleRow.appendChild(dot);
+        titleRow.appendChild(titleSpan);
+
+        const bodyP = document.createElement('p');
+        bodyP.style.cssText = 'margin-top:4px;font-size:12px;color:#e2e8f0;line-height:1.5;word-break:break-word;';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'quiet-btn';
+        closeBtn.setAttribute('aria-label', 'Close');
+        closeBtn.style.cssText = 'margin:-4px -4px 0 0;flex-shrink:0;';
+        closeBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        closeBtn.addEventListener('click', () => {
+          if (mode === 'unread' && payload && payload.myL) {
+            saveSeenForLight(payload.myL.id, payload.pulses, payload.comments);
+            latestMyStats.newPulses = 0;
+            latestMyStats.newComments = 0;
+            updateUnreadBadges(0);
+          }
+          hideRetentionCard(mode !== 'unread');
+        });
+
+        textCol.appendChild(titleRow);
+        textCol.appendChild(bodyP);
+        topRow.appendChild(textCol);
+        topRow.appendChild(closeBtn);
+        card.appendChild(topRow);
+
+        const actionRow = document.createElement('div');
+        actionRow.style.cssText = 'margin-top:10px;display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;';
+
+        if (mode === 'unread') {
+          const { myL, newPulses, newComments, latestNote } = payload;
+          titleSpan.textContent = ko
+            ? `다시 오셨네요, G9in#${myL.id}님!`
+            : `Welcome back, G9in#${myL.id}!`;
+
+          const parts = [];
+          if (newPulses > 0) parts.push(ko ? `새로운 '함께 있어요' +${newPulses}` : `+${newPulses} new "I'm here"`);
+          if (newComments > 0) parts.push(ko ? `새 메모 +${newComments}개` : `+${newComments} new ${newComments === 1 ? 'note' : 'notes'}`);
+          bodyP.textContent = ko
+            ? `자리를 비운 사이 ${parts.join(' · ')}가 도착했어요.`
+            : `While you were away: ${parts.join(' · ')} arrived.`;
+
+          if (latestNote && latestNote.text) {
+            const quoteBox = document.createElement('div');
+            quoteBox.style.cssText = 'margin-top:7px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);font-size:11px;color:#bae6fd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+            const who = latestNote.author || (ko ? '지구인' : 'Earthling');
+            quoteBox.textContent = `${who}: "${latestNote.text}"`;
+            textCol.appendChild(quoteBox);
+          }
+
+          const visitBtn = document.createElement('button');
+          visitBtn.type = 'button';
+          visitBtn.className = 'action-btn amber';
+          visitBtn.style.cssText = 'padding:6px 12px;font-size:11px;font-weight:600;';
+          visitBtn.textContent = ko ? '내 빛으로 가기' : 'Visit My Light';
+          visitBtn.addEventListener('click', () => {
+            hideRetentionCard(false);
+            if (typeof selectEarthling === 'function') selectEarthling(myL.id, 9.5);
+          });
+          actionRow.appendChild(visitBtn);
+        } else {
+          const { featured, myL } = payload;
+          const days = myL ? getDaysSinceLit(myL.date) : 0;
+          titleSpan.style.color = '#bae6fd';
+          titleSpan.textContent = myL
+            ? (ko ? `G9in#${myL.id}님의 빛, 오늘로 ${days}일째` : `G9in#${myL.id} · Day ${days} glowing`)
+            : (ko ? '오늘의 지구인 별빛' : "Today's Starlight on Earth");
+
+          if (featured) {
+            bodyP.textContent = ko
+              ? `오늘의 별빛 G9in#${featured.id} — "${featured.message}"`
+              : `Today's star G9in#${featured.id} — "${featured.message}"`;
+
+            const goStarBtn = document.createElement('button');
+            goStarBtn.type = 'button';
+            goStarBtn.className = 'action-btn sky';
+            goStarBtn.style.cssText = 'padding:6px 12px;font-size:11px;font-weight:600;';
+            goStarBtn.textContent = ko ? `G9in#${featured.id} 만나기` : `Visit G9in#${featured.id}`;
+            goStarBtn.addEventListener('click', () => {
+              hideRetentionCard(true);
+              if (typeof selectEarthling === 'function') selectEarthling(featured.id, 6.4);
+            });
+            actionRow.appendChild(goStarBtn);
+          }
+
+          if (myL) {
+            const myBtn = document.createElement('button');
+            myBtn.type = 'button';
+            myBtn.className = 'action-btn amber';
+            myBtn.style.cssText = 'padding:6px 11px;font-size:11px;';
+            myBtn.textContent = ko ? '내 빛 보기' : 'My Light';
+            myBtn.addEventListener('click', () => {
+              hideRetentionCard(true);
+              if (typeof selectEarthling === 'function') selectEarthling(myL.id, 9.5);
+            });
+            actionRow.appendChild(myBtn);
+          }
+        }
+
+        card.appendChild(actionRow);
+        card.classList.remove('hidden');
+      }
+
+      // Supabase에서 내 빛의 최신 공명·메모 수 조회 후 새 소식 판별
+      async function checkRetentionActivity(force = false) {
+        if (isChecking || typeof state === 'undefined' || !state) return;
+        if (!Array.isArray(state.earthlings) || state.earthlings.length === 0) return;
+
+        const myL = typeof getMyLight === 'function' ? getMyLight() : null;
+        const checkKey = `${myL ? myL.id : 'guest'}|${myL ? myL.pulses : 0}|${state.earthlings.length}`;
+        if (!force && checkKey === lastCheckedKey) return;
+
+        isChecking = true;
+        lastCheckedKey = checkKey;
+
+        try {
+          if (myL) {
+            let currentComments = myL.commentsLoaded && Array.isArray(myL.comments) ? myL.comments.length : 0;
+            let latestNote = myL.commentsLoaded && Array.isArray(myL.comments) && myL.comments.length
+              ? myL.comments[myL.comments.length - 1]
+              : null;
+
+            if (myL.inDb && typeof sb !== 'undefined' && sb) {
+              try {
+                const { data, count, error } = await sb
+                  .from('comments')
+                  .select('id, author, text, created_at', { count: 'exact' })
+                  .eq('earthling_id', myL.id)
+                  .order('created_at', { ascending: false })
+                  .limit(1);
+                if (!error) {
+                  if (typeof count === 'number') currentComments = count;
+                  if (Array.isArray(data) && data[0]) latestNote = data[0];
+                }
+              } catch (e) {}
+            }
+
+            const currentPulses = Number(myL.pulses || 0);
+            const seenStore = readSeenStore();
+            const prev = seenStore[String(myL.id)];
+
+            if (!prev) {
+              // 최초 기준점 저장 (기존 숫자를 새 알림으로 오해하지 않도록)
+              saveSeenForLight(myL.id, currentPulses, currentComments);
+              latestMyStats = { id: myL.id, pulses: currentPulses, comments: currentComments, newPulses: 0, newComments: 0, latestNote };
+              updateUnreadBadges(0);
+            } else {
+              const newPulses = Math.max(0, currentPulses - Number(prev.pulses || 0));
+              const newComments = Math.max(0, currentComments - Number(prev.comments || 0));
+              latestMyStats = { id: myL.id, pulses: currentPulses, comments: currentComments, newPulses, newComments, latestNote };
+              const unreadTotal = newPulses + newComments;
+              updateUnreadBadges(unreadTotal);
+
+              if (unreadTotal > 0 && state.selectedId !== myL.id) {
+                renderRetentionBanner('unread', { myL, pulses: currentPulses, comments: currentComments, newPulses, newComments, latestNote });
+                return;
+              }
+            }
+
+            // 새 소식이 없다면, 하루에 한 번 '내 빛 D일째 + 오늘의 별빛' 조용한 체크인 표시
+            const dismissedDay = safeStorage.getItem(DAILY_DISMISSED_KEY);
+            const hasHash = /^#?\d{1,6}$/.test(window.location.hash || '');
+            if (dismissedDay !== getTodayKey() && !hasHash && state.selectedId === null) {
+              const featured = pickDailyFeaturedLight(myL.id);
+              if (featured) renderRetentionBanner('daily', { featured, myL });
+            }
+          } else {
+            updateUnreadBadges(0);
+            // 비로그인 재방문자(첫 방문 3초 안내를 이미 본 사용자)에게 하루 1회 '오늘의 별빛' 표시
+            const introSeen = safeStorage.getItem('g9in_intro_seen_v1') === '1' || safeStorage.getItem('g9in_welcome_seen_v1') === '1';
+            const dismissedDay = safeStorage.getItem(DAILY_DISMISSED_KEY);
+            const hasHash = /^#?\d{1,6}$/.test(window.location.hash || '');
+            if (introSeen && dismissedDay !== getTodayKey() && !hasHash && state.selectedId === null) {
+              const featured = pickDailyFeaturedLight(null);
+              if (featured) renderRetentionBanner('daily', { featured, myL: null });
+            }
+          }
+        } finally {
+          isChecking = false;
+          renderMyLightDetailSummary();
+        }
+      }
+
+      function scheduleSync(force = false) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => {
+          checkRetentionActivity(force);
+          renderMyLightDetailSummary();
+        }, 450);
+      }
+
+      // 상세 카드 열림/닫힘, 로그인 상태, 별빛 목록 로딩, 언어 전환 자동 감지
+      if (window.MutationObserver) {
+        const detailCard = document.getElementById('detail-card');
+        const detailId = document.getElementById('detail-id');
+        const authLabel = document.getElementById('auth-label');
+        const countBadge = document.getElementById('total-count-badge');
+
+        if (detailCard) {
+          new MutationObserver(() => {
+            if (!detailCard.classList.contains('hidden')) {
+              hideRetentionCard(false);
+              renderMyLightDetailSummary();
+            }
+          }).observe(detailCard, { attributes: true, attributeFilter: ['class'] });
+        }
+        if (detailId) {
+          new MutationObserver(renderMyLightDetailSummary).observe(detailId, { childList: true, characterData: true, subtree: true });
+        }
+        if (authLabel) {
+          new MutationObserver(() => scheduleSync(true)).observe(authLabel, { childList: true, characterData: true, subtree: true });
+        }
+        if (countBadge) {
+          new MutationObserver(() => scheduleSync(false)).observe(countBadge, { childList: true, characterData: true, subtree: true });
+        }
+        new MutationObserver(() => {
+          renderMyLightDetailSummary();
+          if (retentionCardEl && !retentionCardEl.classList.contains('hidden')) {
+            scheduleSync(true);
+          }
+        }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      }
+
+      // 내 빛이 켜져 있는 동안 실시간으로 누군가 공명/메모를 남기면 즉시 알림 갱신
+      if (typeof sb !== 'undefined' && sb && typeof canUseRealtimeWebSocket === 'function' && canUseRealtimeWebSocket()) {
+        try {
+          sb.channel('g9in-my-light-alerts')
+            .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'earthlings' }, (payload) => {
+              const myL = typeof getMyLight === 'function' ? getMyLight() : null;
+              if (myL && payload.new && Number(payload.new.id) === myL.id && state.selectedId !== myL.id) {
+                scheduleSync(true);
+              }
+            })
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'comments' }, (payload) => {
+              const myL = typeof getMyLight === 'function' ? getMyLight() : null;
+              if (myL && payload.new && Number(payload.new.earthling_id) === myL.id && state.selectedId !== myL.id) {
+                scheduleSync(true);
+              }
+            })
+            .subscribe();
+        } catch (e) {}
+      }
+
+      // 초기 부팅 완료 시점에 맞춰 안전하게 실행
+      setTimeout(() => scheduleSync(true), 1200);
+      setTimeout(() => scheduleSync(false), 3200);
+    })();
     let booted = false;
     function boot() {
       if (booted) return;
