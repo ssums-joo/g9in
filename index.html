@@ -3652,7 +3652,115 @@
       el.style.opacity = '0';
       setTimeout(() => { el.style.display = 'none'; }, 580);
     }
+// First-Visit 3-Second Intro Card Controller (KO/EN Auto-Sync)
+    (() => {
+      const INTRO_SEEN_KEY = 'g9in_intro_seen_v1';
+      const cardEl = document.getElementById('g9in-intro-card');
+      if (!cardEl) return;
 
+      function syncIntroCardLanguage() {
+        const isKo = (state && state.lang === 'ko') || document.documentElement.lang === 'ko';
+        const meaningEl = document.getElementById('intro-brand-meaning');
+        const mainEl = document.getElementById('intro-main-desc');
+        const iamEl = document.getElementById('intro-iam-desc');
+        const iwasEl = document.getElementById('intro-iwas-desc');
+        const brandSubEl = document.querySelector('.brand-sub');
+        const presentFilter = document.querySelector('.filter-btn[data-filter="present"]');
+        const pastFilter = document.querySelector('.filter-btn[data-filter="past"]');
+
+        if (meaningEl) {
+          meaningEl.textContent = isKo
+            ? 'G9in (지구인) — 지구 위의 작은 불빛'
+            : 'G9in · "Earthling" in Korean (지구인)';
+        }
+        if (mainEl) {
+          mainEl.textContent = isKo
+            ? '지구 위에 나만의 빛과 한 줄 인사를 남기고, 낯선 이의 빛을 만나는 공간입니다.'
+            : 'Leave your small light and a quiet one-line greeting anywhere on Earth.';
+        }
+        if (iamEl) {
+          iamEl.textContent = isKo ? '지금 여기 살아 숨 쉬는 나의 빛' : 'A light for your life here today';
+        }
+        if (iwasEl) {
+          iwasEl.textContent = isKo ? '기억하고 싶은 시간·존재의 빛' : 'A memory or someone to remember';
+        }
+        if (brandSubEl) {
+          brandSubEl.textContent = isKo
+            ? '지구인 · I am G9in · I was G9in'
+            : 'Earthling · I am G9in · I was G9in';
+        }
+        if (presentFilter) {
+          presentFilter.title = isKo
+            ? 'I am G9in — 지금 여기 살아 숨 쉬는 나의 빛'
+            : 'I am G9in — Lights of people living here today';
+        }
+        if (pastFilter) {
+          pastFilter.title = isKo
+            ? 'I was G9in — 기억하고 싶은 시간이나 존재의 빛'
+            : 'I was G9in — Lights for memories or loved ones';
+        }
+      }
+
+      function dismissIntroCard(remember = true) {
+        if (remember) safeStorage.setItem(INTRO_SEEN_KEY, '1');
+        if (cardEl.classList.contains('hidden')) return;
+        cardEl.style.opacity = '0';
+        cardEl.style.transform = 'translateY(8px)';
+        cardEl.style.pointerEvents = 'none';
+        setTimeout(() => {
+          cardEl.classList.add('hidden');
+          cardEl.style.opacity = '';
+          cardEl.style.transform = '';
+          cardEl.style.pointerEvents = 'auto';
+        }, 250);
+      }
+
+      function showIntroCardIfFirstVisit() {
+        syncIntroCardLanguage();
+        // 기존 한 줄 안내가 있다면 중복 표시 방지
+        const oldWhisper = document.getElementById('welcome-whisper');
+        if (oldWhisper) oldWhisper.classList.add('hidden');
+
+        const seen = safeStorage.getItem(INTRO_SEEN_KEY) === '1';
+        const hasHashLight = /^#?\d{1,6}$/.test(window.location.hash || '');
+        const detailEl = document.getElementById('detail-card');
+        const detailOpen = detailEl && !detailEl.classList.contains('hidden');
+        if (seen || hasHashLight || detailOpen || state.plantMode) return;
+
+        cardEl.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      const closeBtn = document.getElementById('btn-close-intro-card');
+      if (closeBtn) closeBtn.addEventListener('click', () => dismissIntroCard(true));
+
+      // 별빛을 누르거나 빛 켜기·떠돌기·소개·로그인 버튼을 누르면 자연스럽게 닫힘
+      ['btn-primary-cta', 'btn-about', 'btn-auth', 'btn-drift'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.addEventListener('click', () => dismissIntroCard(true));
+      });
+
+      const detailCardEl = document.getElementById('detail-card');
+      if (detailCardEl && window.MutationObserver) {
+        new MutationObserver(() => {
+          if (!detailCardEl.classList.contains('hidden')) dismissIntroCard(true);
+        }).observe(detailCardEl, { attributes: true, attributeFilter: ['class'] });
+      }
+
+      // KO <-> EN 언어 전환 시 안내 카드와 상단 서브 문구 즉시 자동 반영
+      if (window.MutationObserver) {
+        new MutationObserver(syncIntroCardLanguage).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['lang']
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(showIntroCardIfFirstVisit, 180), { once: true });
+      } else {
+        setTimeout(showIntroCardIfFirstVisit, 180);
+      }
+    })();
     let booted = false;
     function boot() {
       if (booted) return;
