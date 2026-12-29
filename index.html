@@ -2734,29 +2734,7 @@
       const clean = String(hex || '#fbbf24').replace('#', '').padEnd(6, '0').slice(0, 6);
       return `rgba(${parseInt(clean.slice(0, 2), 16) || 251}, ${parseInt(clean.slice(2, 4), 16) || 191}, ${parseInt(clean.slice(4, 6), 16) || 36}, ${a})`;
     }
-    function renderPassportCanvas(item, format = 'story', targetCanvas = null) {
-      const isStory = format === 'story', W = 1080, H = isStory ? 1920 : 1080;
-      const c = targetCanvas || document.createElement('canvas'); c.width = W; c.height = H;
-      const ctx = c.getContext('2d'), accent = item.color || '#fbbf24';
-      const bg = ctx.createLinearGradient(0, 0, W, H);
-      bg.addColorStop(0, '#030816'); bg.addColorStop(0.5, '#071329'); bg.addColorStop(1, '#02050d');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = hexToRgba(accent, 0.55); ctx.lineWidth = 3;
-      ctx.strokeRect(64, 80, W - 128, H - 160);
-      ctx.fillStyle = '#e0f2fe'; ctx.font = '600 24px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('G9in.com  ·  EARTH PASSPORT', W / 2, 160);
-      ctx.fillStyle = '#ffffff'; ctx.font = '700 92px Inter, sans-serif';
-      ctx.fillText(`G9in#${item.id}`, W / 2, isStory ? 620 : 420);
-      ctx.fillStyle = '#bae6fd'; ctx.font = '400 34px Inter, sans-serif';
-      ctx.fillText(item.era === 'past' ? 'I was G9in.' : 'I am G9in.', W / 2, isStory ? 685 : 475);
-      ctx.fillStyle = '#f8fafc'; ctx.font = '600 40px Inter, "Noto Sans KR", sans-serif';
-      ctx.fillText(`"${item.message}"`, W / 2, isStory ? 960 : 640, W - 220);
-      ctx.fillStyle = '#94a3b8'; ctx.font = '500 22px monospace';
-      ctx.fillText(`${formatCoords(item.lat, item.lng)}  ·  ${item.date}`, W / 2, isStory ? 1240 : 780);
-      ctx.fillStyle = '#7dd3fc'; ctx.font = '600 26px Inter, sans-serif';
-      ctx.fillText(`g9in.com/#${item.id}`, W / 2, H - 140);
-      return c;
-    }
+    
     function buildSnsCaption(item) {
       return `${item.era === 'past' ? 'I was G9in.' : 'I am G9in.'} ✨\n[G9in#${item.id}] "${item.message}"\n📍 ${formatCoords(item.lat, item.lng)}\n🌐 ${CANONICAL_ORIGIN}/#${item.id}\n#G9in #Earthling`;
     }
@@ -2768,7 +2746,286 @@
 
     // ============================================================
     // 9. Event Listeners
-    // ============================================================
+    // ===============================function renderPassportCanvas(item, format = 'story', targetCanvas = null) {
+      const isStory = format === 'story';
+      const W = 1080, H = isStory ? 1920 : 1080;
+      const canvas = targetCanvas || document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const accent = item.color || '#fbbf24';
+      const slogan = item.era === 'past' ? 'I was G9in.' : 'I am G9in.';
+      const snsInfo = typeof parseSnsAddress === 'function' ? parseSnsAddress(item.sns) : null;
+      const coordsText = typeof formatCoords === 'function'
+        ? formatCoords(item.lat, item.lng)
+        : `${Math.abs(Number(item.lat) || 0).toFixed(4)}°, ${Math.abs(Number(item.lng) || 0).toFixed(4)}°`;
+      const idLabel = `G9in#${item.id}`;
+
+      function pRoundRect(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        ctx.lineTo(x + rr, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+        ctx.lineTo(x, y + rr);
+        ctx.quadraticCurveTo(x, y, x + rr, y);
+        ctx.closePath();
+      }
+
+      function pRgba(hex, a) {
+        const clean = String(hex || '#fbbf24').replace('#', '').padEnd(6, '0').slice(0, 6);
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        return `rgba(${isNaN(r) ? 251 : r}, ${isNaN(g) ? 191 : g}, ${isNaN(b) ? 36 : b}, ${a})`;
+      }
+
+      function pWrapText(rawText, maxWidth, maxLines) {
+        const chars = Array.from(String(rawText || ''));
+        const lines = [];
+        let current = '';
+        for (let i = 0; i < chars.length; i++) {
+          const test = current + chars[i];
+          if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+            const lastSpace = current.lastIndexOf(' ');
+            if (lastSpace > Math.floor(current.length * 0.45) && !/[\uAC00-\uD7AF\u3040-\u30FF\u4E00-\u9FFF]/.test(chars[i])) {
+              lines.push(current.slice(0, lastSpace).trim());
+              current = current.slice(lastSpace + 1) + chars[i];
+            } else {
+              lines.push(current.trim());
+              current = chars[i].trimStart();
+            }
+            if (lines.length === maxLines - 1) {
+              let last = (current + chars.slice(i + 1).join('')).trim();
+              while (ctx.measureText(last).width > maxWidth && last.length > 2) {
+                last = last.slice(0, -1);
+              }
+              lines.push(last);
+              return lines;
+            }
+          } else {
+            current = test;
+          }
+        }
+        if (current.trim()) lines.push(current.trim());
+        return lines.length ? lines : [''];
+      }
+
+      function pDrawStars(seed) {
+        let s = ((Number(seed) || 142) * 9301 + 49297) % 233280;
+        const next = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+        for (let i = 0; i < 105; i++) {
+          const x = next() * W;
+          const y = next() * H;
+          const r = 0.8 + next() * 1.9;
+          const alpha = 0.14 + next() * 0.56;
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function pDrawMiniGlobe(cx, cy, r) {
+        const clampedLat = Math.max(-70, Math.min(70, Number(item.lat) || 0));
+        const latRad = clampedLat * (Math.PI / 180);
+        const viewLat = latRad * 0.55;
+
+        // 대기권 후광
+        const halo = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.42);
+        halo.addColorStop(0, 'rgba(56, 189, 248, 0.36)');
+        halo.addColorStop(0.5, pRgba(accent, 0.18));
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 1.42, 0, Math.PI * 2); ctx.fill();
+
+        // 3D 지구본 구체 + 위경선 그리드
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+        const grad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.08, cx, cy, r * 1.15);
+        grad.addColorStop(0, '#1e4e8c');
+        grad.addColorStop(0.5, '#0b1f44');
+        grad.addColorStop(1, '#030816');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+        const proj = (lat, dLng) => {
+          const cl = Math.cos(lat), sl = Math.sin(lat);
+          const x0 = cl * Math.sin(dLng), y0 = sl, z0 = cl * Math.cos(dLng);
+          return {
+            x: cx + x0 * r,
+            y: cy - (y0 * Math.cos(viewLat) - z0 * Math.sin(viewLat)) * r,
+            z: y0 * Math.sin(viewLat) + z0 * Math.cos(viewLat)
+          };
+        };
+
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+        ctx.lineWidth = 1.35;
+        for (let latDeg = -60; latDeg <= 60; latDeg += 30) {
+          let down = false; ctx.beginPath();
+          for (let lon = -180; lon <= 180; lon += 6) {
+            const p = proj(latDeg * Math.PI / 180, lon * Math.PI / 180);
+            if (p.z >= 0) { if (!down) { ctx.moveTo(p.x, p.y); down = true; } else ctx.lineTo(p.x, p.y); } else down = false;
+          }
+          ctx.stroke();
+        }
+        for (let lonDeg = -150; lonDeg <= 180; lonDeg += 30) {
+          let down = false; ctx.beginPath();
+          for (let latDeg = -84; latDeg <= 84; latDeg += 6) {
+            const p = proj(latDeg * Math.PI / 180, lonDeg * Math.PI / 180);
+            if (p.z >= 0) { if (!down) { ctx.moveTo(p.x, p.y); down = true; } else ctx.lineTo(p.x, p.y); } else down = false;
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 지구 외곽 림 라이트
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.36)';
+        ctx.lineWidth = 1.7;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+        // 내 위도 위치에 빛나는 별빛
+        const by = cy - (Math.sin(latRad) * Math.cos(viewLat) - Math.cos(latRad) * Math.sin(viewLat)) * r;
+        const g = ctx.createRadialGradient(cx, by, 2, cx, by, r * 0.36);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.26, pRgba(accent, 0.94));
+        g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx, by, r * 0.36, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = pRgba(accent, 0.7);
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(cx, by, 15, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx, by, 6.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // 1. 깊은 우주 배경 + 별무리
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#030816');
+      bg.addColorStop(0.5, '#07142c');
+      bg.addColorStop(1, '#02050d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+      pDrawStars(item.id);
+
+      // 2. 우주 유리 프레임 카드
+      const padX = isStory ? 68 : 54, padY = isStory ? 96 : 54;
+      const cardW = W - padX * 2, cardH = H - padY * 2;
+      pRoundRect(padX, padY, cardW, cardH, 42);
+      ctx.fillStyle = 'rgba(9, 18, 36, 0.84)';
+      ctx.fill();
+      ctx.strokeStyle = pRgba(accent, 0.58);
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // 3. 상단 여권 헤더
+      const innerX = padX + 56, innerRight = padX + cardW - 56, innerW = innerRight - innerX;
+      const headerY = padY + (isStory ? 84 : 68);
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(innerX + 8, headerY - 6, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = '600 22px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('G9in.com  ·  EARTH PASSPORT', innerX + 28, headerY + 2);
+
+      // 4. 9:16 인스타 스토리 / 1:1 정사각형 레이아웃
+      if (isStory) {
+        pDrawMiniGlobe(W / 2, padY + 380, 210);
+
+        const heroY = padY + 710;
+        const heroFontSize = idLabel.length > 9 ? 86 : 102;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${heroFontSize}px Inter, "Noto Sans KR", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(idLabel, W / 2, heroY, innerW);
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '400 34px Inter, sans-serif';
+        ctx.fillText(slogan, W / 2, heroY + 54);
+
+        const qTop = heroY + 110, qH = snsInfo ? 340 : 284;
+        pRoundRect(innerX, qTop, innerW, qH, 28);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 38px Inter, "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        const lines = pWrapText(`"${item.message}"`, innerW - 96, 3);
+        const lineH = 56;
+        const textCenterY = qTop + (snsInfo ? 132 : qH / 2 + 10);
+        const startY = textCenterY - ((lines.length - 1) * lineH) / 2;
+        lines.forEach((l, i) => ctx.fillText(l, W / 2, startY + i * lineH));
+
+        if (snsInfo) {
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '500 22px monospace';
+          ctx.fillText(`${snsInfo.platform} · ${snsInfo.display}`, W / 2, qTop + qH - 42, innerW - 60);
+        }
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 22px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${coordsText}  ·  ${item.date}`, W / 2, qTop + qH + 74);
+
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '600 26px Inter, sans-serif';
+        ctx.fillText(`g9in.com/#${item.id}`, W / 2, padY + cardH - 76);
+      } else {
+        const squareFontSize = idLabel.length > 9 ? 68 : 82;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${squareFontSize}px Inter, "Noto Sans KR", sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText(idLabel, innerX, headerY + 130, innerW - 270);
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = '400 28px Inter, sans-serif';
+        ctx.fillText(slogan, innerX, headerY + 176);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 20px monospace';
+        ctx.fillText(coordsText, innerX, headerY + 218);
+
+        pDrawMiniGlobe(innerRight - 130, headerY + 165, 118);
+
+        const qTop = headerY + 310, qH = snsInfo ? 290 : 264;
+        pRoundRect(innerX, qTop, innerW, qH, 26);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.11)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 35px Inter, "Noto Sans KR", sans-serif';
+        ctx.textAlign = 'center';
+        const lines = pWrapText(`"${item.message}"`, innerW - 84, 3);
+        const lineH = 50;
+        const textCenterY = qTop + (snsInfo ? 116 : qH / 2 + 10);
+        const startY = textCenterY - ((lines.length - 1) * lineH) / 2;
+        lines.forEach((l, i) => ctx.fillText(l, W / 2, startY + i * lineH));
+
+        if (snsInfo) {
+          ctx.fillStyle = '#fde68a';
+          ctx.font = '500 20px monospace';
+          ctx.fillText(`${snsInfo.platform} · ${snsInfo.display}`, W / 2, qTop + qH - 34, innerW - 60);
+        }
+
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '600 22px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`g9in.com/#${item.id}  ·  ${item.date}`, innerX, padY + cardH - 60);
+      }
+      return canvas;
+    }=============================
     document.getElementById('btn-lang-toggle').addEventListener('click', () => applyLanguage(state.lang === 'ko' ? 'en' : 'ko', true));
     document.querySelectorAll('.lang-select-btn').forEach(b => b.addEventListener('click', () => applyLanguage(b.dataset.lang, true)));
     document.getElementById('btn-auth').addEventListener('click', openAuthModal);
