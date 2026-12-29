@@ -627,15 +627,32 @@
       </div>
 
       <form id="auth-form" class="stack-sm" style="margin-top:16px;">
+        <div id="auth-draft-notice" class="hidden" style="border-radius:12px;padding:10px 12px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);font-size:12px;color:#fef3c7;line-height:1.5;"></div>
         <p id="auth-desc" style="font-size:12px;color:#94a3b8;line-height:1.6;"></p>
+        <button id="btn-google-login" type="button" class="full-btn" style="background:#ffffff;color:#0f172a;font-weight:600;border:1px solid rgba(255,255,255,0.2);transition:filter 0.15s ease;">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+            <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+            <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
+            <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+          </svg>
+          <span id="btn-google-login-text">Continue with Google</span>
+        </button>
+        <p id="inapp-google-tip" class="hidden" style="font-size:11px;color:#fcd34d;line-height:1.45;text-align:center;"></p>
+        <div style="display:flex;align-items:center;gap:10px;margin:2px 0;">
+          <span style="flex:1;height:1px;background:rgba(51,65,85,0.85);"></span>
+          <span id="auth-or-divider" style="font-size:11px;color:#64748b;">or email magic link</span>
+          <span style="flex:1;height:1px;background:rgba(51,65,85,0.85);"></span>
+        </div>
         <input id="auth-email-input" type="email" required autocomplete="email" placeholder="you@example.com" class="field-input" />
-        <button id="btn-send-magic-link" type="submit" class="glow-btn full-btn">
+        <button id="btn-send-magic-link" type="submit" class="action-btn sky full-btn" style="font-weight:600;">
           <i data-lucide="mail" style="width:16px;height:16px;"></i>
           <span id="btn-send-magic-text">Send Magic Link</span>
         </button>
         <p id="auth-legal-note" style="font-size:11px;color:#64748b;text-align:center;line-height:1.5;"></p>
         <div id="auth-status-msg" class="hidden" style="border-radius:12px;padding:12px;font-size:12px;line-height:1.5;"></div>
       </form>
+
 
       <div id="auth-account-view" class="hidden stack-sm" style="margin-top:16px;">
         <div class="box-panel">
