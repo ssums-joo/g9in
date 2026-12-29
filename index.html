@@ -3361,22 +3361,61 @@
 
     window.addEventListener('resize', () => { resizeSpaceBg(); if (map && !usingCanvasFallback) map.resize(); });
 
+    function hideInstantEarth() {
+      const el = document.getElementById('instant-earth');
+      if (!el || el.dataset.hidden === '1') return;
+      el.dataset.hidden = '1';
+      el.style.opacity = '0';
+      setTimeout(() => { el.style.display = 'none'; }, 580);
+    }
+
     let booted = false;
-    async function boot() {
+    function boot() {
       if (booted) return;
       booted = true;
       if (window.lucide) window.lucide.createIcons();
       applyLanguage(state.lang, false);
-      if (sb) { try { const { data } = await sb.auth.getUser(); state.user = data ? data.user : null; } catch (e) { state.user = null; } }
-      await loadEarthlingsFromSupabase();
-      await initGlobe();
-      setupRealtimeChannel();
-      restorePendingLightDraftIfAny();
       requestAnimationFrame(animate);
+
+      // 1) 로그인·DB 응답을 기다리지 않고 3D 지구본부터 즉시 시작
+      const globePromise = initGlobe().then(() => {
+        if (usingCanvasFallback || mapReady) {
+          hideInstantEarth();
+        } else if (map) {
+          map.once('load', () => setTimeout(hideInstantEarth, 120));
+          setTimeout(hideInstantEarth, 2500);
+        }
+      });
+
+      // 2) 로그인 상태와 별빛 목록은 지구 로딩과 동시에 병렬 처리
+      (async () => {
+        if (sb) {
+          try {
+            const { data } = await sb.auth.getUser();
+            state.user = data ? data.user : null;
+          } catch (e) { state.user = null; }
+        }
+        await loadEarthlingsFromSupabase();
+        await globePromise;
+        rebuildMarkers();
+        setupRealtimeChannel();
+        if (typeof showWelcomeWhisperIfFirstVisit === 'function') showWelcomeWhisperIfFirstVisit();
+        if (typeof restorePendingLightDraftIfAny === 'function') restorePendingLightDraftIfAny();
+
+        const hashMatch = /^#?(\d{1,6})$/.exec(window.location.hash || '');
+        if (hashMatch && state.selectedId === null) {
+          const target = state.earthlings.find(item => item.id === Number(hashMatch[1]));
+          if (target) setTimeout(() => selectEarthling(target.id, 7.2), 200);
+        }
+      })();
     }
 
-    if (document.readyState === 'complete') boot();
-    else window.addEventListener('load', boot, { once: true });
+    // 폰트 등 전체 리소스(window.load)를 기다리지 않고 HTML 준비 즉시 실행
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
   </script>
 </body>
 </html>
