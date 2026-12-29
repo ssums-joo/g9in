@@ -1163,7 +1163,7 @@
       return langs.some(l => String(l || '').toLowerCase().startsWith('ko')) ? 'ko' : 'en';
     }
 
-    // ⑥ Seed Earthlings (Isolated from Real DB writes)
+    // ⑥ Seed Earthlings (Synced with DB is_seed = true when available, safe local fallback otherwise)
     const SEED_EARTHLINGS = [
       { id: 104, user_id: null, isSeed: true, lat: 37.5665, lng: 126.9780, message: '서울의 밤, 조용히 불빛을 켠다.', sns: 'https://instagram.com/seoul.firstlight', era: 'present', color: '#fbbf24', date: '2026.11.01', pulses: 84, comments: [{ id: 'c104-1', author: 'G9in#215', lang: 'en', text: 'Warm greetings from New York!', date: '2026.11.03' }] },
       { id: 118, user_id: null, isSeed: true, lat: 35.6762, lng: 139.6503, message: '東京の雨音と小さな星明かり。', sns: 'https://x.com/tokyo_afterglow', era: 'present', color: '#38bdf8', date: '2026.11.04', pulses: 31, comments: [] },
@@ -1196,6 +1196,7 @@
 
     const translationCache = new Map();
     let dbTranslationCacheAvailable = true;
+    const dbOccupiedIds = new Set();
     let commentFetchSeq = 0;
 
     try {
@@ -1229,21 +1230,19 @@
     function getMyLight() { return state.user ? (state.earthlings.find(e => e.user_id === state.user.id) || null) : null; }
 
     function getActiveNumberRangeLabel() {
-      const usedReal = new Set(state.earthlings.filter(e => !e.isSeed).map(e => e.id));
-      for (let id = SEASON1_MIN_ID; id <= SEASON1_MAX_ID; id++) if (!usedReal.has(id)) return `#${SEASON1_MIN_ID}–${SEASON1_MAX_ID}`;
-      for (let id = SEASON1_MAX_ID + 1; id <= SEASON2_MAX_ID; id++) if (!usedReal.has(id)) return '#1000–9999';
+      for (let id = SEASON1_MIN_ID; id <= SEASON1_MAX_ID; id++) if (!dbOccupiedIds.has(id)) return `#${SEASON1_MIN_ID}–${SEASON1_MAX_ID}`;
+      for (let id = SEASON1_MAX_ID + 1; id <= SEASON2_MAX_ID; id++) if (!dbOccupiedIds.has(id)) return '#1000–9999';
       return '#10000+';
     }
     function pickFallbackCandidateId(triedIds = new Set()) {
-      const usedReal = new Set(state.earthlings.filter(e => !e.isSeed).map(e => e.id));
       const pool1 = [];
-      for (let id = SEASON1_MIN_ID; id <= SEASON1_MAX_ID; id++) if (!usedReal.has(id) && !triedIds.has(id)) pool1.push(id);
+      for (let id = SEASON1_MIN_ID; id <= SEASON1_MAX_ID; id++) if (!dbOccupiedIds.has(id) && !triedIds.has(id)) pool1.push(id);
       if (pool1.length) return pool1[Math.floor(Math.random() * pool1.length)];
       const pool2 = [];
-      for (let id = SEASON1_MAX_ID + 1; id <= SEASON2_MAX_ID; id++) if (!usedReal.has(id) && !triedIds.has(id)) pool2.push(id);
+      for (let id = SEASON1_MAX_ID + 1; id <= SEASON2_MAX_ID; id++) if (!dbOccupiedIds.has(id) && !triedIds.has(id)) pool2.push(id);
       if (pool2.length) return pool2[Math.floor(Math.random() * pool2.length)];
       let maxId = SEASON2_MAX_ID;
-      usedReal.forEach(id => { if (id > maxId) maxId = id; });
+      dbOccupiedIds.forEach(id => { if (id > maxId) maxId = id; });
       triedIds.forEach(id => { if (id > maxId) maxId = id; });
       return maxId + 1;
     }
@@ -1283,7 +1282,7 @@
     }
 
     // ============================================================
-    // 3. Language Detection, SNS Parser & ⑤ 4-Tier Translation
+    // 3. Language Detection, ⑤ 4-Tier Translation, SNS & Quiet Sound
     // ============================================================
     function detectLanguage(text) {
       const s = String(text || '');
@@ -1296,98 +1295,116 @@
       return 'en';
     }
 
-    function persistTranslationEntry(cacheKey, translated) {
-      translationCache.set(cacheKey, translated);
+    function isInvalidTranslationPayload(str) {
+      if (!str || typeof str !== 'string') return true;
+      return /(MYMEMORY WARNING|QUERY LENGTH LIMIT|YOU USED ALL AVAILABLE|INVALID EMAIL|PLEASE SELECT TWO DISTINCT|NEXT AVAILABLE IN)/i.test(str);
+    }
+
+    function persistLocalTranslationCache() {
       try {
+        const entries = Array.from(translationCache.entries()).slice(-120);
         const obj = {};
-        Array.from(translationCache.entries()).slice(-150).forEach(([k, v]) => { obj[k] = v; });
+        entries.forEach(([k, v]) => { obj[k] = v; });
         safeStorage.setItem(TRANS_CACHE_STORAGE_KEY, JSON.stringify(obj));
       } catch (e) {}
     }
 
-    function isInvalidTranslationOutput(text) {
-      const s = String(text || '').trim();
-      if (!s) return true;
-      return /MYMEMORY WARNING|QUERY LENGTH LIMIT|YOU USED ALL AVAILABLE FREE TRANSLATIONS|PLEASE SELECT TWO DISTINCT LANGUAGES|NO QUERY SPECIFIED|INVALID EMAIL/i.test(s);
-    }
-
-    async function fetchDbCachedTranslation(sourceText, targetLang) {
-      if (!TRANSLATE_CONFIG.useDbCache || !dbTranslationCacheAvailable || !sb) return null;
-      try {
-        const q = sb.from('translations').select('translated_text').eq('source_text', sourceText).eq('target_lang', targetLang).maybeSingle();
-        const timeout = new Promise(r => setTimeout(() => r({ data: null, error: null }), 1600));
-        const res = await Promise.race([q, timeout]);
-        if (res && res.error) {
-          if (res.error.code === '42P01' || res.error.code === 'PGRST205') dbTranslationCacheAvailable = false;
-          return null;
-        }
-        const cached = res && res.data && res.data.translated_text;
-        return cached && !isInvalidTranslationOutput(cached) ? cached : null;
-      } catch (e) { return null; }
-    }
-
-    function saveDbCachedTranslation(sourceText, sourceLang, targetLang, translatedText, provider) {
+    async function saveTranslationToDbCache(sourceText, sourceLang, targetLang, translatedText, provider) {
       if (!TRANSLATE_CONFIG.useDbCache || !dbTranslationCacheAvailable || !sb) return;
-      if (isInvalidTranslationOutput(translatedText) || charLength(sourceText) > 120) return;
+      if (isInvalidTranslationPayload(translatedText)) return;
       try {
-        sb.from('translations').upsert(
-          { source_text: sourceText, source_lang: sourceLang, target_lang: targetLang, translated_text: translatedText, provider: provider || 'mymemory' },
+        const { error } = await sb.from('translations').upsert(
+          {
+            source_text: String(sourceText).slice(0, 120),
+            source_lang: String(sourceLang || 'auto').slice(0, 10),
+            target_lang: String(targetLang).slice(0, 10),
+            translated_text: String(translatedText).slice(0, 240),
+            provider: provider || 'mymemory'
+          },
           { onConflict: 'source_text,target_lang', ignoreDuplicates: true }
-        ).then(({ error }) => {
-          if (error && (error.code === '42P01' || error.code === 'PGRST205')) dbTranslationCacheAvailable = false;
-        }).catch(() => {});
+        );
+        if (error && (error.code === '42P01' || error.code === 'PGRST205')) {
+          dbTranslationCacheAvailable = false;
+        }
       } catch (e) {}
     }
 
     async function translateText(text, sourceLang, targetLang) {
       const cleanText = String(text || '').trim();
+      if (!cleanText) return { text: null, error: true };
       const src = (sourceLang === 'zh' ? 'zh-CN' : sourceLang) || 'en';
       const tgt = targetLang || 'en';
-      if (!cleanText) return { text: null, error: true };
       if (src.slice(0, 2) === tgt.slice(0, 2)) return { text: cleanText, sameLang: true };
-      const cacheKey = `${src}|${tgt}|${cleanText}`;
+
+      const cacheKey = `${tgt}|${cleanText}`;
+      // Tier 1: Local memory & localStorage cache
       if (translationCache.has(cacheKey)) {
-        const localHit = translationCache.get(cacheKey);
-        if (!isInvalidTranslationOutput(localHit)) return { text: localHit, sameLang: false };
+        return { text: translationCache.get(cacheKey), sameLang: false };
       }
 
-      const dbHit = await fetchDbCachedTranslation(cleanText, tgt);
-      if (dbHit) { persistTranslationEntry(cacheKey, dbHit); return { text: dbHit, sameLang: false }; }
+      // Tier 2: Shared Supabase DB translation cache
+      if (TRANSLATE_CONFIG.useDbCache && dbTranslationCacheAvailable && sb) {
+        try {
+          const { data, error } = await sb
+            .from('translations')
+            .select('translated_text')
+            .eq('source_text', cleanText)
+            .eq('target_lang', tgt)
+            .limit(1);
+          if (error) {
+            if (error.code === '42P01' || error.code === 'PGRST205') dbTranslationCacheAvailable = false;
+          } else if (Array.isArray(data) && data[0] && !isInvalidTranslationPayload(data[0].translated_text)) {
+            translationCache.set(cacheKey, data[0].translated_text);
+            persistLocalTranslationCache();
+            return { text: data[0].translated_text, sameLang: false };
+          }
+        } catch (e) {}
+      }
 
+      // Tier 3: Optional Supabase Edge Function (DeepL / LLM)
       if (TRANSLATE_CONFIG.useEdgeFunction && sb && sb.functions) {
         try {
-          const { data, error } = await sb.functions.invoke(TRANSLATE_CONFIG.edgeFunctionName, { body: { text: cleanText, sourceLang: src, targetLang: tgt } });
+          const { data, error } = await sb.functions.invoke(TRANSLATE_CONFIG.edgeFunctionName, {
+            body: { text: cleanText, sourceLang: src, targetLang: tgt }
+          });
           if (!error && data) {
             if (data.quotaExceeded) return { text: null, quotaExceeded: true };
-            if (data.translatedText && !isInvalidTranslationOutput(data.translatedText)) {
-              persistTranslationEntry(cacheKey, data.translatedText);
-              saveDbCachedTranslation(cleanText, src, tgt, data.translatedText, data.provider || 'edge');
+            if (data.translatedText && !isInvalidTranslationPayload(data.translatedText)) {
+              translationCache.set(cacheKey, data.translatedText);
+              persistLocalTranslationCache();
+              saveTranslationToDbCache(cleanText, src, tgt, data.translatedText, data.provider || 'edge');
               return { text: data.translatedText, sameLang: false };
             }
           }
         } catch (e) {}
       }
 
+      // Tier 4: MyMemory with contact email (50,000 chars/day) + strict warning/quota guard
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
+      const timer = setTimeout(() => controller.abort(), 5500);
       try {
         const emailParam = TRANSLATE_CONFIG.contactEmail ? `&de=${encodeURIComponent(TRANSLATE_CONFIG.contactEmail)}` : '';
-        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${encodeURIComponent(src)}|${encodeURIComponent(tgt)}${emailParam}`, { signal: controller.signal });
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${encodeURIComponent(src)}|${encodeURIComponent(tgt)}${emailParam}`;
+        const res = await fetch(url, { signal: controller.signal });
         clearTimeout(timer);
         if (res.status === 429) return { text: null, quotaExceeded: true };
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const translated = data && data.responseData && data.responseData.translatedText;
-        if ((data && (Number(data.responseStatus) === 429 || data.quotaFinished === true)) || /MYMEMORY WARNING|QUERY LENGTH LIMIT|YOU USED ALL AVAILABLE FREE TRANSLATIONS/i.test(String(translated || ''))) {
+        if (data && (data.responseStatus === 429 || data.quotaFinished === true)) {
           return { text: null, quotaExceeded: true };
         }
-        if (translated && !isInvalidTranslationOutput(translated)) {
-          persistTranslationEntry(cacheKey, translated);
-          saveDbCachedTranslation(cleanText, src, tgt, translated, 'mymemory');
-          return { text: translated, sameLang: false };
+        const translated = data && data.responseData && data.responseData.translatedText;
+        if (isInvalidTranslationPayload(translated)) {
+          return { text: null, quotaExceeded: /MYMEMORY WARNING|AVAILABLE/i.test(String(translated || '')), error: true };
         }
+        translationCache.set(cacheKey, translated);
+        persistLocalTranslationCache();
+        saveTranslationToDbCache(cleanText, src, tgt, translated, 'mymemory');
+        return { text: translated, sameLang: false };
+      } catch (e) {
+        clearTimeout(timer);
         return { text: null, error: true };
-      } catch (e) { clearTimeout(timer); return { text: null, error: true }; }
+      }
     }
 
     function parseSnsAddress(raw) {
@@ -1396,66 +1413,93 @@
       if (!val || /^(javascript|data|vbscript):/i.test(val)) return null;
       let url = '';
       if (val.startsWith('@')) {
-        const h = val.replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40);
-        if (!h) return null;
-        url = `https://instagram.com/${h}`;
-      } else if (/^https?:\/\//i.test(val)) url = val;
-      else if (val.includes('.')) url = `https://${val}`;
-      else {
-        const h = val.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40);
-        if (!h) return null;
-        url = `https://instagram.com/${h}`;
+        const handle = val.replace(/^@+/, '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40);
+        if (!handle) return null;
+        url = `https://instagram.com/${handle}`;
+      } else if (/^https?:\/\//i.test(val)) {
+        url = val;
+      } else if (val.includes('.')) {
+        url = `https://${val}`;
+      } else {
+        const handle = val.replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 40);
+        if (!handle) return null;
+        url = `https://instagram.com/${handle}`;
       }
       try {
-        const p = new URL(url);
-        if (p.protocol !== 'http:' && p.protocol !== 'https:') return null;
-        const host = p.hostname.replace(/^www\./i, '').toLowerCase();
-        const path = p.pathname.replace(/\/+$/, '');
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+        const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+        const path = parsed.pathname.replace(/\/+$/, '');
         let platform = 'SNS';
         if (host.includes('instagram.com')) platform = 'Instagram';
         else if (host === 'x.com' || host.includes('twitter.com')) platform = 'X';
-        else if (host.includes('threads.')) platform = 'Threads';
+        else if (host.includes('threads.net') || host.includes('threads.com')) platform = 'Threads';
         else if (host.includes('youtube.com') || host === 'youtu.be') platform = 'YouTube';
         else if (host.includes('tiktok.com')) platform = 'TikTok';
-        return { url: p.href, display: `${host}${path || ''}`, platform };
+        return { url: parsed.href, display: `${host}${path || ''}`, platform };
       } catch (e) { return null; }
     }
 
-    // ============================================================
-    // 4. Quiet Starlight Sound & Space Starfield
-    // ============================================================
+    // Quiet Optional Starlight Sound (Default OFF)
     let audioCtx = null;
     const CHIME_SCALE_HZ = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+
+    function ensureAudioContext() {
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (e) { return null; }
+    }
+
     function playSingleGlassNote(ctx, freq, delaySec, peakGain, durationSec) {
       const now = ctx.currentTime + delaySec;
-      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      const osc = ctx.createOscillator(), overtone = ctx.createOscillator();
+      const gain = ctx.createGain(), overtoneGain = ctx.createGain();
       osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+      overtone.type = 'sine'; overtone.frequency.setValueAtTime(freq * 2, now);
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.018);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(now); osc.stop(now + durationSec + 0.05);
+      overtoneGain.gain.setValueAtTime(0.0001, now);
+      overtoneGain.gain.exponentialRampToValueAtTime(peakGain * 0.22, now + 0.014);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec * 0.65);
+      osc.connect(gain); overtone.connect(overtoneGain); overtoneGain.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); overtone.start(now);
+      osc.stop(now + durationSec + 0.05); overtone.stop(now + durationSec + 0.05);
     }
+
     function playStarChime(kind = 'star', seedId = 142) {
       if (!state.soundEnabled) return;
+      const ctx = ensureAudioContext(); if (!ctx) return;
       try {
-        const AudioCtor = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtor) return;
-        if (!audioCtx) audioCtx = new AudioCtor();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const base = CHIME_SCALE_HZ[Math.abs(Number(seedId) || 0) % CHIME_SCALE_HZ.length];
-        if (kind === 'resonate') { playSingleGlassNote(audioCtx, base, 0, 0.04, 1.3); playSingleGlassNote(audioCtx, base * 1.5, 0.09, 0.03, 1.6); }
-        else if (kind === 'lightup') { playSingleGlassNote(audioCtx, 523.25, 0, 0.04, 1.3); playSingleGlassNote(audioCtx, 659.25, 0.1, 0.035, 1.5); playSingleGlassNote(audioCtx, 1046.5, 0.22, 0.03, 1.8); }
-        else playSingleGlassNote(audioCtx, base, 0, kind === 'remote' ? 0.02 : 0.042, 1.45);
+        const baseFreq = CHIME_SCALE_HZ[Math.abs(Number(seedId) || 0) % CHIME_SCALE_HZ.length];
+        if (kind === 'resonate') {
+          playSingleGlassNote(ctx, baseFreq, 0, 0.042, 1.35);
+          playSingleGlassNote(ctx, baseFreq * 1.5, 0.09, 0.03, 1.65);
+        } else if (kind === 'lightup') {
+          playSingleGlassNote(ctx, 523.25, 0, 0.04, 1.4);
+          playSingleGlassNote(ctx, 659.25, 0.1, 0.035, 1.55);
+          playSingleGlassNote(ctx, 1046.5, 0.22, 0.03, 1.9);
+        } else if (kind === 'remote') {
+          playSingleGlassNote(ctx, baseFreq, 0, 0.02, 1.6);
+        } else {
+          playSingleGlassNote(ctx, baseFreq, 0, 0.045, 1.45);
+        }
       } catch (e) {}
     }
+
     function setSoundEnabled(enabled) {
       state.soundEnabled = Boolean(enabled);
       const btn = document.getElementById('btn-sound');
+      const wrap = document.getElementById('sound-icon-wrap');
+      if (!btn || !wrap) return;
       btn.setAttribute('aria-pressed', String(state.soundEnabled));
       btn.title = state.soundEnabled ? t('soundOnTitle') : t('soundOffTitle');
       btn.className = `icon-btn ${state.soundEnabled ? 'amber' : 'muted'}`;
-      document.getElementById('sound-icon-wrap').innerHTML = state.soundEnabled
+      wrap.innerHTML = state.soundEnabled
         ? '<i data-lucide="volume-2" style="width:14px;height:14px;"></i>'
         : '<i data-lucide="volume-x" style="width:14px;height:14px;"></i>';
       if (window.lucide) window.lucide.createIcons();
@@ -1463,87 +1507,94 @@
       else showToast(t('soundOffToast'));
     }
 
+    // ============================================================
+    // 4. Space Starfield Background
+    // ============================================================
     const spaceCanvas = document.getElementById('space-bg');
     const spaceCtx = spaceCanvas.getContext('2d');
     let stars = [];
+
     function resizeSpaceBg() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       spaceCanvas.width = Math.floor(window.innerWidth * dpr);
       spaceCanvas.height = Math.floor(window.innerHeight * dpr);
       spaceCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(260, Math.floor((window.innerWidth * window.innerHeight) / 4500));
-      stars = Array.from({ length: count }, () => ({
-        x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
-        r: 0.45 + Math.random() * 1.1, baseAlpha: 0.22 + Math.random() * 0.6,
-        phase: Math.random() * Math.PI * 2, speed: 0.6 + Math.random() * 1.2
-      }));
+      const count = Math.min(260, Math.floor((window.innerWidth * window.innerHeight) / 4400));
+      stars = [];
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 0.45 + Math.random() * 1.15,
+          baseAlpha: 0.22 + Math.random() * 0.6,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.6 + Math.random() * 1.2
+        });
+      }
     }
-    function drawSpaceBg(sec) {
+
+    function drawSpaceBg(elapsedSec) {
       spaceCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
-        const a = s.baseAlpha * (0.65 + 0.35 * Math.sin(sec * s.speed + s.phase));
+        const a = s.baseAlpha * (0.65 + 0.35 * Math.sin(elapsedSec * s.speed + s.phase));
         spaceCtx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
-        spaceCtx.beginPath(); spaceCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2); spaceCtx.fill();
+        spaceCtx.beginPath();
+        spaceCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        spaceCtx.fill();
       }
     }
     resizeSpaceBg();
 
     // ============================================================
-    // 5. Globe Engine (MapLibre 3D + Radiant Clusters + Canvas Fallback)
+    // 5. ② 3D Globe Engine (MapLibre Zero-Texture + Radiant Clusters + ⑤ Tile Recovery + Canvas Fallback)
     // ============================================================
     let map = null;
     let mapReady = false;
     let usingCanvasFallback = false;
     let isSwitchingBasemap = false;
     let styleSwitchSeq = 0;
-    let basemapFallbackTriggered = false;
-    const tileErrorCounts = { satellite: 0, dark: 0, osm: 0 };
+    let tileErrorCount = 0;
+    let usingOsmFallback = false;
+    let fallbackToastShown = false;
     const activePulses = [];
     let pulsesCleared = true;
-
     const fadeOverlay = document.getElementById('globe-fade-overlay');
     const fadeCtx = fadeOverlay.getContext('2d');
 
-    // Interactive 3D Canvas Fallback State (guarantees Preview works even if WebGL/tiles are blocked)
-    const fb = { canvas: null, ctx: null, lng: 126.6435, lat: 30, zoom: 1.85, dragging: false, lastX: 0, lastY: 0, moved: false, hitList: [] };
+    const fb = {
+      canvas: null, ctx: null,
+      lng: 126.6435, lat: 37.3827, zoom: 1.85,
+      dragging: false, moved: false, lastX: 0, lastY: 0,
+      targetLng: null, targetLat: null, targetZoom: null,
+      renderedNodes: []
+    };
 
-    function toLightFeature(item, isHighlighted) {
-      const isPast = item.era === 'past';
-      const safeColor = String(item.color || '#fbbf24');
-      return {
-        type: 'Feature',
-        geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
-        properties: {
-          id: item.id, color: safeColor, isHighlighted,
-          scaleFactor: isHighlighted ? 1.35 : (isPast ? 0.86 : 1.0),
-          glowOpacity: isHighlighted ? 0.65 : (isPast ? 0.28 : 0.45),
-          ringWidth: isHighlighted ? 1.8 : 1.1,
-          coreOpacity: isPast ? 0.78 : 0.98
-        }
-      };
+    function globeZoom() {
+      if (usingCanvasFallback) return fb.zoom;
+      return (map && mapReady) ? map.getZoom() : 1.85;
     }
-
-    function buildLightsGeoJSON() {
-      const visible = state.earthlings.filter(e => state.filter === 'all' || e.era === state.filter);
-      const regular = [], highlight = [];
-      for (let i = 0; i < visible.length; i++) {
-        const item = visible[i];
-        if (isMyLight(item) || item.id === state.selectedId) highlight.push(toLightFeature(item, true));
-        else regular.push(toLightFeature(item, false));
+    function globeCenter() {
+      if (usingCanvasFallback) return { lat: fb.lat, lng: fb.lng };
+      return (map && mapReady) ? map.getCenter() : { lat: 37.5, lng: 127.0 };
+    }
+    function globeZoomBy(delta) {
+      if (usingCanvasFallback) {
+        fb.targetZoom = clamp((fb.targetZoom ?? fb.zoom) + delta * 0.9, 1.0, 12.0);
+        return;
       }
-      return {
-        regular: { type: 'FeatureCollection', features: regular },
-        highlight: { type: 'FeatureCollection', features: highlight }
-      };
+      if (!map || !mapReady) return;
+      if (delta > 0) map.zoomIn({ duration: 380 });
+      else map.zoomOut({ duration: 380 });
     }
-
-    function rebuildMarkers() {
-      if (!mapReady || usingCanvasFallback || !map) return;
-      const c = buildLightsGeoJSON();
-      const s1 = map.getSource('g9in-lights'), s2 = map.getSource('g9in-lights-highlight');
-      if (s1) s1.setData(c.regular);
-      if (s2) s2.setData(c.highlight);
+    function globeFlyTo(lng, lat, zoom) {
+      const targetZ = clamp(zoom, 1.5, 16);
+      if (usingCanvasFallback) {
+        fb.targetLng = lng; fb.targetLat = clamp(lat, -78, 78); fb.targetZoom = clamp(targetZ, 1.2, 8.5);
+        return;
+      }
+      if (!map || !mapReady) return;
+      map.flyTo({ center: [lng, lat], zoom: targetZ, speed: 1.15, essential: true });
     }
 
     function spawnPulse(lat, lng, color) {
@@ -1555,58 +1606,90 @@
       setTimeout(() => spawnPulse(lat, lng, color), 240);
     }
 
-    function globeZoom() { return usingCanvasFallback ? fb.zoom : (map ? map.getZoom() : 1.85); }
-    function globeCenter() { return usingCanvasFallback ? { lat: fb.lat, lng: fb.lng } : (map ? map.getCenter() : { lat: 37.5, lng: 127.0 }); }
-    function globeFlyTo(lng, lat, zoom) {
-      if (usingCanvasFallback) { fb.lng = lng; fb.lat = clamp(lat, -70, 70); fb.zoom = clamp(zoom, 1.0, 12); return; }
-      if (map) map.flyTo({ center: [lng, lat], zoom: clamp(zoom, 3.5, 16), speed: 1.15, essential: true });
-    }
-    function globeZoomBy(delta) {
-      if (usingCanvasFallback) { fb.zoom = clamp(fb.zoom + delta, 1.0, 12); return; }
-      if (map) delta > 0 ? map.zoomIn({ duration: 360 }) : map.zoomOut({ duration: 360 });
+    function toLightFeature(item, isHighlighted) {
+      const isPast = item.era === 'past';
+      const safeColor = String(item.color || '#fbbf24');
+      return {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [item.lng, item.lat] },
+        properties: {
+          id: item.id,
+          color: safeColor,
+          isHighlighted,
+          scaleFactor: isHighlighted ? 1.35 : (isPast ? 0.86 : 1.0),
+          glowOpacity: isHighlighted ? 0.65 : (isPast ? 0.28 : 0.45),
+          ringWidth: isHighlighted ? 1.8 : 1.1,
+          coreOpacity: isPast ? 0.78 : 0.98
+        }
+      };
     }
 
-    function activateOsmFallbackLayer() {
+    function buildLightsGeoJSON() {
+      const visibleItems = state.earthlings.filter(e => state.filter === 'all' || e.era === state.filter);
+      const regularFeatures = [];
+      const highlightFeatures = [];
+      for (let i = 0; i < visibleItems.length; i++) {
+        const item = visibleItems[i];
+        const isHi = isMyLight(item) || item.id === state.selectedId;
+        if (isHi) highlightFeatures.push(toLightFeature(item, true));
+        else regularFeatures.push(toLightFeature(item, false));
+      }
+      return {
+        regular: { type: 'FeatureCollection', features: regularFeatures },
+        highlight: { type: 'FeatureCollection', features: highlightFeatures }
+      };
+    }
+
+    function rebuildMarkers() {
       if (!mapReady || usingCanvasFallback || !map) return;
-      try {
-        map.setLayoutProperty('basemap-satellite', 'visibility', 'none');
-        map.setLayoutProperty('basemap-satellite-labels', 'visibility', 'none');
-        map.setLayoutProperty('basemap-dark', 'visibility', 'none');
-        if (map.getLayer('basemap-osm-fallback')) map.setLayoutProperty('basemap-osm-fallback', 'visibility', 'visible');
-        map.triggerRepaint();
-      } catch (e) {}
+      const col = buildLightsGeoJSON();
+      const regSrc = map.getSource('g9in-lights');
+      const hiSrc = map.getSource('g9in-lights-highlight');
+      if (regSrc) regSrc.setData(col.regular);
+      if (hiSrc) hiSrc.setData(col.highlight);
     }
 
     function applyBasemapStyle(animateTransition = false) {
       const isSat = state.earthStyle === 'satellite';
-      const lbl = document.getElementById('earth-style-label');
-      if (lbl) lbl.textContent = isSat ? t('styleSatellite') : t('styleDark');
+      document.getElementById('earth-style-label').textContent = isSat ? t('styleSatellite') : t('styleDark');
       if (!mapReady || usingCanvasFallback || !map) return;
 
       const commitLayers = () => {
-        map.setLayoutProperty('basemap-satellite', 'visibility', isSat ? 'visible' : 'none');
-        map.setLayoutProperty('basemap-satellite-labels', 'visibility', isSat ? 'visible' : 'none');
-        map.setLayoutProperty('basemap-dark', 'visibility', isSat ? 'none' : 'visible');
-        if (map.getLayer('basemap-osm-fallback')) map.setLayoutProperty('basemap-osm-fallback', 'visibility', 'none');
+        if (usingOsmFallback) {
+          map.setLayoutProperty('basemap-satellite', 'visibility', 'none');
+          map.setLayoutProperty('basemap-satellite-labels', 'visibility', 'none');
+          map.setLayoutProperty('basemap-dark', 'visibility', 'none');
+          map.setLayoutProperty('basemap-osm-fallback', 'visibility', 'visible');
+        } else {
+          map.setLayoutProperty('basemap-satellite', 'visibility', isSat ? 'visible' : 'none');
+          map.setLayoutProperty('basemap-satellite-labels', 'visibility', isSat ? 'visible' : 'none');
+          map.setLayoutProperty('basemap-dark', 'visibility', isSat ? 'none' : 'visible');
+          map.setLayoutProperty('basemap-osm-fallback', 'visibility', 'none');
+        }
         map.triggerRepaint();
       };
+
       if (!animateTransition) { commitLayers(); return; }
 
       const seq = ++styleSwitchSeq;
       isSwitchingBasemap = true;
       let snapshotOk = false;
       try {
-        const gl = map.getCanvas();
-        if (gl && gl.width > 0 && gl.height > 0) {
-          fadeOverlay.width = gl.width; fadeOverlay.height = gl.height;
+        const glCanvas = map.getCanvas();
+        if (glCanvas && glCanvas.width > 0 && glCanvas.height > 0) {
+          fadeOverlay.width = glCanvas.width; fadeOverlay.height = glCanvas.height;
           fadeCtx.clearRect(0, 0, fadeOverlay.width, fadeOverlay.height);
-          fadeCtx.drawImage(gl, 0, 0);
-          fadeOverlay.style.transition = 'none'; fadeOverlay.style.opacity = '1';
-          void fadeOverlay.offsetWidth; snapshotOk = true;
+          fadeCtx.drawImage(glCanvas, 0, 0);
+          fadeOverlay.style.transition = 'none';
+          fadeOverlay.style.opacity = '1';
+          void fadeOverlay.offsetWidth;
+          snapshotOk = true;
         }
       } catch (e) {}
+
       commitLayers();
       if (!snapshotOk) { isSwitchingBasemap = false; return; }
+
       let revealed = false;
       const reveal = () => {
         if (revealed || seq !== styleSwitchSeq) return;
@@ -1622,295 +1705,533 @@
       setTimeout(reveal, 950);
     }
 
-    function initFallbackCanvasGlobe() {
+    // Interactive 3D Canvas Globe Fallback (Guaranteed preview & offline resilience)
+    function projectGlobePoint(latDeg, lngDeg, cx, cy, r) {
+      const lat = latDeg * Math.PI / 180;
+      const dLng = (lngDeg - fb.lng) * Math.PI / 180;
+      const viewLat = fb.lat * Math.PI / 180;
+      const cl = Math.cos(lat), sl = Math.sin(lat);
+      const x0 = cl * Math.sin(dLng);
+      const y0 = sl;
+      const z0 = cl * Math.cos(dLng);
+      const y1 = y0 * Math.cos(viewLat) - z0 * Math.sin(viewLat);
+      const z1 = y0 * Math.sin(viewLat) + z0 * Math.cos(viewLat);
+      return { x: cx + x0 * r, y: cy - y1 * r, z: z1 };
+    }
+
+    function activateCanvasFallback() {
       if (usingCanvasFallback) return;
       usingCanvasFallback = true;
       mapReady = true;
+      if (map) { try { map.remove(); } catch (e) {} map = null; }
+
       const container = document.getElementById('globe-container');
       container.innerHTML = '';
-      const c = document.createElement('canvas');
-      c.style.cssText = 'width:100%;height:100%;display:block;cursor:grab;';
-      container.appendChild(c);
-      fb.canvas = c; fb.ctx = c.getContext('2d');
-      const resizeFb = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        c.width = Math.floor(window.innerWidth * dpr); c.height = Math.floor(window.innerHeight * dpr);
-        fb.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      };
-      resizeFb();
-      window.addEventListener('resize', resizeFb);
+      const canvas = document.createElement('canvas');
+      canvas.style.cssText = 'width:100%;height:100%;display:block;cursor:grab;';
+      container.appendChild(canvas);
+      fb.canvas = canvas;
+      fb.ctx = canvas.getContext('2d');
 
-      const getPos = (ev) => (ev.touches && ev.touches[0]) ? { x: ev.touches[0].clientX, y: ev.touches[0].clientY } : { x: ev.clientX, y: ev.clientY };
-      const onDown = (ev) => {
-        const p = getPos(ev); fb.dragging = true; fb.moved = false; fb.lastX = p.x; fb.lastY = p.y;
-        c.style.cursor = 'grabbing';
+      const onDown = (clientX, clientY) => {
+        fb.dragging = true; fb.moved = false; fb.lastX = clientX; fb.lastY = clientY;
+        fb.targetLng = null; fb.targetLat = null; fb.targetZoom = null;
+        canvas.style.cursor = state.plantMode ? 'crosshair' : 'grabbing';
       };
-      const onMove = (ev) => {
+      const onMove = (clientX, clientY) => {
         if (!fb.dragging) return;
-        const p = getPos(ev); const dx = p.x - fb.lastX, dy = p.y - fb.lastY;
+        const dx = clientX - fb.lastX, dy = clientY - fb.lastY;
         if (Math.abs(dx) + Math.abs(dy) > 3) { fb.moved = true; if (state.autoRotate) setAutoRotate(false); }
-        fb.lng -= dx * (0.28 / Math.max(fb.zoom * 0.65, 0.7));
-        if (fb.lng > 180) fb.lng -= 360; if (fb.lng < -180) fb.lng += 360;
-        fb.lat = clamp(fb.lat + dy * (0.22 / Math.max(fb.zoom * 0.65, 0.7)), -75, 75);
-        fb.lastX = p.x; fb.lastY = p.y;
+        const sens = 0.28 / Math.max(0.7, fb.zoom * 0.55);
+        fb.lng -= dx * sens;
+        if (fb.lng > 180) fb.lng -= 360;
+        if (fb.lng < -180) fb.lng += 360;
+        fb.lat = clamp(fb.lat + dy * sens, -75, 75);
+        fb.lastX = clientX; fb.lastY = clientY;
       };
-      const onUp = (ev) => {
+      const onUp = (clientX, clientY) => {
         if (!fb.dragging) return;
-        fb.dragging = false; c.style.cursor = state.plantMode ? 'crosshair' : 'grab';
+        fb.dragging = false;
+        canvas.style.cursor = state.plantMode ? 'crosshair' : 'grab';
         if (fb.moved) return;
-        const rect = c.getBoundingClientRect();
-        const cx = (ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0].clientX : ev.clientX) - rect.left;
-        const cy = (ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0].clientY : ev.clientY) - rect.top;
+
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left, py = clientY - rect.top;
         if (state.plantMode) {
-          state.pendingCoords = { lat: Number(fb.lat.toFixed(4)), lng: Number(fb.lng.toFixed(4)) };
-          setPlantMode(false); openMyLightModal({ keepCoords: true, keepInputs: true }); return;
+          const cx = rect.width / 2, cy = rect.height / 2;
+          const r = Math.min(rect.width, rect.height) * 0.34 * Math.pow(1.28, fb.zoom - 1.85);
+          const nx = (px - cx) / r, ny = (cy - py) / r;
+          if (nx * nx + ny * ny <= 1) {
+            const lat = clamp(fb.lat + ny * 55 / Math.max(1, fb.zoom * 0.5), -85, 85);
+            let lng = fb.lng + nx * 65 / Math.max(1, fb.zoom * 0.5);
+            if (lng > 180) lng -= 360; if (lng < -180) lng += 360;
+            state.pendingCoords = { lat: Number(lat.toFixed(4)), lng: Number(lng.toFixed(4)) };
+            setPlantMode(false);
+            openMyLightModal({ keepCoords: true, keepInputs: true });
+          }
+          return;
         }
-        for (let i = fb.hitList.length - 1; i >= 0; i--) {
-          const h = fb.hitList[i];
-          if (Math.hypot(cx - h.x, cy - h.y) <= h.r) {
-            if (h.isCluster) { setAutoRotate(false); fb.lng = h.lng; fb.lat = clamp(h.lat, -70, 70); fb.zoom = clamp(fb.zoom + 1.4, 2.2, 8); }
-            else selectEarthling(h.id);
-            return;
+
+        let best = null, bestDist = 26;
+        for (let i = 0; i < fb.renderedNodes.length; i++) {
+          const n = fb.renderedNodes[i];
+          const d = Math.hypot(n.x - px, n.y - py);
+          if (d < bestDist) { bestDist = d; best = n; }
+        }
+        if (best) {
+          if (best.isCluster) {
+            setAutoRotate(false);
+            globeFlyTo(best.lng, best.lat, clamp(fb.zoom + 1.8, 3.2, 7.5));
+          } else {
+            selectEarthling(best.id);
           }
         }
       };
-      c.addEventListener('mousedown', onDown); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
-      c.addEventListener('touchstart', onDown, { passive: true }); c.addEventListener('touchmove', onMove, { passive: true }); c.addEventListener('touchend', onUp);
-      c.addEventListener('wheel', (e) => { e.preventDefault(); fb.zoom = clamp(fb.zoom - e.deltaY * 0.0018, 1.0, 10); }, { passive: false });
+
+      canvas.addEventListener('pointerdown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('pointerup', (e) => onUp(e.clientX, e.clientY));
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        fb.targetZoom = null;
+        fb.zoom = clamp(fb.zoom - Math.sign(e.deltaY) * 0.32, 1.0, 8.5);
+      }, { passive: false });
     }
 
     function drawFallbackCanvasGlobe() {
-      if (!fb.ctx) return;
-      const ctx = fb.ctx, W = window.innerWidth, H = window.innerHeight;
-      ctx.clearRect(0, 0, W, H);
-      const cx = W / 2, cy = H / 2;
-      const baseR = Math.min(W, H) * 0.36;
-      const r = baseR * Math.pow(1.22, fb.zoom - 1.85);
+      if (!fb.canvas || !fb.ctx) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      if (fb.canvas.width !== Math.floor(w * dpr) || fb.canvas.height !== Math.floor(h * dpr)) {
+        fb.canvas.width = Math.floor(w * dpr); fb.canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = fb.ctx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      if (fb.targetLng !== null) {
+        let diff = fb.targetLng - fb.lng;
+        if (diff > 180) diff -= 360;
+        if (diff < -180) diff += 360;
+        fb.lng += diff * 0.1;
+        if (fb.lng > 180) fb.lng -= 360;
+        if (fb.lng < -180) fb.lng += 360;
+        if (Math.abs(diff) < 0.08) fb.targetLng = null;
+      }
+      if (fb.targetLat !== null) {
+        fb.lat += (fb.targetLat - fb.lat) * 0.1;
+        if (Math.abs(fb.targetLat - fb.lat) < 0.08) fb.targetLat = null;
+      }
+      if (fb.targetZoom !== null) {
+        fb.zoom += (fb.targetZoom - fb.zoom) * 0.1;
+        if (Math.abs(fb.targetZoom - fb.zoom) < 0.03) fb.targetZoom = null;
+      }
+
+      const cx = w / 2, cy = h / 2;
+      const r = Math.min(w, h) * 0.35 * Math.pow(1.26, fb.zoom - 1.85);
       const isSat = state.earthStyle === 'satellite';
 
       // Atmosphere glow
-      const halo = ctx.createRadialGradient(cx, cy, r * 0.88, cx, cy, r * 1.24);
-      halo.addColorStop(0, isSat ? 'rgba(56,189,248,0.42)' : 'rgba(99,102,241,0.28)');
-      halo.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(cx, cy, r * 1.24, 0, Math.PI * 2); ctx.fill();
+      const atmo = ctx.createRadialGradient(cx, cy, r * 0.9, cx, cy, r * 1.24);
+      atmo.addColorStop(0, isSat ? 'rgba(56, 189, 248, 0.34)' : 'rgba(99, 102, 241, 0.24)');
+      atmo.addColorStop(0.6, 'rgba(56, 189, 248, 0.08)');
+      atmo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = atmo;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 1.24, 0, Math.PI * 2); ctx.fill();
 
-      // Earth Sphere
-      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
-      const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.08, cx, cy, r * 1.15);
-      if (isSat) { grad.addColorStop(0, '#1e5788'); grad.addColorStop(0.55, '#0e325c'); grad.addColorStop(1, '#041226'); }
-      else { grad.addColorStop(0, '#13213c'); grad.addColorStop(0.55, '#091122'); grad.addColorStop(1, '#020612'); }
-      ctx.fillStyle = grad; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      // Globe sphere
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+      const sphere = ctx.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.08, cx, cy, r * 1.15);
+      if (isSat) {
+        sphere.addColorStop(0, '#1e4e79'); sphere.addColorStop(0.55, '#0f2d52'); sphere.addColorStop(1, '#040d1e');
+      } else {
+        sphere.addColorStop(0, '#151e34'); sphere.addColorStop(0.6, '#0a1020'); sphere.addColorStop(1, '#03060f');
+      }
+      ctx.fillStyle = sphere; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
 
-      const viewLat = fb.lat * Math.PI / 180, viewLng = fb.lng * Math.PI / 180;
-      const proj = (latDeg, lngDeg) => {
-        const la = latDeg * Math.PI / 180, lo = (lngDeg * Math.PI / 180) - viewLng;
-        const cl = Math.cos(la), sl = Math.sin(la);
-        const x0 = cl * Math.sin(lo), y0 = sl, z0 = cl * Math.cos(lo);
-        const y1 = y0 * Math.cos(viewLat) - z0 * Math.sin(viewLat);
-        const z1 = y0 * Math.sin(viewLat) + z0 * Math.cos(viewLat);
-        return { x: cx + x0 * r, y: cy - y1 * r, z: z1 };
-      };
-
-      // Subtle Graticule
-      ctx.strokeStyle = isSat ? 'rgba(186,230,253,0.14)' : 'rgba(125,211,252,0.12)';
+      // Lat/Lng graticule
+      ctx.strokeStyle = isSat ? 'rgba(125, 211, 252, 0.14)' : 'rgba(148, 163, 184, 0.11)';
       ctx.lineWidth = 1;
-      for (let latD = -60; latD <= 60; latD += 30) {
-        ctx.beginPath(); let down = false;
-        for (let lonD = -180; lonD <= 180; lonD += 6) {
-          const p = proj(latD, lonD);
+      for (let latDeg = -60; latDeg <= 60; latDeg += 30) {
+        let down = false; ctx.beginPath();
+        for (let lon = -180; lon <= 180; lon += 6) {
+          const p = projectGlobePoint(latDeg, lon, cx, cy, r);
           if (p.z >= 0) { if (!down) { ctx.moveTo(p.x, p.y); down = true; } else ctx.lineTo(p.x, p.y); } else down = false;
         }
         ctx.stroke();
       }
-      for (let lonD = -150; lonD <= 180; lonD += 30) {
-        ctx.beginPath(); let down = false;
-        for (let latD = -84; latD <= 84; latD += 6) {
-          const p = proj(latD, lonD);
+      for (let lonDeg = -150; lonDeg <= 180; lonDeg += 30) {
+        let down = false; ctx.beginPath();
+        for (let lat = -84; lat <= 84; lat += 6) {
+          const p = projectGlobePoint(lat, lonDeg, cx, cy, r);
           if (p.z >= 0) { if (!down) { ctx.moveTo(p.x, p.y); down = true; } else ctx.lineTo(p.x, p.y); } else down = false;
         }
         ctx.stroke();
       }
       ctx.restore();
 
-      ctx.strokeStyle = 'rgba(125,211,252,0.32)'; ctx.lineWidth = 1.4;
+      ctx.strokeStyle = isSat ? 'rgba(125, 211, 252, 0.35)' : 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
 
-      // Project Visible Lights & Radiant Clustering (No Numbers)
+      // Project visible earthlings & group nearby lights into radiant clusters at low zoom
       const visible = state.earthlings.filter(e => state.filter === 'all' || e.era === state.filter);
-      const pts = [];
-      visible.forEach(item => {
-        const p = proj(item.lat, item.lng);
-        if (p.z > 0.02) pts.push({ item, x: p.x, y: p.y, hi: isMyLight(item) || item.id === state.selectedId });
-      });
+      const projected = [];
+      for (let i = 0; i < visible.length; i++) {
+        const item = visible[i];
+        const p = projectGlobePoint(item.lat, item.lng, cx, cy, r);
+        if (p.z > 0.03) projected.push({ item, x: p.x, y: p.y, isHi: isMyLight(item) || item.id === state.selectedId });
+      }
 
-      const clusters = [];
-      const clusterDist = fb.zoom < 3.6 ? 26 : 0;
-      pts.forEach(pt => {
-        if (pt.hi || clusterDist === 0) { clusters.push({ x: pt.x, y: pt.y, items: [pt.item], hi: pt.hi }); return; }
-        const found = clusters.find(cl => !cl.hi && Math.hypot(cl.x - pt.x, cl.y - pt.y) < clusterDist);
-        if (found) { found.items.push(pt.item); found.x = (found.x * (found.items.length - 1) + pt.x) / found.items.length; found.y = (found.y * (found.items.length - 1) + pt.y) / found.items.length; }
-        else clusters.push({ x: pt.x, y: pt.y, items: [pt.item], hi: false });
-      });
-
-      fb.hitList = [];
-      clusters.forEach(cl => {
-        const isCluster = cl.items.length > 1;
-        const primary = cl.items[0];
-        const col = isCluster ? '#fbbf24' : (primary.color || '#fbbf24');
-        const glowR = isCluster ? Math.min(46, 24 + cl.items.length * 4) : (cl.hi ? 20 : 13);
-        const g = ctx.createRadialGradient(cl.x, cl.y, 1, cl.x, cl.y, glowR);
-        g.addColorStop(0, '#ffffff'); g.addColorStop(0.28, hexToRgba(col, isCluster ? 0.92 : 0.72)); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cl.x, cl.y, glowR, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cl.x, cl.y, isCluster ? 5.2 : (cl.hi ? 4 : 2.8), 0, Math.PI * 2); ctx.fill();
-        if (!isCluster && (cl.hi || fb.zoom >= 2.8)) {
-          ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(5,11,24,0.92)'; ctx.fillText(`G9in#${primary.id}`, cl.x + 1, cl.y - 10);
-          ctx.fillStyle = cl.hi ? '#ffffff' : col; ctx.fillText(`G9in#${primary.id}`, cl.x, cl.y - 11);
+      const nodes = [];
+      const used = new Set();
+      const shouldCluster = fb.zoom < 3.6;
+      for (let i = 0; i < projected.length; i++) {
+        if (used.has(i)) continue;
+        const base = projected[i];
+        if (!shouldCluster || base.isHi) {
+          used.add(i);
+          nodes.push({ isCluster: false, id: base.item.id, lat: base.item.lat, lng: base.item.lng, color: base.item.color, x: base.x, y: base.y, isHi: base.isHi, era: base.item.era });
+          continue;
         }
-        fb.hitList.push({ x: cl.x, y: cl.y, r: isCluster ? 24 : 18, isCluster, id: primary.id, lat: primary.lat, lng: primary.lng });
-      });
+        const group = [base];
+        used.add(i);
+        for (let j = i + 1; j < projected.length; j++) {
+          if (used.has(j) || projected[j].isHi) continue;
+          if (Math.hypot(projected[j].x - base.x, projected[j].y - base.y) < 30) {
+            group.push(projected[j]);
+            used.add(j);
+          }
+        }
+        if (group.length > 1) {
+          const avgX = group.reduce((s, g) => s + g.x, 0) / group.length;
+          const avgY = group.reduce((s, g) => s + g.y, 0) / group.length;
+          const avgLat = group.reduce((s, g) => s + g.item.lat, 0) / group.length;
+          const avgLng = group.reduce((s, g) => s + g.item.lng, 0) / group.length;
+          nodes.push({ isCluster: true, count: group.length, x: avgX, y: avgY, lat: avgLat, lng: avgLng });
+        } else {
+          nodes.push({ isCluster: false, id: base.item.id, lat: base.item.lat, lng: base.item.lng, color: base.item.color, x: base.x, y: base.y, isHi: false, era: base.item.era });
+        }
+      }
+      fb.renderedNodes = nodes;
 
-      // Active Pulse Ripples
-      for (let i = activePulses.length - 1; i >= 0; i--) {
-        const pulse = activePulses[i];
-        const p = proj(pulse.lat, pulse.lng);
-        if (p.z > 0) {
-          const tv = pulse.age / pulse.maxAge;
-          ctx.strokeStyle = hexToRgba(pulse.color, (1 - tv) * 0.9);
-          ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, 5 + tv * 34, 0, Math.PI * 2); ctx.stroke();
+      // Draw pulses
+      for (let i = 0; i < activePulses.length; i++) {
+        const pu = activePulses[i];
+        const pp = projectGlobePoint(pu.lat, pu.lng, cx, cy, r);
+        if (pp.z <= 0) continue;
+        const tv = pu.age / pu.maxAge;
+        ctx.strokeStyle = hexToRgba(pu.color, (1 - tv) * 0.9);
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(pp.x, pp.y, 6 + tv * 34, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Draw beacons & radiant clusters (no numbers!)
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.isCluster) {
+          const outerR = Math.min(44, 22 + n.count * 2.5);
+          const g1 = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, outerR);
+          g1.addColorStop(0, '#ffffff');
+          g1.addColorStop(0.25, 'rgba(254, 240, 138, 0.92)');
+          g1.addColorStop(0.55, 'rgba(251, 191, 36, 0.45)');
+          g1.addColorStop(1, 'rgba(251, 191, 36, 0)');
+          ctx.fillStyle = g1;
+          ctx.beginPath(); ctx.arc(n.x, n.y, outerR, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(n.x, n.y, Math.min(7.5, 4.2 + n.count * 0.4), 0, Math.PI * 2); ctx.fill();
+        } else {
+          const rad = n.isHi ? 18 : 12;
+          const glow = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, rad);
+          glow.addColorStop(0, '#ffffff');
+          glow.addColorStop(0.3, hexToRgba(n.color, n.isHi ? 0.9 : 0.65));
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(n.x, n.y, rad, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.isHi ? 4.2 : 2.8, 0, Math.PI * 2); ctx.fill();
+
+          if (n.isHi || fb.zoom >= 3.2) {
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(5, 11, 24, 0.92)';
+            ctx.strokeText(`G9in#${n.id}`, n.x, n.y - 10);
+            ctx.fillStyle = n.isHi ? '#ffffff' : n.color;
+            ctx.fillText(`G9in#${n.id}`, n.x, n.y - 10);
+          }
         }
       }
     }
 
-    const LIGHT_HIT_LAYERS = ['g9in-tags-hi', 'g9in-hi-hit', 'g9in-tags-std', 'g9in-hit'];
-    const CLUSTER_HIT_LAYERS = ['g9in-cluster-core'];
-    const INTERACTIVE_LAYERS = [...LIGHT_HIT_LAYERS, ...CLUSTER_HIT_LAYERS];
-
     async function initGlobe() {
-      const fallbackTimer = setTimeout(() => { if (!mapReady) initFallbackCanvasGlobe(); }, 4200);
+      let maplibregl = null;
       try {
-        const maplibregl = await import('https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs');
-        const activeTiles = resolveActiveTileSources();
-        const mapInstance = new maplibregl.Map({
+        maplibregl = await import('https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.mjs');
+      } catch (e) {
+        activateCanvasFallback();
+        return;
+      }
+
+      const tileSources = resolveActiveTileSources();
+      const loadWatchdog = setTimeout(() => {
+        if (!mapReady) activateCanvasFallback();
+      }, 4500);
+
+      try {
+        map = new maplibregl.Map({
           container: 'globe-container',
           style: {
             version: 8,
-            glyphs: activeTiles.glyphs,
+            glyphs: tileSources.glyphs,
             projection: { type: 'globe' },
             light: { anchor: 'map', position: [1.5, 90, 80] },
             sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 0.9, 7.5, 0] },
             sources: {
-              'esri-satellite': { type: 'raster', tiles: activeTiles.satellite, tileSize: 256, maxzoom: 18, attribution: activeTiles.attributionSat },
-              'esri-ref-labels': { type: 'raster', tiles: activeTiles.satelliteLabels, tileSize: 256, maxzoom: 16 },
-              'carto-dark': { type: 'raster', tiles: activeTiles.dark, tileSize: 256, maxzoom: 19, attribution: activeTiles.attributionDark },
-              'osm-fallback': { type: 'raster', tiles: activeTiles.osmFallback, tileSize: 256, maxzoom: 19, attribution: '&copy; OpenStreetMap' }
+              'esri-satellite': { type: 'raster', tiles: tileSources.satellite, tileSize: 256, maxzoom: 18, attribution: tileSources.attributionSat },
+              'esri-ref-labels': { type: 'raster', tiles: tileSources.satelliteLabels, tileSize: 256, maxzoom: 16 },
+              'carto-dark': { type: 'raster', tiles: tileSources.dark, tileSize: 256, maxzoom: 19, attribution: tileSources.attributionDark },
+              'osm-fallback': { type: 'raster', tiles: tileSources.osmFallback, tileSize: 256, maxzoom: 19, attribution: '&copy; OpenStreetMap' }
             },
             layers: [
               { id: 'basemap-satellite', type: 'raster', source: 'esri-satellite', layout: { visibility: 'visible' }, paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } },
               { id: 'basemap-satellite-labels', type: 'raster', source: 'esri-ref-labels', minzoom: 5.5, layout: { visibility: 'visible' }, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 5.5, 0, 7.5, 0.55, 13, 0.72], 'raster-fade-duration': 0 } },
               { id: 'basemap-dark', type: 'raster', source: 'carto-dark', layout: { visibility: 'none' }, paint: { 'raster-opacity': 1, 'raster-fade-duration': 0 } },
-              { id: 'basemap-osm-fallback', type: 'raster', source: 'osm-fallback', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.92, 'raster-fade-duration': 0 } }
+              { id: 'basemap-osm-fallback', type: 'raster', source: 'osm-fallback', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.85, 'raster-fade-duration': 0 } }
             ]
           },
-          center: [126.6435, 37.3827], zoom: 1.85, minZoom: 1.0, maxZoom: 18,
+          center: [126.6435, 37.3827],
+          zoom: 1.85,
+          minZoom: 1.0,
+          maxZoom: 18,
           canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true },
           attributionControl: { compact: true }
         });
-        map = mapInstance;
-
-        // ⑤ Automatic 4-Tier Tile Failover
-        map.on('error', (ev) => {
-          const srcId = ev && ev.sourceId;
-          if (!mapReady || usingCanvasFallback || !srcId) return;
-          const status = Number(ev && ev.error && ev.error.status);
-          const step = (status === 429 || status === 403 || status === 401) ? 4 : 1;
-          if (srcId === 'esri-satellite' && state.earthStyle === 'satellite') {
-            tileErrorCounts.satellite += step;
-            if (tileErrorCounts.satellite >= 4 && !basemapFallbackTriggered) {
-              basemapFallbackTriggered = true; state.earthStyle = 'dark'; applyBasemapStyle(false); showToast(t('mapFallbackToast'));
-            }
-          } else if (srcId === 'carto-dark' && state.earthStyle === 'dark') {
-            tileErrorCounts.dark += step;
-            if (tileErrorCounts.dark >= 4) { activateOsmFallbackLayer(); if (!basemapFallbackTriggered) { basemapFallbackTriggered = true; showToast(t('mapFallbackToast')); } }
-          } else if (srcId === 'osm-fallback') {
-            tileErrorCounts.osm += step;
-            if (tileErrorCounts.osm >= 4) { try { mapInstance.remove(); } catch (e) {} initFallbackCanvasGlobe(); showToast(t('mapFallbackToast')); }
-          }
-        });
-
-        map.on('load', () => {
-          clearTimeout(fallbackTimer);
-          if (usingCanvasFallback) return;
-          mapReady = true;
-          const initialData = buildLightsGeoJSON();
-
-          // ② Zero-Texture Symbols & Radiant Clustering (No Numbers)
-          map.addSource('g9in-lights', { type: 'geojson', data: initialData.regular, cluster: true, clusterMaxZoom: 4.5, clusterRadius: 34 });
-          map.addSource('g9in-lights-highlight', { type: 'geojson', data: initialData.highlight });
-          map.addSource('g9in-pulses', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-
-          map.addLayer({ id: 'g9in-glow', type: 'circle', source: 'g9in-lights', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 9, ['get', 'scaleFactor']], 6, ['*', 13, ['get', 'scaleFactor']], 14, ['*', 16, ['get', 'scaleFactor']]], 'circle-blur': 1.0, 'circle-opacity': ['get', 'glowOpacity'] } });
-          map.addLayer({ id: 'g9in-pulse-layer', type: 'circle', source: 'g9in-pulses', paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['get', 'radius'], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 2.0, 'circle-stroke-opacity': ['get', 'opacity'] } });
-          map.addLayer({ id: 'g9in-ring', type: 'circle', source: 'g9in-lights', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 4.0, ['get', 'scaleFactor']], 8, ['*', 6.0, ['get', 'scaleFactor']], 15, ['*', 7.8, ['get', 'scaleFactor']]], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': ['get', 'ringWidth'], 'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 1.2, 0.35, 5.0, 0.72] } });
-          map.addLayer({ id: 'g9in-core', type: 'circle', source: 'g9in-lights', filter: ['!', ['has', 'point_count']], paint: { 'circle-color': '#ffffff', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 2.3, ['get', 'scaleFactor']], 8, ['*', 3.2, ['get', 'scaleFactor']], 15, ['*', 4.0, ['get', 'scaleFactor']]], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.4, 'circle-opacity': ['get', 'coreOpacity'] } });
-          map.addLayer({ id: 'g9in-hit', type: 'circle', source: 'g9in-lights', filter: ['!', ['has', 'point_count']], paint: { 'circle-radius': 18, 'circle-opacity': 0 } });
-
-          // Radiant Clusters (Stronger Glowing Light instead of Number Badges)
-          map.addLayer({ id: 'g9in-cluster-glow', type: 'circle', source: 'g9in-lights', filter: ['has', 'point_count'], paint: { 'circle-color': ['step', ['get', 'point_count'], '#fbbf24', 10, '#fde047', 50, '#fef08a'], 'circle-radius': ['step', ['get', 'point_count'], 24, 5, 30, 15, 38, 50, 48], 'circle-blur': 0.95, 'circle-opacity': ['step', ['get', 'point_count'], 0.74, 5, 0.82, 15, 0.9] } });
-          map.addLayer({ id: 'g9in-cluster-mid', type: 'circle', source: 'g9in-lights', filter: ['has', 'point_count'], paint: { 'circle-color': '#fef9c3', 'circle-radius': ['step', ['get', 'point_count'], 12, 5, 15, 15, 20, 50, 26], 'circle-blur': 0.7, 'circle-opacity': 0.92 } });
-          map.addLayer({ id: 'g9in-cluster-star', type: 'circle', source: 'g9in-lights', filter: ['has', 'point_count'], paint: { 'circle-color': '#ffffff', 'circle-radius': ['step', ['get', 'point_count'], 4.5, 5, 5.8, 15, 7.2, 50, 9.0], 'circle-stroke-color': '#fbbf24', 'circle-stroke-width': 2.0, 'circle-stroke-opacity': 0.95, 'circle-opacity': 1.0 } });
-          map.addLayer({ id: 'g9in-cluster-core', type: 'circle', source: 'g9in-lights', filter: ['has', 'point_count'], paint: { 'circle-radius': 24, 'circle-opacity': 0 } });
-
-          // Native Glyph Labels
-          map.addLayer({ id: 'g9in-tags-std', type: 'symbol', source: 'g9in-lights', minzoom: 3.0, filter: ['!', ['has', 'point_count']], layout: { 'text-field': ['concat', 'G9in#', ['to-string', ['get', 'id']]], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 3.0, 10.5, 8, 12, 14, 13], 'text-anchor': 'bottom', 'text-offset': [0, -1.05], 'text-padding': 4, 'text-allow-overlap': false }, paint: { 'text-color': ['get', 'color'], 'text-halo-color': 'rgba(5, 11, 24, 0.94)', 'text-halo-width': 2.2, 'text-halo-blur': 0.4, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 3.0, 0, 4.0, 0.95] } });
-
-          // Highlighted (My Light / Selected Light)
-          map.addLayer({ id: 'g9in-hi-glow', type: 'circle', source: 'g9in-lights-highlight', paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 13, 6, 18, 14, 22], 'circle-blur': 1.0, 'circle-opacity': 0.68 } });
-          map.addLayer({ id: 'g9in-hi-ring', type: 'circle', source: 'g9in-lights-highlight', paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 5.5, 8, 8.2, 15, 10.5], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.8, 'circle-stroke-opacity': 0.85 } });
-          map.addLayer({ id: 'g9in-hi-core', type: 'circle', source: 'g9in-lights-highlight', paint: { 'circle-color': '#ffffff', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.1, 8, 4.3, 15, 5.4], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.6, 'circle-opacity': 1 } });
-          map.addLayer({ id: 'g9in-hi-hit', type: 'circle', source: 'g9in-lights-highlight', paint: { 'circle-radius': 20, 'circle-opacity': 0 } });
-          map.addLayer({ id: 'g9in-tags-hi', type: 'symbol', source: 'g9in-lights-highlight', layout: { 'text-field': ['concat', 'G9in#', ['to-string', ['get', 'id']]], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 1, 11.5, 8, 13, 14, 14], 'text-anchor': 'bottom', 'text-offset': [0, -1.2], 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(5, 11, 24, 0.96)', 'text-halo-width': 2.5, 'text-halo-blur': 0.4, 'text-opacity': 1 } });
-
-          applyBasemapStyle(false);
-          const hm = /^#?(\d{1,6})$/.exec(window.location.hash || '');
-          if (hm) { const tgt = state.earthlings.find(i => i.id === Number(hm[1])); if (tgt) setTimeout(() => selectEarthling(tgt.id, 7.2), 350); }
-        });
-
-        map.on('movestart', (e) => { if (e.originalEvent && state.autoRotate) setAutoRotate(false); });
-        map.on('mousemove', (e) => {
-          if (!mapReady || usingCanvasFallback) return;
-          if (state.plantMode) { map.getCanvas().style.cursor = 'crosshair'; return; }
-          map.getCanvas().style.cursor = map.queryRenderedFeatures(e.point, { layers: INTERACTIVE_LAYERS }).length ? 'pointer' : '';
-        });
-        map.on('click', (e) => {
-          if (!mapReady || usingCanvasFallback) return;
-          if (state.plantMode) {
-            const lat = Number(clamp(e.lngLat.lat, -85, 85).toFixed(4)), lng = Number(e.lngLat.lng.toFixed(4));
-            const myL = getMyLight();
-            if (isOverlappingOtherLight(lat, lng, myL ? myL.id : null)) return showToast(t('spotTakenToast'));
-            state.pendingCoords = { lat, lng }; setPlantMode(false); openMyLightModal({ keepCoords: true, keepInputs: true }); return;
-          }
-          const lf = map.queryRenderedFeatures(e.point, { layers: LIGHT_HIT_LAYERS });
-          if (lf.length) { const cid = Number(lf[0].properties.id); if (!isNaN(cid)) return selectEarthling(cid); }
-          const cf = map.queryRenderedFeatures(e.point, { layers: CLUSTER_HIT_LAYERS });
-          if (cf.length) {
-            const clId = Number(cf[0].properties.cluster_id), coords = cf[0].geometry.coordinates, src = map.getSource('g9in-lights');
-            setAutoRotate(false);
-            if (src && typeof src.getClusterExpansionZoom === 'function') {
-              src.getClusterExpansionZoom(clId).then(z => map.easeTo({ center: coords, zoom: clamp(z + 0.8, 3.2, 12), duration: 550 }))
-                .catch(() => map.easeTo({ center: coords, zoom: clamp(map.getZoom() + 2.0, 3.5, 12), duration: 550 }));
-            } else map.easeTo({ center: coords, zoom: clamp(map.getZoom() + 2.0, 3.5, 12), duration: 550 });
-          }
-        });
       } catch (e) {
-        clearTimeout(fallbackTimer);
-        initFallbackCanvasGlobe();
+        clearTimeout(loadWatchdog);
+        activateCanvasFallback();
+        return;
       }
+
+      // ⑤ 4-Tier Tile Error Recovery (Satellite -> Dark -> OSM -> Canvas Globe)
+      map.on('error', (ev) => {
+        if (!mapReady) return;
+        const srcId = ev && ev.sourceId;
+        if (srcId === 'esri-satellite' || srcId === 'carto-dark' || srcId === 'osm-fallback') {
+          tileErrorCount += 1;
+          if (tileErrorCount >= 6) {
+            tileErrorCount = 0;
+            if (!usingOsmFallback && state.earthStyle === 'satellite') {
+              state.earthStyle = 'dark';
+              applyBasemapStyle(false);
+              if (!fallbackToastShown) { fallbackToastShown = true; showToast(t('mapFallbackToast')); }
+            } else if (!usingOsmFallback) {
+              usingOsmFallback = true;
+              applyBasemapStyle(false);
+              if (!fallbackToastShown) { fallbackToastShown = true; showToast(t('mapFallbackToast')); }
+            } else {
+              activateCanvasFallback();
+            }
+          }
+        }
+      });
+
+      const LIGHT_HIT_LAYERS = ['g9in-tags-hi', 'g9in-hi-hit', 'g9in-tags-std', 'g9in-hit'];
+      const CLUSTER_HIT_LAYERS = ['g9in-cluster-core'];
+      const INTERACTIVE_LAYERS = [...LIGHT_HIT_LAYERS, ...CLUSTER_HIT_LAYERS];
+
+      map.on('load', () => {
+        clearTimeout(loadWatchdog);
+        if (usingCanvasFallback) return;
+        mapReady = true;
+        const initialData = buildLightsGeoJSON();
+
+        map.addSource('g9in-lights', {
+          type: 'geojson',
+          data: initialData.regular,
+          cluster: true,
+          clusterMaxZoom: 4.5,
+          clusterRadius: 34
+        });
+        map.addSource('g9in-lights-highlight', { type: 'geojson', data: initialData.highlight });
+        map.addSource('g9in-pulses', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+
+        // Regular individual lights
+        map.addLayer({
+          id: 'g9in-glow', type: 'circle', source: 'g9in-lights',
+          filter: ['!', ['has', 'point_count']],
+          paint: {
+            'circle-color': ['get', 'color'],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 9, ['get', 'scaleFactor']], 6, ['*', 13, ['get', 'scaleFactor']], 14, ['*', 16, ['get', 'scaleFactor']]],
+            'circle-blur': 1.0, 'circle-opacity': ['get', 'glowOpacity']
+          }
+        });
+        map.addLayer({
+          id: 'g9in-pulse-layer', type: 'circle', source: 'g9in-pulses',
+          paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['get', 'radius'], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 2.0, 'circle-stroke-opacity': ['get', 'opacity'] }
+        });
+        map.addLayer({
+          id: 'g9in-ring', type: 'circle', source: 'g9in-lights',
+          filter: ['!', ['has', 'point_count']],
+          paint: {
+            'circle-color': 'rgba(0,0,0,0)',
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 4.0, ['get', 'scaleFactor']], 8, ['*', 6.0, ['get', 'scaleFactor']], 15, ['*', 7.8, ['get', 'scaleFactor']]],
+            'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': ['get', 'ringWidth'],
+            'circle-stroke-opacity': ['interpolate', ['linear'], ['zoom'], 1.2, 0.35, 5.0, 0.72]
+          }
+        });
+        map.addLayer({
+          id: 'g9in-core', type: 'circle', source: 'g9in-lights',
+          filter: ['!', ['has', 'point_count']],
+          paint: {
+            'circle-color': '#ffffff',
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 2.3, ['get', 'scaleFactor']], 8, ['*', 3.2, ['get', 'scaleFactor']], 15, ['*', 4.0, ['get', 'scaleFactor']]],
+            'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.4, 'circle-opacity': ['get', 'coreOpacity']
+          }
+        });
+        map.addLayer({
+          id: 'g9in-hit', type: 'circle', source: 'g9in-lights',
+          filter: ['!', ['has', 'point_count']],
+          paint: { 'circle-radius': 18, 'circle-opacity': 0 }
+        });
+
+        // Radiant light clusters (No numbers — brighter & larger glow for grouped lights)
+        map.addLayer({
+          id: 'g9in-cluster-glow', type: 'circle', source: 'g9in-lights',
+          filter: ['has', 'point_count'],
+          paint: {
+            'circle-color': ['step', ['get', 'point_count'], '#fbbf24', 10, '#fde047', 50, '#fef08a'],
+            'circle-radius': ['step', ['get', 'point_count'], 24, 5, 30, 15, 38, 50, 48],
+            'circle-blur': 0.95,
+            'circle-opacity': ['step', ['get', 'point_count'], 0.72, 5, 0.8, 15, 0.88]
+          }
+        });
+        map.addLayer({
+          id: 'g9in-cluster-mid', type: 'circle', source: 'g9in-lights',
+          filter: ['has', 'point_count'],
+          paint: {
+            'circle-color': '#fef9c3',
+            'circle-radius': ['step', ['get', 'point_count'], 12, 5, 15, 15, 20, 50, 26],
+            'circle-blur': 0.7, 'circle-opacity': 0.92
+          }
+        });
+        map.addLayer({
+          id: 'g9in-cluster-star', type: 'circle', source: 'g9in-lights',
+          filter: ['has', 'point_count'],
+          paint: {
+            'circle-color': '#ffffff',
+            'circle-radius': ['step', ['get', 'point_count'], 4.5, 5, 5.8, 15, 7.2, 50, 9.0],
+            'circle-stroke-color': '#fbbf24', 'circle-stroke-width': 2.0, 'circle-stroke-opacity': 0.95, 'circle-opacity': 1.0
+          }
+        });
+        map.addLayer({
+          id: 'g9in-cluster-core', type: 'circle', source: 'g9in-lights',
+          filter: ['has', 'point_count'],
+          paint: { 'circle-radius': 24, 'circle-opacity': 0 }
+        });
+
+        // ② Zero-Texture Native Glyph Labels (Prevents iOS Safari WebGL Atlas OOM)
+        map.addLayer({
+          id: 'g9in-tags-std', type: 'symbol', source: 'g9in-lights', minzoom: 3.0,
+          filter: ['!', ['has', 'point_count']],
+          layout: {
+            'text-field': ['concat', 'G9in#', ['to-string', ['get', 'id']]],
+            'text-font': ['Noto Sans Bold'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 3.0, 10.5, 8, 12, 14, 13],
+            'text-anchor': 'bottom', 'text-offset': [0, -1.05], 'text-padding': 4, 'text-allow-overlap': false
+          },
+          paint: {
+            'text-color': ['get', 'color'], 'text-halo-color': 'rgba(5, 11, 24, 0.94)',
+            'text-halo-width': 2.2, 'text-halo-blur': 0.4,
+            'text-opacity': ['interpolate', ['linear'], ['zoom'], 3.0, 0, 4.0, 0.95]
+          }
+        });
+
+        // Highlighted lights (My Light & Selected Light)
+        map.addLayer({
+          id: 'g9in-hi-glow', type: 'circle', source: 'g9in-lights-highlight',
+          paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 13, 6, 18, 14, 22], 'circle-blur': 1.0, 'circle-opacity': 0.68 }
+        });
+        map.addLayer({
+          id: 'g9in-hi-ring', type: 'circle', source: 'g9in-lights-highlight',
+          paint: { 'circle-color': 'rgba(0,0,0,0)', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 5.5, 8, 8.2, 15, 10.5], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.8, 'circle-stroke-opacity': 0.85 }
+        });
+        map.addLayer({
+          id: 'g9in-hi-core', type: 'circle', source: 'g9in-lights-highlight',
+          paint: { 'circle-color': '#ffffff', 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.1, 8, 4.3, 15, 5.4], 'circle-stroke-color': ['get', 'color'], 'circle-stroke-width': 1.6, 'circle-opacity': 1 }
+        });
+        map.addLayer({
+          id: 'g9in-hi-hit', type: 'circle', source: 'g9in-lights-highlight',
+          paint: { 'circle-radius': 20, 'circle-opacity': 0 }
+        });
+        map.addLayer({
+          id: 'g9in-tags-hi', type: 'symbol', source: 'g9in-lights-highlight',
+          layout: {
+            'text-field': ['concat', 'G9in#', ['to-string', ['get', 'id']]],
+            'text-font': ['Noto Sans Bold'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 1, 11.5, 8, 13, 14, 14],
+            'text-anchor': 'bottom', 'text-offset': [0, -1.2], 'text-allow-overlap': true, 'text-ignore-placement': true
+          },
+          paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(5, 11, 24, 0.96)', 'text-halo-width': 2.5, 'text-halo-blur': 0.4, 'text-opacity': 1 }
+        });
+
+        applyBasemapStyle(false);
+
+        const hashMatch = /^#?(\d{1,6})$/.exec(window.location.hash || '');
+        if (hashMatch) {
+          const target = state.earthlings.find(item => item.id === Number(hashMatch[1]));
+          if (target) setTimeout(() => selectEarthling(target.id, 7.2), 350);
+        }
+      });
+
+      map.on('movestart', (e) => { if (e.originalEvent && state.autoRotate) setAutoRotate(false); });
+      map.on('mousemove', (e) => {
+        if (!mapReady) return;
+        if (state.plantMode) { map.getCanvas().style.cursor = 'crosshair'; return; }
+        const features = map.queryRenderedFeatures(e.point, { layers: INTERACTIVE_LAYERS });
+        map.getCanvas().style.cursor = features.length > 0 ? 'pointer' : '';
+      });
+      map.on('click', (e) => {
+        if (!mapReady) return;
+        if (state.plantMode) {
+          const pickedLat = Number(clamp(e.lngLat.lat, -85, 85).toFixed(4));
+          const pickedLng = Number(e.lngLat.lng.toFixed(4));
+          const myL = getMyLight();
+          if (isOverlappingOtherLight(pickedLat, pickedLng, myL ? myL.id : null)) { showToast(t('spotTakenToast')); return; }
+          state.pendingCoords = { lat: pickedLat, lng: pickedLng };
+          setPlantMode(false);
+          openMyLightModal({ keepCoords: true, keepInputs: true });
+          return;
+        }
+        const lightFeatures = map.queryRenderedFeatures(e.point, { layers: LIGHT_HIT_LAYERS });
+        if (lightFeatures.length > 0) {
+          const clickedId = Number(lightFeatures[0].properties.id);
+          if (!isNaN(clickedId)) { selectEarthling(clickedId); return; }
+        }
+        const clusterFeatures = map.queryRenderedFeatures(e.point, { layers: CLUSTER_HIT_LAYERS });
+        if (clusterFeatures.length > 0) {
+          const cid = Number(clusterFeatures[0].properties.cluster_id);
+          const coords = clusterFeatures[0].geometry.coordinates;
+          const src = map.getSource('g9in-lights');
+          setAutoRotate(false);
+          if (src && typeof src.getClusterExpansionZoom === 'function') {
+            src.getClusterExpansionZoom(cid)
+              .then((z) => map.easeTo({ center: coords, zoom: clamp(z + 0.8, 3.2, 12), duration: 550 }))
+              .catch(() => map.easeTo({ center: coords, zoom: clamp(map.getZoom() + 2.0, 3.5, 12), duration: 550 }));
+          } else {
+            map.easeTo({ center: coords, zoom: clamp(map.getZoom() + 2.0, 3.5, 12), duration: 550 });
+          }
+        }
+      });
     }
 
     // ============================================================
-    // 6. Data Loading (Supabase + Seed Isolation) & Realtime
+    // 6. Data Loading (⑥ DB is_seed Sync + Safe Fallback) & Realtime
     // ============================================================
+    let supportsIsSeedColumn = true;
+
     function normalizeDbComment(row) {
       return { id: String(row.id), user_id: row.user_id || null, author: row.author || t('earthling'), lang: row.lang || detectLanguage(row.text), text: row.text || '', date: formatIsoDate(row.created_at), fromDb: true };
     }
@@ -1920,45 +2241,91 @@
       let dbRows = [];
       if (sb) {
         try {
-          const res = await sb.from('earthlings').select('id, user_id, lat, lng, message, sns_url, era, color, pulses, created_at').order('created_at', { ascending: true });
+          const cols = supportsIsSeedColumn
+            ? 'id, user_id, lat, lng, message, sns_url, era, color, pulses, created_at, is_seed'
+            : 'id, user_id, lat, lng, message, sns_url, era, color, pulses, created_at';
+          let res = await sb.from('earthlings').select(cols).order('created_at', { ascending: true });
+          if (res.error && supportsIsSeedColumn && (res.error.code === '42703' || res.error.code === 'PGRST204' || /is_seed/i.test(res.error.message || ''))) {
+            supportsIsSeedColumn = false;
+            res = await sb.from('earthlings').select('id, user_id, lat, lng, message, sns_url, era, color, pulses, created_at').order('created_at', { ascending: true });
+          }
           if (!res.error && Array.isArray(res.data)) dbRows = res.data;
         } catch (e) {}
       }
 
-      state.realCount = dbRows.length;
-      const byId = new Map();
-      const seedPulsesMap = loadJsonMap(SEED_PULSES_STORAGE_KEY);
-      const localCommentsMap = loadJsonMap(COMMENTS_STORAGE_KEY);
-
-      if (state.realCount < REAL_ONLY_THRESHOLD) {
-        SEED_EARTHLINGS.forEach(item => {
-          const prev = prevById.get(item.id);
-          const localC = Array.isArray(localCommentsMap[String(item.id)]) ? localCommentsMap[String(item.id)] : [];
-          const baseComments = [...(item.comments || []).map(c => ({ ...c })), ...localC];
-          const seen = new Set();
-          const deduped = baseComments.filter(c => { const k = String(c.id); if (seen.has(k)) return false; seen.add(k); return true; });
-          const savedPulse = Number(seedPulsesMap[String(item.id)]);
-          byId.set(item.id, {
-            ...item, isSeed: true,
-            pulses: !isNaN(savedPulse) && savedPulse > item.pulses ? savedPulse : item.pulses,
-            comments: (prev && prev.isSeed && prev.commentsLoaded) ? prev.comments : deduped,
-            commentsLoaded: true, commentsLoading: false, commentsLoadError: false, commentsCount: deduped.length
-          });
-        });
-      }
-
+      dbOccupiedIds.clear();
+      const realRows = [];
+      const dbSeedRows = [];
       dbRows.forEach(row => {
         const eid = Number(row.id);
+        if (!isNaN(eid)) dbOccupiedIds.add(eid);
+        if (row.is_seed === true) dbSeedRows.push(row);
+        else realRows.push(row);
+      });
+
+      state.realCount = realRows.length;
+      const shouldShowSeeds = state.realCount < REAL_ONLY_THRESHOLD;
+      const byId = new Map();
+
+      const mapDbRowToItem = (row, isSeedFlag) => {
+        const eid = Number(row.id);
         const prev = prevById.get(eid);
-        const keep = Boolean(prev && !prev.isSeed && prev.commentsLoaded);
-        byId.set(eid, {
-          id: eid, user_id: row.user_id || null, isSeed: false,
-          lat: Number(row.lat), lng: Number(row.lng), message: row.message || '',
-          sns: row.sns_url || '', era: row.era === 'past' ? 'past' : 'present',
-          color: row.color || '#fbbf24', date: formatIsoDate(row.created_at), pulses: Number(row.pulses || 1),
-          comments: keep ? prev.comments : [], commentsLoaded: keep, commentsLoading: false, commentsLoadError: false,
+        const keep = Boolean(prev && prev.inDb && prev.commentsLoaded);
+        return {
+          id: eid,
+          user_id: row.user_id || null,
+          isSeed: isSeedFlag,
+          inDb: true,
+          lat: Number(row.lat),
+          lng: Number(row.lng),
+          message: row.message || '',
+          sns: row.sns_url || '',
+          era: row.era === 'past' ? 'past' : 'present',
+          color: row.color || '#fbbf24',
+          date: formatIsoDate(row.created_at),
+          pulses: Number(row.pulses || 1),
+          comments: keep ? prev.comments : [],
+          commentsLoaded: keep,
+          commentsLoading: false,
+          commentsLoadError: false,
           commentsCount: keep ? prev.comments.length : null
-        });
+        };
+      };
+
+      if (shouldShowSeeds) {
+        if (dbSeedRows.length > 0) {
+          dbSeedRows.forEach(row => {
+            const item = mapDbRowToItem(row, true);
+            byId.set(item.id, item);
+          });
+        } else {
+          const seedPulsesMap = loadJsonMap(SEED_PULSES_STORAGE_KEY);
+          const localCommentsMap = loadJsonMap(COMMENTS_STORAGE_KEY);
+          SEED_EARTHLINGS.forEach(item => {
+            const prev = prevById.get(item.id);
+            const localC = Array.isArray(localCommentsMap[String(item.id)]) ? localCommentsMap[String(item.id)] : [];
+            const baseComments = [...(item.comments || []).map(c => ({ ...c })), ...localC];
+            const seen = new Set();
+            const deduped = baseComments.filter(c => { const k = String(c.id); if (seen.has(k)) return false; seen.add(k); return true; });
+            const savedPulse = Number(seedPulsesMap[String(item.id)]);
+            byId.set(item.id, {
+              ...item,
+              isSeed: true,
+              inDb: false,
+              pulses: !isNaN(savedPulse) && savedPulse > item.pulses ? savedPulse : item.pulses,
+              comments: (prev && !prev.inDb && prev.commentsLoaded) ? prev.comments : deduped,
+              commentsLoaded: true,
+              commentsLoading: false,
+              commentsLoadError: false,
+              commentsCount: deduped.length
+            });
+          });
+        }
+      }
+
+      realRows.forEach(row => {
+        const item = mapDbRowToItem(row, false);
+        byId.set(item.id, item);
       });
 
       state.earthlings = Array.from(byId.values());
@@ -1966,14 +2333,17 @@
       rebuildMarkers();
       if (state.selectedId !== null) {
         const open = state.earthlings.find(e => e.id === state.selectedId);
-        if (open) { document.getElementById('detail-pulses').textContent = open.pulses; renderCommentsList(open); }
-        else closeDetailCard();
+        if (open) {
+          document.getElementById('detail-pulses').textContent = open.pulses;
+          renderCommentsList(open);
+          if (open.inDb && !open.commentsLoaded) fetchCommentsForEarthling(open.id);
+        } else closeDetailCard();
       }
     }
 
     async function fetchCommentsForEarthling(earthlingId, { force = false } = {}) {
       const item = state.earthlings.find(e => e.id === earthlingId);
-      if (!item || item.isSeed) return; // ⑥ Seed lights never hit DB comments table
+      if (!item || !item.inDb) return;
       if ((item.commentsLoaded && !force) || (item.commentsLoading && !force)) return;
 
       const reqSeq = ++commentFetchSeq;
@@ -2003,12 +2373,21 @@
               await loadEarthlingsFromSupabase();
               const r = payload.new;
               spawnLivingRipple(Number(r.lat), Number(r.lng), r.color);
-              if (!state.user || r.user_id !== state.user.id) { playStarChime('remote', r.id); showToast(t('toastNewRemote', r.id)); }
+              if (!r.is_seed && (!state.user || r.user_id !== state.user.id)) {
+                playStarChime('remote', r.id);
+                showToast(t('toastNewRemote', r.id));
+              }
             } else if (payload.eventType === 'UPDATE' && payload.new) {
               const r = payload.new, tgt = state.earthlings.find(e => e.id === Number(r.id));
               if (!tgt) return;
               const prevP = tgt.pulses;
-              Object.assign(tgt, { isSeed: false, lat: Number(r.lat), lng: Number(r.lng), message: r.message || '', sns: r.sns_url || '', era: r.era === 'past' ? 'past' : 'present', color: r.color || '#fbbf24', pulses: Number(r.pulses || prevP) });
+              Object.assign(tgt, {
+                isSeed: Boolean(r.is_seed), inDb: true,
+                lat: Number(r.lat), lng: Number(r.lng),
+                message: r.message || '', sns: r.sns_url || '',
+                era: r.era === 'past' ? 'past' : 'present',
+                color: r.color || '#fbbf24', pulses: Number(r.pulses || prevP)
+              });
               rebuildMarkers();
               if (tgt.pulses > prevP) spawnLivingRipple(tgt.lat, tgt.lng, tgt.color);
               if (state.selectedId === tgt.id) { document.getElementById('detail-pulses').textContent = tgt.pulses; document.getElementById('detail-message').textContent = `"${tgt.message}"`; }
@@ -2021,11 +2400,28 @@
             const r = payload.new; if (!r) return;
             const tgt = state.earthlings.find(e => e.id === Number(r.earthling_id)); if (!tgt) return;
             spawnLivingRipple(tgt.lat, tgt.lng, tgt.color);
-            if (!tgt.commentsLoaded) return;
+            if (!tgt.commentsLoaded) {
+              if (typeof tgt.commentsCount === 'number') tgt.commentsCount += 1;
+              if (state.selectedId === tgt.id) renderCommentsList(tgt);
+              return;
+            }
             if (!tgt.comments.some(c => c.id === String(r.id))) {
               tgt.comments.push(normalizeDbComment(r)); tgt.commentsCount = tgt.comments.length;
               if (state.selectedId === tgt.id) renderCommentsList(tgt);
             }
+          })
+          .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'comments' }, (payload) => {
+            const r = payload.old; if (!r) return;
+            const delId = String(r.id);
+            state.earthlings.forEach(item => {
+              if (!item.commentsLoaded || !Array.isArray(item.comments)) return;
+              const before = item.comments.length;
+              item.comments = item.comments.filter(c => c.id !== delId);
+              if (item.comments.length !== before) {
+                item.commentsCount = item.comments.length;
+                if (state.selectedId === item.id) renderCommentsList(item);
+              }
+            });
           }).subscribe();
       } catch (e) {}
     }
@@ -2125,7 +2521,7 @@
     function renderCommentsList(item) {
       const listEl = document.getElementById('detail-comments-list'), countEl = document.getElementById('detail-comment-count');
       const comments = Array.isArray(item.comments) ? item.comments : [];
-      countEl.textContent = item.commentsLoaded || item.isSeed ? String(comments.length) : (typeof item.commentsCount === 'number' ? String(item.commentsCount) : '…');
+      countEl.textContent = item.commentsLoaded || !item.inDb ? String(comments.length) : (typeof item.commentsCount === 'number' ? String(item.commentsCount) : '…');
       if (item.commentsLoading && !comments.length) {
         listEl.innerHTML = `<div style="padding:10px 0;font-size:11px;color:#94a3b8;text-align:center;">${escapeHtml(t('notesLoading'))}</div>`; return;
       }
@@ -2137,7 +2533,7 @@
       }
       const ownerMod = isMyLight(item);
       listEl.innerHTML = comments.map((c, idx) => {
-        const canDel = ownerMod || Boolean(state.user && c.user_id && c.user_id === state.user.id) || (item.isSeed && !c.id.startsWith('c1'));
+        const canDel = ownerMod || Boolean(state.user && c.user_id && c.user_id === state.user.id) || (!item.inDb && !String(c.id).startsWith('c1'));
         return `<div class="comment-item" data-comment-idx="${idx}">
           <div class="comment-meta">
             <span class="truncate" style="font-weight:500;color:rgba(253,230,138,0.85);">${escapeHtml(c.author || t('earthling'))}</span>
@@ -2198,6 +2594,7 @@
     function setPlantMode(active) {
       state.plantMode = active;
       if (mapReady && !usingCanvasFallback && map) map.getCanvas().style.cursor = active ? 'crosshair' : '';
+      if (usingCanvasFallback && fb.canvas) fb.canvas.style.cursor = active ? 'crosshair' : 'grab';
       document.getElementById('plant-banner').classList.toggle('hidden', !active);
       if (active) { closeDetailCard(); setAutoRotate(false); }
     }
@@ -2303,6 +2700,7 @@
     });
 
     document.getElementById('btn-earth-style').addEventListener('click', () => {
+      usingOsmFallback = false;
       state.earthStyle = state.earthStyle === 'satellite' ? 'dark' : 'satellite';
       applyBasemapStyle(true);
     });
@@ -2414,7 +2812,7 @@
       const item = state.earthlings.find(e => e.id === state.selectedId); if (!item) return;
       item.pulses += 1; document.getElementById('detail-pulses').textContent = item.pulses;
       spawnPulse(item.lat, item.lng, item.color); playStarChime('resonate', item.id);
-      if (item.isSeed) { saveSeedPulseDelta(item.id, item.pulses); return; } // ⑥ No DB call for seed lights
+      if (!item.inDb) { saveSeedPulseDelta(item.id, item.pulses); return; }
       if (sb) {
         try {
           const { data, error } = await sb.rpc('increment_pulse', { target_id: item.id });
@@ -2451,7 +2849,7 @@
         const idx = Number(del.dataset.commentIdx), c = item.comments[idx]; if (!c) return;
         if (c.fromDb && sb) { const { error } = await sb.from('comments').delete().eq('id', c.id); if (error) return showToast(t('deleteNoteFailToast')); }
         item.comments.splice(idx, 1); item.commentsCount = item.comments.length;
-        if (item.isSeed) saveLocalComments(item.id, item.comments.filter(x => !String(x.id).startsWith('c1')));
+        if (!item.inDb) saveLocalComments(item.id, item.comments.filter(x => !String(x.id).startsWith('c1')));
         renderCommentsList(item); return;
       }
       const tr = e.target.closest('.btn-translate-comment');
@@ -2479,15 +2877,16 @@
       const myL = getMyLight(), author = myL ? `G9in#${myL.id}` : t('earthling'), lang = detectLanguage(text);
       input.value = '';
       let saved = null;
-      if (!item.isSeed && sb) { // ⑥ Only real lights insert into DB comments table
+      if (item.inDb && sb) {
         try {
           const { data, error } = await sb.from('comments').insert({ earthling_id: item.id, user_id: state.user ? state.user.id : null, author, lang, text }).select('id, earthling_id, user_id, author, lang, text, created_at').single();
           if (!error && data) saved = normalizeDbComment(data);
         } catch (err) {}
       }
       if (!saved) saved = { id: `local-${Date.now()}`, user_id: state.user ? state.user.id : null, author, lang, text, date: todayString(), fromDb: false };
-      item.comments.push(saved); item.commentsCount = item.comments.length;
-      if (item.isSeed || !saved.fromDb) saveLocalComments(item.id, item.comments.filter(x => !String(x.id).startsWith('c1')));
+      if (!item.comments.some(c => c.id === saved.id)) item.comments.push(saved);
+      item.commentsCount = item.comments.length;
+      if (!item.inDb || !saved.fromDb) saveLocalComments(item.id, item.comments.filter(x => !String(x.id).startsWith('c1')));
       renderCommentsList(item); spawnPulse(item.lat, item.lng, item.color);
     });
 
@@ -2576,7 +2975,22 @@
       const a = document.createElement('a'); a.download = `g9in-${myL.id}-${state.certFormat}.png`;
       a.href = renderPassportCanvas(myL, state.certFormat).toDataURL('image/png'); a.click(); showToast(t('passportSaved'));
     });
-    document.getElementById('btn-share-cert').addEventListener('click', () => { const myL = getMyLight(); if (myL) fallbackCopy(buildSnsCaption(myL), t('snsCaptionCopied')); });
+    document.getElementById('btn-share-cert').addEventListener('click', async () => {
+      const myL = getMyLight(); if (!myL) return;
+      const caption = buildSnsCaption(myL);
+      const c = renderPassportCanvas(myL, state.certFormat);
+      if (navigator.share) {
+        try {
+          const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+          const file = blob && new File([blob], `g9in-${myL.id}.png`, { type: 'image/png' });
+          if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: `G9in#${myL.id}`, text: caption, files: [file] });
+            return;
+          }
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      fallbackCopy(caption, t('snsCaptionCopied'));
+    });
     document.getElementById('btn-copy-cert').addEventListener('click', () => { const myL = getMyLight(); if (myL) fallbackCopy(buildSnsCaption(myL), t('captionCopied')); });
 
     window.addEventListener('keydown', (e) => {
@@ -2636,7 +3050,10 @@
 
     window.addEventListener('resize', () => { resizeSpaceBg(); if (map && !usingCanvasFallback) map.resize(); });
 
+    let booted = false;
     async function boot() {
+      if (booted) return;
+      booted = true;
       if (window.lucide) window.lucide.createIcons();
       applyLanguage(state.lang, false);
       if (sb) { try { const { data } = await sb.auth.getUser(); state.user = data ? data.user : null; } catch (e) { state.user = null; } }
@@ -2646,7 +3063,8 @@
       requestAnimationFrame(animate);
     }
 
-    window.addEventListener('load', boot);
+    if (document.readyState === 'complete') boot();
+    else window.addEventListener('load', boot, { once: true });
   </script>
 </body>
 </html>
