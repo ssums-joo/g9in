@@ -420,9 +420,9 @@
   <!-- 3D Globe Container (MapLibre Native Globe + Automatic Interactive Canvas Fallback) -->
   <!-- 0ms Instant Earth (3D 지구본이 준비되면 부드럽게 사라짐) -->
   <div id="instant-earth" aria-hidden="true" style="position:fixed;inset:0;z-index:1;pointer-events:none;display:flex;align-items:center;justify-content:center;transition:opacity 0.55s ease;">
-    <div style="width:min(66vw,66vh,480px);height:min(66vw,66vh,480px
+    <div style="width:min(66vw,66vh,480px);height:min(66vw,66vh,480px);border-radius:50%;background:radial-gradient(circle at 34% 32%,#1d4ed8 0%,#0f2c59 42%,#06142e 78%,#020817 100%);box-shadow:0 0 80px rgba(56,189,248,0.28),inset -28px -28px 65px rgba(2,6,23,0.88),inset 14px 14px 36px rgba(125,211,252,0.16);border:1px solid rgba(125,211,252,0.22);"></div>
+  </div>
   <div id="globe-container"></div>
-
   <!-- Smooth Basemap Crossfade Snapshot -->
   <canvas id="globe-fade-overlay" aria-hidden="true"></canvas>
 
