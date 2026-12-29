@@ -38,14 +38,16 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='38%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23fbbf24' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='%23040a18'/%3E%3Ccircle cx='32' cy='32' r='22' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <!-- Tailwind CSS, MapLibre GL JS v6.23.1, Supabase JS v2, and Lucide Icons -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <!-- Preconnect & Pinned CDN Libraries (jsDelivr unified for higher reliability) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://btcufhublvylefgurcxw.supabase.co" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -400,7 +402,7 @@
         <div id="auth-status-msg" class="hidden rounded-xl bg-sky-500/10 border border-sky-400/30 p-3 text-xs text-sky-200 leading-relaxed"></div>
       </form>
 
-       <!-- Logged-In View: Clean Account Summary + Account Deletion -->
+      <!-- Logged-In View: Clean Account Summary + Self-Service Account Deletion -->
       <div id="auth-account-view" class="hidden mt-4 space-y-3">
         <div class="rounded-2xl bg-slate-900/80 border border-slate-700/70 p-3.5 space-y-1">
           <div data-i18n="signedInAccount" class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Signed In Account</div>
@@ -421,24 +423,24 @@
         <!-- Account Deletion (Self-Service Withdrawal) -->
         <div class="pt-2.5 border-t border-slate-800/90 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span id="delete-account-hint" class="text-[11px] text-slate-500">이메일과 빛을 영구 삭제</span>
-            <button id="btn-delete-account" type="button"
+            <span class="text-[11px] text-slate-500" data-i18n="deleteAccountHint">Permanently remove email &amp; light</span>
+            <button id="btn-delete-account" type="button" data-i18n="deleteAccount"
               class="text-[11px] font-medium text-rose-400 hover:text-rose-300 transition shrink-0">
-              계정 탈퇴
+              Delete Account
             </button>
           </div>
           <div id="delete-account-confirm-box" class="hidden rounded-xl bg-rose-500/10 border border-rose-400/30 p-3 space-y-2">
-            <p id="delete-account-confirm-text" class="text-[11px] text-rose-200 leading-relaxed">
-              계정(이메일)과 켜둔 빛을 모두 영구 삭제할까요? 삭제 후에는 복구할 수 없습니다.
+            <p class="text-[11px] text-rose-200 leading-relaxed" data-i18n="deleteAccountConfirm">
+              Permanently delete your account (email) and your light? This cannot be undone.
             </p>
             <div class="flex items-center justify-end gap-2">
               <button id="btn-cancel-delete-account" type="button" data-i18n="cancel"
                 class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300 transition">
                 Cancel
               </button>
-              <button id="btn-confirm-delete-account" type="button"
+              <button id="btn-confirm-delete-account" type="button" data-i18n="deleteAccountBtn"
                 class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-[11px] font-semibold text-white transition">
-                영구 탈퇴
+                Delete Account
               </button>
             </div>
           </div>
@@ -771,6 +773,7 @@
         manageMyId: (id) => `Manage #${id}`,
         lightUpNow: 'Light Up Now',
         signOut: 'Sign Out',
+        signedOutToast: 'Signed out.',
         deleteAccountHint: 'Permanently remove email & light',
         deleteAccount: 'Delete Account',
         deleteAccountConfirm: 'Permanently delete your account (email) and your light? This cannot be undone.',
@@ -778,7 +781,6 @@
         deletingAccount: 'Deleting...',
         accountDeletedToast: 'Your account and light have been permanently deleted.',
         accountDeleteFailToast: (msg) => `Account deletion failed: ${msg}`,
-        signedOutToast: 'Signed out.',
         welcomeBackToast: (id) => `Welcome back, G9in#${id}!`,
         signedInReadyToast: 'Signed in! Ready to light up your spot.',
         location: 'Location',
@@ -876,7 +878,7 @@
           </section>
           <section class="space-y-1">
             <h3 class="text-xs font-semibold text-white">4. Retention, Deletion &amp; Account Withdrawal</h3>
-            <p class="text-slate-300/90">You can edit or permanently extinguish your light at any time via <em>Manage → Extinguish My Light</em>. To permanently delete your authentication email and all associated account data immediately, open your account menu (top right) and choose <em>Delete Account</em>. You may also contact <a href="mailto:info@g9in.com" class="text-sky-300 underline">info@g9in.com</a> for assistance.</p>
+            <p class="text-slate-300/90">You can edit or permanently extinguish your light at any time via <em>Manage → Extinguish My Light</em>. To permanently delete both your authentication email and your light immediately, open the top-right <em>Account</em> button and click <em>Delete Account</em>. You may also contact <a href="mailto:info@g9in.com" class="text-sky-300 underline">info@g9in.com</a> for assistance.</p>
           </section>
         `,
         termsContentHtml: `
@@ -959,14 +961,14 @@
         manageMyId: (id) => `#${id} 관리`,
         lightUpNow: '지금 빛 켜기',
         signOut: '로그아웃',
-        deleteAccountHint: '이메일과 빛을 모두 영구 삭제',
+        signedOutToast: '로그아웃되었습니다.',
+        deleteAccountHint: '이메일과 빛을 영구 삭제합니다',
         deleteAccount: '계정 탈퇴',
-        deleteAccountConfirm: '등록된 빛과 로그인 이메일 계정을 모두 영구 삭제할까요? 삭제 후에는 복구할 수 없습니다.',
+        deleteAccountConfirm: '계정(이메일)과 켜둔 빛을 모두 영구 삭제할까요? 삭제 후에는 복구할 수 없습니다.',
         deleteAccountBtn: '영구 탈퇴',
         deletingAccount: '탈퇴 처리 중...',
         accountDeletedToast: '계정과 빛이 모두 영구 삭제되었습니다.',
         accountDeleteFailToast: (msg) => `계정 탈퇴 실패: ${msg}`,
-        signedOutToast: '로그아웃되었습니다.',
         welcomeBackToast: (id) => `다시 오셨네요, G9in#${id}!`,
         signedInReadyToast: '로그인 완료! 지구 위에 나만의 빛을 켜보세요.',
         location: '위치',
@@ -1064,7 +1066,7 @@
           </section>
           <section class="space-y-1">
             <h3 class="text-xs font-semibold text-white">4. 보유 기간, 삭제 및 회원 탈퇴</h3>
-            <p class="text-slate-300/90">등록한 빛은 언제든 <em>관리 → 내 빛 끄기</em>로 즉시 영구 삭제할 수 있습니다. 로그인에 사용한 이메일 계정 자체와 모든 데이터를 영구 삭제(회원 탈퇴)하려면 화면 오른쪽 위 계정 메뉴에서 <em>계정 탈퇴</em>를 눌러 직접 즉시 처리할 수 있으며, <a href="mailto:info@g9in.com" class="text-sky-300 underline">info@g9in.com</a>으로 문의하셔도 신속히 도와드립니다.</p>
+            <p class="text-slate-300/90">등록한 빛은 언제든 <em>관리 → 내 빛 끄기</em>로 즉시 영구 삭제할 수 있습니다. 로그인에 사용한 이메일 계정 자체의 영구 삭제(회원 탈퇴) 역시 우측 상단 <em>내 계정 → 계정 탈퇴</em>에서 직접 즉시 처리할 수 있으며, 추가 문의는 <a href="mailto:info@g9in.com" class="text-sky-300 underline">info@g9in.com</a>으로 연락해 주세요.</p>
           </section>
         `,
         termsContentHtml: `
@@ -1838,8 +1840,8 @@
     }
     resizeSpaceBg();
 
-     // ============================================================
-    // 4. MapLibre GL JS v6.23.1 Native 3D Globe (Zero-Texture Symbols & Clustering)
+    // ============================================================
+    // 4. MapLibre GL JS v6.23.1 Native 3D Globe (Zero-Texture Symbols & Radiant Clusters)
     // ============================================================
     let mapReady = false;
     let isSwitchingBasemap = false;
@@ -2081,7 +2083,7 @@
         paint: { 'circle-radius': 18, 'circle-opacity': 0 }
       });
 
-    // 클러스터(뭉친 별빛 → 숫자 없이 더 강하게 빛나는 별빛으로 표현)
+      // 클러스터(뭉친 별빛 → 숫자 없이 더 크고 강하게 빛나는 별빛으로 표현)
       map.addLayer({
         id: 'g9in-cluster-glow', type: 'circle', source: 'g9in-lights',
         filter: ['has', 'point_count'],
@@ -2273,7 +2275,7 @@
     });
 
     // ============================================================
-    // 5. Magic Link Auth UI & State Sync
+    // 5. Magic Link Auth UI, State Sync & Account Deletion
     // ============================================================
     function updateUIForAuthAndLights() {
       const myLight = getMyLight();
