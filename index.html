@@ -3052,22 +3052,7 @@
       return canvas;
      }
 
-    function buildSnsCaption(item) {
-      return `${item.era === 'past' ? 'I was G9in.' : 'I am G9in.'} ✨\n[G9in#${item.id}] "${item.message}"\n📍 ${formatCoords(item.lat, item.lng)}\n🌐 ${CANONICAL_ORIGIN}/#${item.id}\n#G9in #Earthling`;
-    }
-
-    function refreshCertModalPreview() {
-      const myL = getMyLight();
-      if (!myL) return;
-      renderPassportCanvas(myL, state.certFormat, document.getElementById('cert-preview-canvas'));
-      document.querySelectorAll('.cert-format-btn').forEach(b => b.classList.toggle('active', b.dataset.format === state.certFormat));
-    }
-
-    function openCertModal(item) {
-      if (!isMyLight(item)) return showToast(t('passportOwnerOnly'));
-      document.getElementById('cert-modal').classList.remove('hidden');
-      refreshCertModalPreview();
-    }
+    
 
     // ============================================================
     // 9. Event Listeners
