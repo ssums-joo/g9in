@@ -595,6 +595,31 @@
     </div>
 
     <!-- Clean Single Bottom Dock -->
+    <!-- First-Visit 3-Second Intro Card (Shown once, explains G9in · I am / I was) -->
+    <div id="g9in-intro-card" class="hidden glass animate-fade-up" style="pointer-events:auto;width:100%;max-width:448px;border-radius:20px;padding:14px 16px;border:1px solid rgba(125,211,252,0.28);box-shadow:0 14px 36px rgba(0,0,0,0.52);transition:opacity 0.25s ease,transform 0.25s ease;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <span class="brand-dot"></span>
+            <span id="intro-brand-meaning" style="font-size:13px;font-weight:700;color:#fde68a;letter-spacing:-0.01em;"></span>
+          </div>
+          <p id="intro-main-desc" style="margin-top:4px;font-size:12px;color:#e2e8f0;line-height:1.5;"></p>
+        </div>
+        <button id="btn-close-intro-card" type="button" class="quiet-btn" aria-label="Close" style="margin:-4px -4px 0 0;">
+          <i data-lucide="x" style="width:15px;height:15px;"></i>
+        </button>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(148,163,184,0.16);display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;line-height:1.45;">
+        <div style="background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.22);border-radius:12px;padding:7px 10px;">
+          <div style="font-weight:600;color:#fde68a;">I am G9in</div>
+          <div id="intro-iam-desc" style="color:#cbd5e1;margin-top:2px;"></div>
+        </div>
+        <div style="background:rgba(167,139,250,0.09);border:1px solid rgba(167,139,250,0.24);border-radius:12px;padding:7px 10px;">
+          <div style="font-weight:600;color:#ddd6fe;">I was G9in</div>
+          <div id="intro-iwas-desc" style="color:#cbd5e1;margin-top:2px;"></div>
+        </div>
+      </div>
+    </div>
     <div class="pill dock">
       <div class="filter-group">
         <button type="button" data-filter="all" data-i18n="filterAll" class="filter-btn active">All</button>
