@@ -2685,7 +2685,7 @@
       if (!state.isSaving) document.getElementById('btn-submit-plant-text').textContent = myL ? t('saveChanges') : t('drawAndSave');
     }
     function openMyLightModal(options = {}) {
-      if (!state.user) return openAuthModal();
+    
       const myL = getMyLight();
       const msgIn = document.getElementById('message-input'), snsIn = document.getElementById('sns-input');
       state.gpsBlurred = false;
@@ -2774,7 +2774,7 @@
 
     document.getElementById('btn-primary-cta').addEventListener('click', () => {
       setAutoRotate(false);
-      if (!state.user) return openAuthModal();
+      
       const myL = getMyLight();
       if (myL) selectEarthling(myL.id, 10.5); else openMyLightModal();
     });
