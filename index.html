@@ -3255,6 +3255,7 @@
           }
           if (!assignedId) throw new Error(t('errHighTraffic'));
           await loadEarthlingsFromSupabase(); closePlantModal(); selectEarthling(assignedId, 9.5); playStarChime('lightup', assignedId); showToast(t('toastCreated', assignedId));
+          clearPendingLightDraft();
         }
       } catch (err) { errEl.textContent = (err && err.message) || t('errSaveFailed'); errEl.classList.remove('hidden'); }
       finally { state.isSaving = false; submitText.textContent = prevLabel; }
