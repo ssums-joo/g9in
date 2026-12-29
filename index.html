@@ -400,7 +400,7 @@
         <div id="auth-status-msg" class="hidden rounded-xl bg-sky-500/10 border border-sky-400/30 p-3 text-xs text-sky-200 leading-relaxed"></div>
       </form>
 
-      <!-- Logged-In View: Clean Account Summary + Self-Service Account Deletion -->
+       <!-- Logged-In View: Clean Account Summary + Account Deletion -->
       <div id="auth-account-view" class="hidden mt-4 space-y-3">
         <div class="rounded-2xl bg-slate-900/80 border border-slate-700/70 p-3.5 space-y-1">
           <div data-i18n="signedInAccount" class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Signed In Account</div>
@@ -421,24 +421,24 @@
         <!-- Account Deletion (Self-Service Withdrawal) -->
         <div class="pt-2.5 border-t border-slate-800/90 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] text-slate-500" data-i18n="deleteAccountHint">Permanently remove email &amp; light</span>
-            <button id="btn-delete-account" type="button" data-i18n="deleteAccount"
+            <span id="delete-account-hint" class="text-[11px] text-slate-500">이메일과 빛을 영구 삭제</span>
+            <button id="btn-delete-account" type="button"
               class="text-[11px] font-medium text-rose-400 hover:text-rose-300 transition shrink-0">
-              Delete Account
+              계정 탈퇴
             </button>
           </div>
           <div id="delete-account-confirm-box" class="hidden rounded-xl bg-rose-500/10 border border-rose-400/30 p-3 space-y-2">
-            <p class="text-[11px] text-rose-200 leading-relaxed" data-i18n="deleteAccountConfirm">
-              Permanently delete your account (email) and your light? This cannot be undone.
+            <p id="delete-account-confirm-text" class="text-[11px] text-rose-200 leading-relaxed">
+              계정(이메일)과 켜둔 빛을 모두 영구 삭제할까요? 삭제 후에는 복구할 수 없습니다.
             </p>
             <div class="flex items-center justify-end gap-2">
               <button id="btn-cancel-delete-account" type="button" data-i18n="cancel"
                 class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[11px] text-slate-300 transition">
                 Cancel
               </button>
-              <button id="btn-confirm-delete-account" type="button" data-i18n="deleteAccountBtn"
+              <button id="btn-confirm-delete-account" type="button"
                 class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-[11px] font-semibold text-white transition">
-                Delete Account
+                영구 탈퇴
               </button>
             </div>
           </div>
