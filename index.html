@@ -3098,8 +3098,114 @@
     document.getElementById('btn-delete-my-light').addEventListener('click', () => document.getElementById('delete-confirm-box').classList.toggle('hidden'));
     document.getElementById('btn-cancel-delete').addEventListener('click', () => document.getElementById('delete-confirm-box').classList.add('hidden'));
 
+    // 2단계: 구글 원클릭 로그인 & 먼저 체험 -> 마지막에 로그인(임시저장)
+    const LIGHT_DRAFT_STORAGE_KEY = 'g9in_pending_light_draft_v1';
+    let draftRestoredThisLoad = false;
+
+    function isInAppBrowser() {
+      return /(KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER)/i.test(navigator.userAgent || '');
+    }
+    function loadPendingLightDraft() {
+      try {
+        const raw = safeStorage.getItem(LIGHT_DRAFT_STORAGE_KEY);
+        if (!raw) return null;
+        const d = JSON.parse(raw);
+        if (!d || typeof d.message !== 'string' || !d.savedAt) return null;
+        if (Date.now() - Number(d.savedAt) > 2 * 60 * 60 * 1000) return null;
+        return d;
+      } catch (e) { return null; }
+    }
+    function clearPendingLightDraft() {
+      safeStorage.setItem(LIGHT_DRAFT_STORAGE_KEY, '');
+    }
+    function syncGoogleAndDraftAuthUI() {
+      const isKo = state.lang === 'ko';
+      const gText = document.getElementById('btn-google-login-text');
+      const orDiv = document.getElementById('auth-or-divider');
+      const draftBox = document.getElementById('auth-draft-notice');
+      const inAppTip = document.getElementById('inapp-google-tip');
+      if (gText) gText.textContent = isKo ? 'Google로 1초 만에 계속하기' : 'Continue with Google';
+      if (orDiv) orDiv.textContent = isKo ? '또는 이메일 매직링크' : 'or email magic link';
+      if (draftBox) {
+        const hasDraft = Boolean(!state.user && loadPendingLightDraft());
+        draftBox.classList.toggle('hidden', !hasDraft);
+        if (hasDraft) {
+          draftBox.textContent = isKo
+            ? '✨ 방금 고르신 위치와 인사를 임시 저장했어요! 1초 로그인만 하면 바로 지구에 켜집니다.'
+            : '✨ Your spot & greeting are saved! Sign in once to light it up on Earth.';
+        }
+      }
+      if (inAppTip) {
+        const inApp = !state.user && isInAppBrowser();
+        inAppTip.classList.toggle('hidden', !inApp);
+        if (inApp) {
+          inAppTip.textContent = isKo
+            ? '※ 카톡·인스타 앱 안에서는 구글 정책상 제한될 수 있어요. 안 열리면 아래 매직링크나 외부 브라우저를 이용해 주세요.'
+            : 'Note: Google sign-in may be blocked inside in-app browsers. Use Magic Link below or open in Safari/Chrome.';
+        }
+      }
+    }
+
+    const authModalEl = document.getElementById('auth-modal');
+    if (authModalEl && window.MutationObserver) {
+      new MutationObserver(() => {
+        if (!authModalEl.classList.contains('hidden')) syncGoogleAndDraftAuthUI();
+      }).observe(authModalEl, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    const btnGoogleLogin = document.getElementById('btn-google-login');
+    if (btnGoogleLogin) {
+      btnGoogleLogin.addEventListener('click', async () => {
+        if (!sb) return;
+        const gText = document.getElementById('btn-google-login-text');
+        const status = document.getElementById('auth-status-msg');
+        btnGoogleLogin.disabled = true;
+        if (gText) gText.textContent = state.lang === 'ko' ? 'Google로 이동 중...' : 'Redirecting to Google...';
+        try {
+          const { error } = await sb.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: getAuthRedirectUrl() }
+          });
+          if (error) throw error;
+        } catch (err) {
+          btnGoogleLogin.disabled = false;
+          syncGoogleAndDraftAuthUI();
+          if (status) {
+            status.style.background = 'rgba(244,63,94,0.12)';
+            status.style.border = '1px solid rgba(251,113,133,0.35)';
+            status.style.color = '#fecdd3';
+            status.textContent = (state.lang === 'ko' ? 'Google 로그인 오류: ' : 'Google sign-in error: ') + (err && err.message ? err.message : 'Error');
+            status.classList.remove('hidden');
+          }
+        }
+      });
+    }
+
+    function restorePendingLightDraftIfAny() {
+      if (!state.user || draftRestoredThisLoad) return;
+      const draft = loadPendingLightDraft();
+      if (!draft) return;
+      if (getMyLight()) { clearPendingLightDraft(); return; }
+      draftRestoredThisLoad = true;
+      closeAuthModal();
+      state.pendingCoords = { lat: Number(draft.lat) || 37.5, lng: Number(draft.lng) || 127.0 };
+      openMyLightModal({ keepCoords: true, keepInputs: true });
+      const msgIn = document.getElementById('message-input');
+      const snsIn = document.getElementById('sns-input');
+      if (msgIn) {
+        msgIn.value = draft.message || '';
+        document.getElementById('char-counter').textContent = `${charLength(msgIn.value)} / 50`;
+      }
+      if (snsIn) snsIn.value = draft.sns || '';
+      const r = document.querySelector(`input[name="era"][value="${draft.era === 'past' ? 'past' : 'present'}"]`);
+      if (r) r.checked = true;
+      applyColorSelectionUI(draft.color || '#fbbf24');
+      syncCoordInputs();
+      showToast(state.lang === 'ko' ? '✨ 로그인 완료! 아까 적어둔 빛의 저장 버튼을 눌러 켜보세요.' : '✨ Signed in! Click Save to light up your spot.');
+    }
+
     document.getElementById('plant-form').addEventListener('submit', async (e) => {
-      e.preventDefault(); if (!state.user || state.isSaving || !sb) return;
+      e.preventDefault(); if (state.isSaving || !sb) return;
       const errEl = document.getElementById('message-error');
       const text = document.getElementById('message-input').value.trim();
       const rawSns = document.getElementById('sns-input').value.trim(), parsedSns = rawSns ? parseSnsAddress(rawSns) : null;
@@ -3112,6 +3218,21 @@
       if (isOverlappingOtherLight(lat, lng, myL ? myL.id : null)) { errEl.textContent = t('errOverlap'); errEl.classList.remove('hidden'); return; }
 
       const era = document.querySelector('input[name="era"]:checked').value;
+      if (!state.user) {
+        safeStorage.setItem(LIGHT_DRAFT_STORAGE_KEY, JSON.stringify({
+          lat: Number(lat.toFixed(4)),
+          lng: Number(lng.toFixed(4)),
+          message: text,
+          sns: rawSns,
+          era,
+          color: state.pendingColor,
+          savedAt: Date.now()
+        }));
+        closePlantModal();
+        openAuthModal();
+        syncGoogleAndDraftAuthUI();
+        return;
+      }
       const submitText = document.getElementById('btn-submit-plant-text'), prevLabel = submitText.textContent;
       state.isSaving = true; submitText.textContent = t('saving');
       try {
