@@ -2968,7 +2968,7 @@
       out.textContent = `↳ ${res.text}`; out.dataset.target = tgt;
     });
 
-        documentgetElementById('comment-form').addEventListener('submit', async (e) => {
+        document.getElementById('comment-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const item = state.earthlings.find(x => x.id === state.selectedId);
       const input = document.getElementById('comment-input'), text = input.value.trim();
